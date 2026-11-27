@@ -8,7 +8,12 @@ const dir = () => {
   return d;
 };
 
-export const checkinPhotoUri = (name?: string | null) => (name ? new File(dir(), name).uri : null);
+/** The photo's file, or null if it isn't on this phone (taken on another phone, or before a reinstall). */
+export const checkinPhotoUri = (name?: string | null) => {
+  if (!name) return null;
+  const f = new File(dir(), name);
+  return f.exists ? f.uri : null;
+};
 
 export function deleteCheckinPhoto(name?: string | null) {
   if (!name) return;

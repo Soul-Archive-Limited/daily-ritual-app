@@ -1,21 +1,26 @@
 import { File, Paths } from 'expo-file-system';
-import { router } from 'expo-router';
+import type { SFSymbol } from 'expo-symbols';
+import * as WebBrowser from 'expo-web-browser';
 import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState, type ReactNode } from 'react';
-import { Alert, Keyboard, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/bits';
-import { Button, Card, T } from '@/components/ui';
+import { Button, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { importExport, type ExportFile } from '@/db/import';
-import { pickBackup } from '@/db/backup';
-import { exportAll, setKv } from '@/db/repo';
+import { collectPhotos, photoCount, pickBackup, restorePhotos } from '@/db/backup';
+import { eraseEverything } from '@/db/erase';
+import { exportAll } from '@/db/repo';
+import { resyncAfterRestore } from '@/sync/client';
+import { useSync } from '@/sync/SyncProvider';
 import type { Config } from '@/db/types';
 import { todayKey } from '@/logic/dates';
 import { bmiOf } from '@/logic/progress';
 import { versionLabel } from '@/updates/useOtaUpdates';
 import { colors, font, minTouch, radius } from '@/theme/tokens';
+import { locale, onDevice, tn, tr } from '@/i18n';
 
 /** Name, height and a quick weigh-in. */
 export function BodyCard() {
@@ -27,17 +32,16 @@ export function BodyCard() {
 
   const log = () => {
     const v = Number(kg.replace(',', '.'));
-    if (!(v >= 30 && v <= 250)) return s.showToast('Enter your weight in kg, between 30 and 250.');
+    if (!(v >= 30 && v <= 250)) return s.showToast(tr('Enter your weight in kg, between 30 and 250.'));
     s.logWeight(v);
     setKg('');
     Keyboard.dismiss();
   };
 
   return (
-    <Card style={{ gap: 14 }}>
-      <T variant="h2">You</T>
+    <View style={{ gap: 14 }}>
       <View style={styles.two}>
-        <Labeled label="Name">
+        <Labeled label={tr('Name')}>
           <TextInput
             defaultValue={c.name}
             onEndEditing={(e) => {
@@ -46,23 +50,23 @@ export function BodyCard() {
             }}
             style={styles.input}
             returnKeyType="done"
-            accessibilityLabel="Name"
+            accessibilityLabel={tr('Name')}
           />
         </Labeled>
-        <Labeled label="Height (cm)">
+        <Labeled label={tr('Height (cm)')}>
           <TextInput
             defaultValue={c.heightCm ? String(c.heightCm) : ''}
             keyboardType="number-pad"
             onEndEditing={(e) => {
               const v = Number(e.nativeEvent.text);
               if (v >= 120 && v <= 230) s.updateConfig({ heightCm: v });
-              else if (e.nativeEvent.text) s.showToast('Height in cm, between 120 and 230.');
+              else if (e.nativeEvent.text) s.showToast(tr('Height in cm, between 120 and 230.'));
             }}
             style={styles.input}
             placeholder="cm"
             placeholderTextColor={colors.dim}
             returnKeyType="done"
-            accessibilityLabel="Height in centimetres"
+            accessibilityLabel={tr('Height in centimetres')}
           />
         </Labeled>
       </View>
@@ -73,15 +77,15 @@ export function BodyCard() {
             <>
               <Text style={styles.big}>
                 {last.kg}
-                <Text style={styles.unit}> kg</Text>
+                <Text style={styles.unit}>{tr(' kg')}</Text>
               </Text>
               <T variant="sub">
-                {new Date(last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-                {bmi ? ` · BMI ${bmi.toFixed(1)}` : c.heightCm ? '' : ' · add height for BMI'}
+                {new Date(last.at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}
+                {bmi ? tr(' · BMI {bmi}', { bmi: bmi.toFixed(1) }) : c.heightCm ? '' : tr(' · add height for BMI')}
               </T>
             </>
           ) : (
-            <T variant="sub">No weigh-ins yet</T>
+            <T variant="sub">{tr('No weigh-ins yet')}</T>
           )}
         </View>
         <TextInput
@@ -91,22 +95,22 @@ export function BodyCard() {
           placeholder="kg"
           placeholderTextColor={colors.dim}
           style={[styles.input, { width: 84 }]}
-          accessibilityLabel="Weight in kilograms"
+          accessibilityLabel={tr('Weight in kilograms')}
           onSubmitEditing={log}
         />
-        <Button label="Log" small onPress={log} />
+        <Button label={tr('Log')} small onPress={log} />
       </View>
-      <T variant="sub">BMI is a rough screen. It doesn’t see muscle. Chart and history are on Progress › Body.</T>
-    </Card>
+      <T variant="sub">{tr('BMI is a rough screen. It doesn’t see muscle. Chart and history are on Progress › Body.')}</T>
+    </View>
   );
 }
 
 const CARDS: [keyof NonNullable<Config['cards']>, string][] = [
-  ['ask', 'Ask about your routine (Apple Intelligence)'],
-  ['next', 'Up next'],
-  ['sun', 'Sun today'],
-  ['restock', 'Restock alerts'],
-  ['activity', 'Activity'],
+  ['ask', tr('Ask about your routine (Apple Intelligence)')],
+  ['next', tr('Up next')],
+  ['sun', tr('Sun today')],
+  ['restock', tr('Restock alerts')],
+  ['activity', tr('Activity')],
 ];
 
 /** Which cards Today shows. More appear as their features land (Sun, Restock, Ask). */
@@ -114,23 +118,22 @@ export function TodayCardsCard() {
   const s = useStore()!;
   const cards = s.config.cards ?? {};
   return (
-    <Card>
-      <T variant="h2">Today screen</T>
+    <View>
       <T variant="sub" style={{ marginBottom: 6 }}>
-        Today keeps only what you act on. Your week, streak and trends live on Progress.
+        {tr('Today keeps only what you act on. Your week, streak and trends live on Progress.')}
       </T>
       {CARDS.map(([k, label]) => (
         <View key={k} style={styles.switchRow}>
-          <T style={{ flex: 1 }}>{label}</T>
+          <T style={{ flex: 1 }}>{tr(label)}</T>
           <Switch
             value={cards[k] !== false}
             onValueChange={(v) => s.updateConfig({ cards: { ...cards, [k]: v } })}
             trackColor={{ true: colors.sage, false: colors.card2 }}
-            accessibilityLabel={`Show ${label} on Today`}
+            accessibilityLabel={tr('Show {label} on Today', { label })}
           />
         </View>
       ))}
-    </Card>
+    </View>
   );
 }
 
@@ -144,7 +147,7 @@ function Explainer({ title, children }: { title: string; children: ReactNode }) 
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         style={styles.expHead}>
-        <T style={{ flex: 1, ...font.semibold }}>{title}</T>
+        <T style={{ flex: 1, ...font.semibold }}>{tr(title)}</T>
         <View style={open ? { transform: [{ rotate: '180deg' }] } : undefined}>
           <Icon name="chevron.down" size={13} color={colors.muted} />
         </View>
@@ -160,55 +163,48 @@ function Explainer({ title, children }: { title: string; children: ReactNode }) 
 
 export function AboutCard() {
   const s = useStore()!;
-  const db = useSQLiteContext();
   const essentials = s.steps.filter((x) => x.essential && !x.paused).length;
   return (
-    <Card style={{ paddingVertical: 8 }}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={async () => {
-          await setKv(db, 'tutorial', 'pending');
-          router.dismissTo('/');
-        }}
-        style={styles.tour}>
-        <Text style={styles.tourText}>Replay the tour</Text>
-        <Icon name="sparkles" size={15} color={colors.rose} />
-      </Pressable>
-      <Explainer title="Rewards and XP">
-        Every step earns 10 XP (water counts in part). A finished ritual adds 20, a perfect day 30, and each of the
-        three daily quests 20 more. XP fills your level, from Seed to Celestial, and badges unlock along the way. The
-        Glow league puts this week against your last four, so the only person you race is you.
+    <View>
+      <Explainer title={tr('Rewards and XP')}>
+        {tr('Every step earns 10 XP (water counts in part). A finished ritual adds 20, a perfect day 30, and each of the three daily quests 20 more. XP fills your level, from Seed to Celestial, and badges unlock along the way. The Glow league puts this week against your last four, so the only person you race is you.')}
       </Explainer>
-      <Explainer title="Travel days">
-        For long-haul days only (a 12+ hour flight or train). Pick “Travel day” under Type of day on Today and only your
-        essentials count ({essentials} steps). Moving cities doesn’t need it: time zone and reminders follow your phone
-        by themselves. Pick essentials in each step on the Routine tab.
+      <Explainer title={tr('Essentials days')}>
+        {tr('For days when the full routine isn’t realistic: a long flight, feeling ill, or a packed day. Pick “Essentials day” under Type of day on Today and only your essentials count ({essentials} steps). Moving cities doesn’t need it: time zone and reminders follow your phone by themselves. Pick essentials in each step on the Routine tab.', { essentials })}
       </Explainer>
-      <Explainer title="How streaks work">
-        A day counts at 80% of its steps. Every 7 days in a row earns a shield (hold 2). Miss a day with a shield and
-        the streak carries on; without one it restarts, but your best is kept. Travel days only count essentials.
-        Skipped steps leave the day’s total, so resting irritated skin never costs you.
+      <Explainer title={tr('How streaks work')}>
+        {tr('A day counts at 80% of its steps. Every 7 days in a row earns a shield (hold 2). Miss a day with a shield and the streak carries on; without one it restarts, but your best is kept. Essentials days only count essentials. Skipped steps leave the day’s total, so resting irritated skin never costs you.')}
       </Explainer>
-      <Explainer title="Privacy and your photos">
-        Your log, routine, weigh-ins and photos are stored only on this device. The AI features run on Apple
-        Intelligence on the device itself, so nothing you ask is sent anywhere. Skin photos never leave your device,
-        even if you sign in to sync.
+      <Explainer title={tr('Privacy: what goes where')}>
+        {onDevice(tr('Without an account, everything stays on this iPhone. If you sign in, a copy of your settings, routine, products, daily log, skin scores and notes, weigh-ins and weekly reviews is kept on our server so it can sync. Skin and product photos, the face scan and your exact location never leave this iPhone, signed in or not. Questions to Lune and weekly reviews are written by Apple Intelligence on the device. For sun and UV, rough coordinates go to Open-Meteo; with location off, our server guesses your city from the connection. Product searches send only the words typed and your country code to our server and Open Beauty Facts, an open cosmetics database; they aren’t stored. Speaking instead of typing uses Apple’s speech recognition. Friends, if you turn it on, see your name, avatar, today’s %, streak, level and this week’s XP.'))}
       </Explainer>
-      <Text style={styles.version}>Daily Ritual · {versionLabel()}</Text>
-    </Card>
+      <Explainer title={tr('Skin read and product lookups')}>
+        {onDevice(tr('The skin read measures your front check-in photo on this iPhone; only the numbers are kept with the check-in, never the photo. Scanning a barcode or finding ingredients sends only the barcode number or product name to Open Beauty Facts.'))}
+      </Explainer>
+      <Explainer title={tr('Apple Health, Watch and Plus')}>
+        {onDevice(tr('Apple Health is off until you turn it on here; then only your daily water total is saved there, and nothing is read from Health or sent to us. The Apple Watch, widgets and Siri get today’s summary straight from this iPhone. Plus is bought through Apple: we never see payment details, only whether Plus is on.'))}
+      </Explainer>
+      <Text style={styles.version}>{tr('Daily Ritual · {versionLabel}', { versionLabel: versionLabel() })}</Text>
+    </View>
   );
 }
 
-/** Export everything as JSON (same format as the web export) and restore from a file. */
+/** Export everything, photos included, as one JSON file (the web export's format plus photos) and restore it. */
 export function BackupCard() {
   const db = useSQLiteContext();
   const s = useStore()!;
+  const sync = useSync();
   const [busy, setBusy] = useState(false);
+  const [photos, setPhotos] = useState(true);
 
   const backup = async () => {
     setBusy(true);
     try {
       const data = await exportAll(db);
+      if (photos) {
+        const p = await collectPhotos();
+        if (p.count) data.files = p.files;
+      }
       const file = new File(Paths.cache, `daily-ritual-backup-${todayKey()}.json`);
       if (file.exists) file.delete();
       file.create();
@@ -216,10 +212,10 @@ export function BackupCard() {
       await Sharing.shareAsync(file.uri, {
         mimeType: 'application/json',
         UTI: 'public.json',
-        dialogTitle: 'Save backup',
+        dialogTitle: tr('Save backup'),
       });
     } catch {
-      s.showToast('Couldn’t make the backup. Try again.');
+      s.showToast(tr('Couldn’t make the backup. Try again.'));
     } finally {
       setBusy(false);
     }
@@ -230,67 +226,86 @@ export function BackupCard() {
     try {
       data = await pickBackup();
     } catch {
-      return s.showToast('That file isn’t a Daily Ritual backup.');
+      return s.showToast(tr('That file isn’t a Daily Ritual backup.'));
     }
     if (!data) return;
     const file = data;
     const n = Object.keys(data.days ?? {}).length;
+    const ph = photoCount(data);
+    const everything = async () => {
+      await importExport(db, file);
+      const back = await restorePhotos(file);
+      // Signed in: the account takes the backup too, so the two don't fight on the next sync.
+      await resyncAfterRestore(db);
+      await s.reloadAll();
+      sync?.run();
+      s.showToast(back ? tn(back, 'Backup restored with {n} photo', 'Backup restored with {n} photos') : tr('Backup restored'));
+    };
+    const photosOnly = async () => {
+      const back = await restorePhotos(file);
+      await s.reloadAll();
+      s.showToast(tn(back, '{n} photo brought back', '{n} photos brought back'));
+    };
     Alert.alert(
-      'Replace everything with this backup?',
-      `It has ${data.app.config.steps.length} steps and ${n} logged ${n === 1 ? 'day' : 'days'}${data.exportedAt ? ` from ${data.exportedAt}` : ''}. What’s on this phone now will be replaced.`,
+      tr('Restore this backup?'),
+      [tr('It has {steps} steps and {days} logged days.', { steps: data.app.config.steps.length, days: n }), ph ? tn(ph, 'It includes {n} photo.', 'It includes {n} photos.') : tr('It has no photos.'), data.exportedAt ? tr('Made {date}.', { date: data.exportedAt }) : '', tr('“Everything” replaces the routine and log on this phone.'), ph ? tr('“Only photos” keeps them and just brings the photos back (handy after signing in on a new phone).') : ''].filter(Boolean).join(' '),
       [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Replace',
-          style: 'destructive',
-          onPress: async () => {
-            await importExport(db, file);
-            await s.reloadAll();
-            s.showToast('Backup restored');
-          },
-        },
+        { text: tr('Cancel'), style: 'cancel' },
+        ...(ph ? [{ text: tr('Only photos'), onPress: photosOnly }] : []),
+        { text: tr('Everything'), style: 'destructive' as const, onPress: everything },
       ],
     );
   };
 
   return (
-    <Card style={{ gap: 10 }}>
-      <T variant="h2">Backup</T>
+    <View style={{ gap: 10 }}>
       <T variant="sub">
-        Everything in one file: routine, log, weigh-ins and settings. Save it to Files or iCloud Drive now and then.
+        {tr('One file with your settings, routine, products, daily log, skin check-ins, weigh-ins and weekly reviews. Save it to Files or iCloud Drive now and then. Not included: Friends and your account, which come back when you sign in.')}
       </T>
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1 }}>
+          <T>{tr('Include photos')}</T>
+          <T variant="sub">{tr('Skin and product photos. Makes the file bigger.')}</T>
+        </View>
+        <Switch
+          value={photos}
+          onValueChange={setPhotos}
+          trackColor={{ true: colors.sage, false: colors.card2 }}
+          accessibilityLabel={tr('Include photos in the backup')}
+        />
+      </View>
       <View style={styles.two}>
         <Button
-          label={busy ? 'Preparing…' : 'Export backup'}
+          label={busy ? tr('Preparing…') : tr('Export backup')}
           icon="square.and.arrow.up"
           onPress={backup}
           style={{ flex: 1 }}
         />
-        <Button label="Restore" kind="line" onPress={restore} />
+        <Button label={tr('Restore')} kind="line" onPress={restore} />
       </View>
-    </Card>
+    </View>
   );
 }
 
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      <T variant="label">{label}</T>
+      <T variant="label">{tr(label)}</T>
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tour: {
+  help: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: minTouch,
+    gap: 12,
+    minHeight: minTouch + 4,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line2,
   },
-  tourText: { ...font.semibold, fontSize: 16, color: colors.text },
+  helpText: { ...font.medium, fontSize: 16, color: colors.text, flex: 1 },
   version: { ...font.regular, fontSize: 12, color: colors.dim, textAlign: 'center', paddingTop: 10, paddingBottom: 4 },
   two: { flexDirection: 'row', gap: 10 },
   input: {
@@ -317,3 +332,49 @@ const styles = StyleSheet.create({
   exp: { borderBottomWidth: 1, borderBottomColor: colors.line },
   expHead: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: 10, borderRadius: radius.small },
 });
+
+const SITE = 'https://daily-ritual.fragrant-base-6293.workers.dev';
+
+/** Support, legal links and erasing everything on this phone (App Store requirements live here). */
+export function HelpCard() {
+  const db = useSQLiteContext();
+  const s = useStore()!;
+  const open = (path: string) => WebBrowser.openBrowserAsync(`${SITE}${path}`);
+  const erase = () =>
+    Alert.alert(
+      onDevice(tr('Erase everything on this iPhone?')),
+      onDevice(tr('Your routine, log, rewards, photos and reminders are deleted from this iPhone for good. A synced account is not deleted; use Delete account for that.')),
+      [
+        { text: tr('Cancel'), style: 'cancel' },
+        {
+          text: tr('Erase everything'),
+          style: 'destructive',
+          onPress: async () => {
+            await eraseEverything(db);
+            await s.reloadAll();
+          },
+        },
+      ],
+    );
+  const rows: [string, SFSymbol, () => void][] = [
+    [tr('Help and support'), 'questionmark.circle', () => open('/support')],
+    [tr('Privacy policy'), 'hand.raised', () => open('/privacy')],
+    [tr('Terms of use'), 'doc.text', () => open('/terms')],
+    [tr('Contact us'), 'envelope', () => Linking.openURL('mailto:admin@devilsense.com?subject=Daily%20Ritual')],
+  ];
+  return (
+    <View>
+      {rows.map(([label, icon, onPress]) => (
+        <Pressable key={label} onPress={onPress} accessibilityRole="link" style={styles.help}>
+          <Icon name={icon} size={17} color={colors.muted} />
+          <Text style={styles.helpText}>{tr(label)}</Text>
+          <Icon name="chevron.right" size={12} color={colors.dim} />
+        </Pressable>
+      ))}
+      <Pressable onPress={erase} accessibilityRole="button" style={[styles.help, { borderBottomWidth: 0 }]}>
+        <Icon name="trash" size={17} color={colors.empty} />
+        <Text style={[styles.helpText, { color: colors.empty }]}>{onDevice(tr('Erase everything on this iPhone'))}</Text>
+      </Pressable>
+    </View>
+  );
+}

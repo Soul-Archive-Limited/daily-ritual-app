@@ -44,59 +44,93 @@
 }
 
 :root {
-  --bg: #f1f1f4;
+  --bg: #f7f6f9;
   --card: #ffffff;
-  --fill: rgba(18, 18, 20, 0.06);
-  --line: rgba(18, 18, 20, 0.07);
-  --line2: rgba(18, 18, 20, 0.14);
-  --grid: rgba(18, 18, 20, 0.07);
-  --text: #121214;
-  --muted: rgba(18, 18, 20, 0.58);
-  --dim: #7d7d88;
-  --ink: #121214;
+  --fill: rgba(22, 20, 26, 0.05);
+  --line: rgba(22, 20, 26, 0.06);
+  --line2: rgba(22, 20, 26, 0.12);
+  --grid: rgba(22, 20, 26, 0.06);
+  --text: #16141a;
+  --muted: #5f5b68;
+  --dim: #6e6a76;
+  --ink: #16141a;
   --on-ink: #ffffff;
   --sage: #2e9e66;
   --gold: #b57a00;
   --empty: #d9452f;
-  --rose: #f06fa5;
+  --rose: #ec6a9c;
+  --rose-soft: #fbe6ee;
+  --rose-ink: #a2275f;
   --orchid: #9b7bf2;
   --morning: #e2733a;
   --night: #6d6af2;
   --health: #1f9cbf;
   --skin: #d9548e;
   --body: #7e5fe0;
-  --aura: linear-gradient(135deg, #ffb27a 0%, #f06fa5 55%, #9b7bf2 100%);
+  --aura: linear-gradient(90deg, #ffb27a 0%, #ec6a9c 50%, #9b7bf2 100%);
   --night-card: linear-gradient(160deg, #8a8cf7 0%, #5f5ff0 100%);
   --dew: linear-gradient(180deg, #8be3ae -40%, #46b37a 75%);
-  --shadow: 0 18px 40px -26px rgba(20, 20, 40, 0.35);
-  --r: 30px;
+  --shadow: 0 14px 32px -20px rgba(22, 20, 26, 0.25);
+  --r: 28px;
   --sans: Urbanist, system-ui, -apple-system, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   color-scheme: light dark;
 }
+/* Dark follows the system unless a theme is picked (data-theme on <html>, set from Profile). */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0e12;
-    --card: #1a1a20;
-    --fill: rgba(255, 255, 255, 0.08);
+  :root:not([data-theme='light']) {
+    --bg: #0f0e12;
+    --card: #1b1a20;
+    --fill: rgba(255, 255, 255, 0.07);
     --line: rgba(255, 255, 255, 0.07);
     --line2: rgba(255, 255, 255, 0.14);
     --grid: rgba(255, 255, 255, 0.06);
-    --text: #f3f3f6;
-    --muted: rgba(243, 243, 246, 0.62);
-    --dim: #8e8e9a;
-    --ink: #f3f3f6;
-    --on-ink: #121214;
+    --text: #f4f2f7;
+    --muted: rgba(244, 242, 247, 0.66);
+    --dim: #a9a5b1;
+    --ink: #f4f2f7;
+    --on-ink: #16141a;
     --sage: #5fd39a;
     --gold: #f2c14e;
     --empty: #ff8a7a;
-    --rose: #f477ae;
+    --rose: #f48fb8;
+    --rose-soft: rgba(244, 143, 184, 0.18);
+    --rose-ink: #f8b4cf;
     --morning: #ffa472;
     --night: #8f8cfa;
     --health: #5cc9e3;
     --skin: #f58db8;
     --shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+    color-scheme: dark;
   }
+}
+:root[data-theme='dark'] {
+  --bg: #0f0e12;
+  --card: #1b1a20;
+  --fill: rgba(255, 255, 255, 0.07);
+  --line: rgba(255, 255, 255, 0.07);
+  --line2: rgba(255, 255, 255, 0.14);
+  --grid: rgba(255, 255, 255, 0.06);
+  --text: #f4f2f7;
+  --muted: rgba(244, 242, 247, 0.66);
+  --dim: #a9a5b1;
+  --ink: #f4f2f7;
+  --on-ink: #16141a;
+  --sage: #5fd39a;
+  --gold: #f2c14e;
+  --empty: #ff8a7a;
+  --rose: #f48fb8;
+  --rose-soft: rgba(244, 143, 184, 0.18);
+  --rose-ink: #f8b4cf;
+  --morning: #ffa472;
+  --night: #8f8cfa;
+  --health: #5cc9e3;
+  --skin: #f58db8;
+  --shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 * {
@@ -109,8 +143,6 @@ body {
 }
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px);
-  background-size: 18px 18px;
   font: 400 17px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -182,6 +214,19 @@ p {
   top: 0;
   z-index: 20;
   padding: 14px 0;
+  padding-top: max(14px, env(safe-area-inset-top));
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.bar.scrolled {
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 1px 0 var(--line);
+}
+.bar .theme-toggle {
+  margin-left: 8px;
 }
 .bar .wrap {
   display: flex;
@@ -198,11 +243,8 @@ p {
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.brand img {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  box-shadow: 0 6px 14px -8px rgba(160, 80, 160, 0.6);
+.brand .mark {
+  flex-shrink: 0;
 }
 .signin-btn {
   margin-left: 10px;
@@ -291,6 +333,40 @@ p {
   background: var(--fill);
   color: var(--text);
   box-shadow: none;
+}
+.btn.small.theme-toggle {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+.theme-toggle svg {
+  flex: none;
+}
+.quick-skin {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+.quick-skin .btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: 6px 2px;
+}
+.quick-skin b {
+  font-weight: 300;
+  font-size: 22px;
+}
+.quick-skin span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.tabs {
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .btn:disabled {
   opacity: 0.4;
@@ -965,6 +1041,18 @@ th {
     grid-template-columns: 1fr;
   }
 }
+/* Tablets and narrow windows: keep the one-row header inside the screen. */
+@media (max-width: 860px) {
+  .bar nav a.hide-s {
+    display: none;
+  }
+  .bar nav a {
+    padding: 8px 12px;
+  }
+  .signin-btn {
+    padding: 10px 16px;
+  }
+}
 @media (max-width: 640px) {
   .wrap {
     padding-left: 16px;
@@ -982,8 +1070,11 @@ th {
     margin-left: 0;
     justify-content: space-between;
   }
-  .signin-btn {
+  .bar .theme-toggle {
     margin-left: auto;
+  }
+  .signin-btn {
+    margin-left: 8px;
     padding: 9px 16px;
     font-size: 14px;
   }
@@ -1108,3 +1199,6 @@ th {
     transform: translateX(-88px);
   }
 }
+
+/* A drawn product on a white tile, like the app's shelf. */
+.packshot { width: 56px; height: 56px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 0 0 1px var(--line, rgba(0,0,0,0.08)); }

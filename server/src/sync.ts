@@ -72,6 +72,19 @@ export function toRows(docs: PushDoc[], now = Date.now()): Row[] | { index: numb
   return rows;
 }
 
+/** Per-account limits: years of daily use fit in a small fraction of these. */
+export const MAX_USER_DOCS = 20_000;
+export const MAX_USER_BYTES = 40 * 1024 * 1024;
+
+/** How many docs and bytes an account stores. */
+export async function storageUsed(db: D1Database, userId: string) {
+  const r = await db
+    .prepare('SELECT COUNT(*) AS docs, COALESCE(SUM(LENGTH(body)), 0) AS bytes FROM docs WHERE user_id = ?')
+    .bind(userId)
+    .first<{ docs: number; bytes: number }>();
+  return { docs: r?.docs ?? 0, bytes: r?.bytes ?? 0 };
+}
+
 /** D1 allows 100 bound parameters per statement: ?1 is the user, then 5 per doc. */
 const ROWS_PER_STATEMENT = 19;
 

@@ -7,6 +7,7 @@ import { parseKey } from '@/logic/dates';
 import type { SunDay } from '@/sun/sun';
 
 import { buildPlan } from './plan';
+import { withSystemPrompt } from '@/components/systemPrompt';
 
 /** Show reminders as a banner even when the app is open. */
 export function setupNotificationHandler() {
@@ -26,9 +27,11 @@ export async function notificationsAllowed() {
 }
 
 export async function askForNotifications() {
-  const s = await Notifications.requestPermissionsAsync({
-    ios: { allowAlert: true, allowSound: true, allowBadge: false },
-  });
+  const s = await withSystemPrompt(() =>
+    Notifications.requestPermissionsAsync({
+      ios: { allowAlert: true, allowSound: true, allowBadge: false },
+    }),
+  );
   return s.granted || s.ios?.status === IosAuthorizationStatus.PROVISIONAL;
 }
 
@@ -40,6 +43,7 @@ type Args = {
   sun: SunDay | null;
   restock: Restock;
   lastCheckin: string | null;
+  streak: number;
 };
 let running = false;
 let queued: Args | null = null;
@@ -56,8 +60,9 @@ export async function replanReminders(
   sun: SunDay | null = null,
   restock: Restock = [],
   lastCheckin: string | null = null,
+  streak = 0,
 ) {
-  queued = { config, steps, days, sun, restock, lastCheckin };
+  queued = { config, steps, days, sun, restock, lastCheckin, streak };
   if (running) return;
   running = true;
   try {
@@ -71,10 +76,27 @@ export async function replanReminders(
   }
 }
 
-async function apply({ config, steps, days, sun, restock, lastCheckin }: Args) {
-  await Notifications.cancelAllScheduledNotificationsAsync();
-  if (!config.notify?.on || !(await notificationsAllowed())) return;
-  for (const r of buildPlan(config, steps, days, { sun, restock, lastCheckin })) {
+/** Reminders scheduled outside the routine plan (the Plus trial ending), which re-planning leaves alone. */
+const isOwn = (id: string) => id.startsWith('plus-');
+
+async function apply({ config, steps, days, sun, restock, lastCheckin, streak }: Args) {
+  if (!config.notify?.on || !(await notificationsAllowed())) {
+    // Everything but the Plus trial reminder, which was promised at purchase.
+    const all = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(
+      all.filter((n) => !isOwn(n.identifier)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+    );
+    return;
+  }
+  const plan = buildPlan(config, steps, days, { sun, restock, lastCheckin, streak });
+  // Cancel what's no longer wanted first (a routine just finished), one quick call each, so it's
+  // gone even if iOS pauses the app straight after; then (re)schedule the plan by id.
+  const keep = new Set(plan.map((r) => r.id));
+  const queued = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    queued.filter((n) => !keep.has(n.identifier) && !isOwn(n.identifier)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+  for (const r of plan) {
     const content = { title: r.title, body: r.body, data: r.data, sound: true };
     if (r.at) {
       await Notifications.scheduleNotificationAsync({

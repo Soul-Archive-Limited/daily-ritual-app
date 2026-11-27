@@ -8,14 +8,15 @@ import type { Step } from '@/db/types';
 import { colors, font, minTouch, radius } from '@/theme/tokens';
 
 import { litres } from '../today/Water';
+import { tr } from '@/i18n';
 
 export const RULE_TAG: Record<string, string> = {
-  every: 'Every day',
-  shampoo: 'Wash days',
-  noshampoo: 'No-wash days',
-  exfoliate: 'Exfoliation days',
-  noexfoliate: 'Non-exfoliation days',
-  optional: 'If needed',
+  every: tr('Every day'),
+  shampoo: tr('Wash days'),
+  noshampoo: tr('No-wash days'),
+  exfoliate: tr('Exfoliation days'),
+  noexfoliate: tr('Non-exfoliation days'),
+  optional: tr('If needed'),
 };
 
 /** One step in the Routine list: number (drag handle) on a rail, then a card that opens the editor. */
@@ -25,12 +26,15 @@ export function StepCard({
   accent,
   last,
   handle,
+  pic,
 }: {
   step: Step;
   n: number;
   accent: ColorValue;
   last: boolean;
   handle: (child: ReactNode) => ReactNode;
+  /** The product's own photo (or drawn bottle), so it's recognisable at a glance */
+  pic?: ReactNode;
 }) {
   return (
     <View style={styles.row}>
@@ -39,7 +43,7 @@ export function StepCard({
           <View
             style={[styles.dot, { borderColor: accent }]}
             accessibilityRole="adjustable"
-            accessibilityLabel={`Hold and drag to reorder ${step.name}`}>
+            accessibilityLabel={tr('Hold and drag to reorder {name}', { name: step.name })}>
             <Text style={styles.num}>{n}</Text>
           </View>,
         )}
@@ -48,25 +52,26 @@ export function StepCard({
       <Pressable
         onPress={() => router.push({ pathname: '/step/[id]', params: { id: step.id } })}
         accessibilityRole="button"
-        accessibilityHint="Opens the step editor"
+        accessibilityHint={tr('Opens the step editor')}
         style={({ pressed }) => [
           styles.card,
           step.paused && { opacity: 0.55 },
           pressed && { backgroundColor: colors.card2 },
         ]}>
+        {pic ? <View style={styles.pic}>{pic}</View> : null}
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.name}>{step.name}</Text>
+          <Text style={styles.name}>{tr(step.name)}</Text>
           <View style={styles.meta}>
             {step.type === 'water' ? (
-              <Tag>{litres(step.goal || 3000)} L a day</Tag>
+              <Tag>{tr('{litres} L a day', { litres: litres(step.goal || 3000) })}</Tag>
             ) : step.product ? (
               <Text style={styles.product}>{step.product}</Text>
             ) : (
-              <Text style={[styles.product, { color: colors.gold }]}>+ Add product</Text>
+              <Text style={[styles.product, { color: colors.gold }]}>{tr('+ Add product')}</Text>
             )}
             {step.on !== 'every' ? <Tag hot={step.on !== 'optional'}>{RULE_TAG[step.on] ?? step.on}</Tag> : null}
-            {step.essential ? <Tag icon="airplane">essential</Tag> : null}
-            {step.paused ? <Tag>paused</Tag> : null}
+            {step.essential ? <Tag icon="airplane">{tr('essential')}</Tag> : null}
+            {step.paused ? <Tag>{tr('paused')}</Tag> : null}
           </View>
         </View>
         <Icon name="chevron.right" size={13} color={colors.dim} />
@@ -85,6 +90,7 @@ function Tag({ children, hot, icon }: { children: ReactNode; hot?: boolean; icon
 }
 
 const styles = StyleSheet.create({
+  pic: { width: 30, alignItems: 'center', marginRight: 2 },
   row: { flexDirection: 'row', gap: 10 },
   railCol: { width: 30, alignItems: 'center' },
   dot: {

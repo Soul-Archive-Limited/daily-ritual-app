@@ -1,15 +1,18 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import type { Config } from '@/db/types';
 import { WD } from '@/logic/dates';
+import { gentleExfoliateDays } from '@/logic/schedule';
+import { isActive } from '@/logic/scoring';
 import { colors, font, minTouch, radius } from '@/theme/tokens';
+import { tr, tn } from '@/i18n';
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-/** Wash days, exfoliation (archived by default) and the check-in interval. */
+/** Wash days, exfoliation days (can follow wash days instead) and the check-in interval. */
 export function ScheduleCard() {
   const s = useStore()!;
   const c = s.config;
@@ -17,7 +20,7 @@ export function ScheduleCard() {
     s.steps
       .filter((x) => x.on === on)
       .map((x) => x.name)
-      .join(', ') || 'nothing yet';
+      .join(', ') || tr('nothing yet');
 
   const toggleDay = (field: 'shampooDays' | 'exfoliateDays', d: number) => {
     Haptics.selectionAsync();
@@ -44,55 +47,67 @@ export function ScheduleCard() {
     </View>
   );
 
+  // Turn on separate exfoliation days. Steps only move to them if the person says yes.
+  const ownDays = () => {
+    const acids = s.steps.filter((x) => x.on === 'shampoo' && isActive(x));
+    const days = c.exfoliateDays?.length ? c.exfoliateDays : gentleExfoliateDays(c.shampooDays);
+    const turnOn = (move: boolean) => {
+      s.updateConfig({ exfoliateMode: true, exfoliateDays: days });
+      if (move) for (const x of acids) s.updateStep(x.id, { on: 'exfoliate' });
+      s.showToast(move ? tr('Moved {length} to exfoliation days', { length: acids.length }) : tr('Exfoliation has its own days'));
+    };
+    if (!acids.length) return turnOn(false);
+    Alert.alert(
+      tr('Move these to exfoliation days?'),
+      tr('{map} run on wash days now. Move them to the new exfoliation days ({map2}), or keep them on wash days.', { map: acids.map((x) => tr(x.name)).join(', '), map2: days.map((d) => WD[d]).join(', ') }),
+      [
+        { text: tr('Cancel'), style: 'cancel' },
+        { text: tr('Keep on wash days'), onPress: () => turnOn(false) },
+        { text: tr('Move them'), onPress: () => turnOn(true) },
+      ],
+    );
+  };
+
   return (
     <Card style={{ gap: 18 }}>
-      <T variant="h2">Schedule</T>
+      <T variant="h2">{tr('Schedule')}</T>
 
       <View style={{ gap: 8 }}>
-        <T variant="label">Wash days · adds {adds('shampoo')}</T>
-        {days('shampooDays', 'Wash days')}
+        <T variant="label">{tr('Wash days · adds {adds}', { adds: adds('shampoo') })}</T>
+        {days('shampooDays', tr('Wash days'))}
       </View>
 
       {c.exfoliateMode ? (
         <View style={{ gap: 8 }}>
-          <T variant="label">Exfoliation days · adds {adds('exfoliate')}</T>
-          {days('exfoliateDays', 'Exfoliation days')}
+          <T variant="label">{tr('Exfoliation days · adds {adds}', { adds: adds('exfoliate') })}</T>
+          {days('exfoliateDays', tr('Exfoliation days'))}
           <Button
-            label="Merge exfoliation back into wash days"
+            label={tr('Follow wash days instead')}
             kind="line"
             small
             style={{ alignSelf: 'flex-start' }}
             onPress={() => {
               s.updateConfig({ exfoliateMode: false });
-              s.showToast('Exfoliation archived. It follows wash days.');
+              s.showToast(tr('Exfoliation now follows wash days.'));
             }}
           />
         </View>
       ) : (
         <View style={styles.archived}>
           <View style={{ flex: 1 }}>
-            <T style={{ ...font.semibold }}>Exfoliation days are archived.</T>
-            <T variant="sub">Your exfoliants run on wash days, so a separate day type isn’t needed.</T>
+            <T style={{ ...font.semibold }}>{tr('Exfoliation follows wash days.')}</T>
+            <T variant="sub">
+              {tr('Washing hair and exfoliating skin are separate choices. Giving acids their own, fewer days is gentler.')}
+            </T>
           </View>
-          <Button
-            label="Bring back"
-            kind="line"
-            small
-            onPress={() => {
-              s.updateConfig({
-                exfoliateMode: true,
-                exfoliateDays: c.exfoliateDays?.length ? c.exfoliateDays : [...c.shampooDays],
-              });
-              s.showToast('Exfoliation days are back');
-            }}
-          />
+          <Button label={tr('Own days')} kind="line" small onPress={ownDays} />
         </View>
       )}
 
-      <T variant="sub">Travelling and the days moved? Use “Type of day” on Today. It changes that one day only.</T>
+      <T variant="sub">{tr('Travelling, ill or the days moved? Use “Type of day” on Today. It changes that one day only.')}</T>
 
       <View style={{ gap: 8 }}>
-        <T variant="label">Skin photo check-in</T>
+        <T variant="label">{tr('Skin photo check-in')}</T>
         <View style={styles.seg} accessibilityRole="radiogroup">
           {[3, 5, 7, 14].map((n) => {
             const on = (c.checkinEvery || 3) === n;
@@ -103,7 +118,7 @@ export function ScheduleCard() {
                 accessibilityState={{ checked: on }}
                 onPress={() => s.updateConfig({ checkinEvery: n })}
                 style={[styles.segBtn, on && { backgroundColor: colors.text }]}>
-                <Text style={[styles.segText, on && { color: colors.bg }]}>{n} days</Text>
+                <Text style={[styles.segText, on && { color: colors.bg }]}>{tn(n, '{n} day', '{n} days')}</Text>
               </Pressable>
             );
           })}

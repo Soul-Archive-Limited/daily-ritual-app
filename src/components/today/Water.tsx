@@ -20,6 +20,7 @@ import { Card } from '@/components/ui';
 import { useStore } from '@/data/store';
 import type { DayStep } from '@/logic/scoring';
 import { colors, font } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -46,27 +47,64 @@ function smooth(pts: [number, number][]) {
   return `${d}Z`;
 }
 
-// Right half of a standing figure, top of the neck down to the crotch; mirrored for the left.
+// Right half of a standing figure, from the top of the head round the arm and down the leg to the
+// crotch; mirrored for the left. Real proportions: about eight heads tall, arms hanging a little apart.
 const HALF: [number, number][] = [
-  [65, 50],
-  [67, 58],
-  [84, 63],
-  [94, 74],
-  [98, 108],
-  [100, 140],
-  [96, 150],
-  [90, 140],
-  [87, 108],
-  [83, 86],
-  [80, 116],
-  [84, 142],
-  [81, 186],
-  [78, 222],
-  [80, 232],
-  [66, 234],
-  [65, 222],
-  [66, 186],
-  [61, 154],
+  [60, 3],
+  [66.5, 4.6],
+  [70.4, 10.5],
+  [71, 18],
+  [70, 25.5],
+  [67.6, 30.6],
+  [65.2, 34],
+  [65.4, 40.6],
+  [71, 44.4],
+  [80.5, 47.2],
+  [87.5, 50.2],
+  [91.6, 55.6],
+  [93.2, 64],
+  [94.8, 76],
+  [96.8, 90],
+  [98.8, 104],
+  [100.6, 118],
+  [101.8, 128],
+  [102.2, 136],
+  [100.8, 143.4],
+  [97.8, 146.2],
+  [95.2, 142.6],
+  [94.6, 133],
+  [92.8, 119],
+  [90.4, 104],
+  [88.2, 90],
+  [86.4, 78],
+  [84.4, 70],
+  [83, 82],
+  [80.4, 94],
+  [78.2, 104],
+  [79.2, 113],
+  [81.8, 122],
+  [83, 132],
+  [82.4, 146],
+  [80, 162],
+  [77.6, 175],
+  [77.4, 186],
+  [77.6, 198],
+  [76, 212],
+  [72.6, 224],
+  [72.4, 229],
+  [75.6, 233.4],
+  [74.4, 236],
+  [64.8, 236],
+  [63.2, 231],
+  [63.4, 224],
+  [64, 212],
+  [65, 199],
+  [64.4, 186],
+  [64.2, 176],
+  [64, 162],
+  [62.8, 146],
+  [61.4, 136],
+  [60, 132.5],
 ];
 const BODY = smooth([
   ...HALF,
@@ -75,13 +113,12 @@ const BODY = smooth([
     .slice(1, -1)
     .map(([x, y]) => [W - x, y] as [number, number]),
 ]);
-const HEAD = 'M60 6a21 23 0 1 0 0.01 0Z';
 
-/** Red → amber → green as the Health routine fills, like a battery. */
-function healthTint(f: number) {
-  if (f >= 1) return { a: '#8BE3AE', b: '#46B37A', word: 'Glowing' };
-  if (f >= 0.5) return { a: '#FFE08A', b: '#E5B23F', word: 'Getting there' };
-  return { a: '#FFC1B5', b: '#F07F6E', word: 'Thirsty' };
+/** Red → amber → green as today's water fills toward the goal, like a battery. */
+function waterTint(f: number) {
+  if (f >= 1) return { a: '#8BE3AE', b: '#46B37A', word: tr('Glowing') };
+  if (f >= 0.5) return { a: '#FFE08A', b: '#E5B23F', word: tr('Getting there') };
+  return { a: '#FFC1B5', b: '#F07F6E', word: tr('Thirsty') };
 }
 
 /** A wave along the water line, as an SVG path (runs on the UI thread). */
@@ -106,12 +143,12 @@ function Waves({ level, phase }: { level: SharedValue<number>; phase: SharedValu
   );
 }
 
-function Body({ p, health, onTap }: { p: number; health: number; onTap: () => void }) {
+function Body({ p, onTap }: { p: number; onTap: () => void }) {
   const reduce = useReducedMotion();
   const level = useSharedValue(p);
   const phase = useSharedValue(0);
   const squish = useSharedValue(1);
-  const tint = healthTint(health);
+  const tint = waterTint(p);
 
   useEffect(() => {
     level.value = withTiming(p, { duration: reduce ? 0 : 1100, easing: Easing.out(Easing.cubic) });
@@ -130,18 +167,23 @@ function Body({ p, health, onTap }: { p: number; health: number; onTap: () => vo
         onTap();
       }}
       accessibilityRole="button"
-      accessibilityLabel="Add a glass of water, 250 ml"
+      accessibilityLabel={tr('Add a glass of water, 250 ml')}
       hitSlop={6}>
       <Animated.View style={press}>
         <Svg width={W * 0.78} height={H * 0.78} viewBox={`0 0 ${W} ${H}`}>
           <Defs>
             <ClipPath id="body">
               <Path d={BODY} />
-              <Path d={HEAD} />
             </ClipPath>
             <LinearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={tint.a} stopOpacity={0.55} />
               <Stop offset="1" stopColor={tint.b} stopOpacity={0.55} />
+            </LinearGradient>
+            {/* Light from the left, a little shade on the right, so the figure reads as rounded. */}
+            <LinearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0.18" stopColor="#FFFFFF" stopOpacity={0.3} />
+              <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+              <Stop offset="0.85" stopColor="#000000" stopOpacity={0.08} />
             </LinearGradient>
             <LinearGradient id="water" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor="#8FE3F5" />
@@ -151,10 +193,9 @@ function Body({ p, health, onTap }: { p: number; health: number; onTap: () => vo
           <G clipPath="url(#body)">
             <Rect width={W} height={H} fill="url(#skin)" />
             <Waves level={level} phase={phase} />
-            <Rect x={14} y={10} width={10} height={H} fill="#fff" opacity={0.18} />
+            <Rect width={W} height={H} fill="url(#shade)" />
           </G>
-          <Path d={BODY} fill="none" stroke={tint.b} strokeWidth={2} />
-          <Path d={HEAD} fill="none" stroke={tint.b} strokeWidth={2} />
+          <Path d={BODY} fill="none" stroke={tint.b} strokeWidth={1.6} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
     </Pressable>
@@ -232,7 +273,7 @@ function Slider(props: Latest & { value: number }) {
       {...pan.panHandlers}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Water drunk today"
+      accessibilityLabel={tr('Water drunk today')}
       accessibilityValue={{ text: `${litres(value)} litres` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) =>
@@ -260,43 +301,42 @@ function Chip({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={a11y ?? `Add ${label.replace('+', '')}`}
+      accessibilityLabel={a11y ?? tr('Add {replace}', { replace: label.replace('+', '') })}
       disabled={disabled}
       onPress={onPress}
+      // 34 pt chips, 44 pt to the finger
+      hitSlop={{ top: 5, bottom: 5, left: 2, right: 2 }}
       style={({ pressed }) => [
         styles.chip,
         pressed && { transform: [{ scale: 0.95 }], backgroundColor: colors.healthSoft },
         disabled && { opacity: 0.35 },
       ]}>
-      <Text style={styles.chipText}>{label}</Text>
+      <Text style={styles.chipText}>{tr(label)}</Text>
     </Pressable>
   );
 }
 
 /**
  * Water as a body that fills from the feet up, with moving water. Tap the body for a glass (250 ml).
- * Its colour shows the whole Health routine: red, then amber, then green when everything is done.
+ * Its colour shows today's water: red, then amber, then green at the goal.
  */
 export function Water({
   k,
   step,
   ml,
   future,
-  health,
 }: {
   k: string;
   step: DayStep;
   ml: number;
   future?: boolean;
-  /** 0..1 of the Health routine done (water counts in part) */
-  health: number;
 }) {
   const s = useStore()!;
   const goal = step.goal || 3000;
   const [draft, setDraft] = useState<number | null>(null);
   const shown = draft ?? ml;
   const p = Math.min(1, shown / goal);
-  const tint = healthTint(health);
+  const tint = waterTint(p);
 
   const add = (n: number) => {
     if (future) return;
@@ -307,20 +347,20 @@ export function Water({
   return (
     <Card>
       <View style={styles.top}>
-        <Body p={p} health={health} onTap={() => add(250)} />
+        <Body p={p} onTap={() => add(250)} />
         <View style={{ flex: 1 }}>
           <View style={styles.title}>
             <Icon name="drop.fill" size={15} color={colors.health} />
-            <Text style={styles.name}>{step.name}</Text>
+            <Text style={styles.name}>{tr(step.name)}</Text>
           </View>
-          <Text style={styles.big} accessibilityLabel={`${litres(shown)} litres of ${litres(goal)}`}>
+          <Text style={styles.big} accessibilityLabel={tr('{litres} litres of {litres2}', { litres: litres(shown), litres2: litres(goal) })}>
             {litres(shown)}
-            <Text style={styles.unit}> of {litres(goal)} L</Text>
+            <Text style={styles.unit}>{tr(' of {litres} L', { litres: litres(goal) })}</Text>
           </Text>
           <View style={[styles.state, { backgroundColor: `${tint.b}22` }]}>
             <View style={[styles.dot, { backgroundColor: tint.b }]} />
             <Text style={styles.stateText}>
-              {tint.word} · Health {Math.round(health * 100)}%
+              {tr('{word} · {Math}% of your goal', { word: tint.word, Math: Math.round(p * 100) })}
             </Text>
           </View>
           <View style={styles.chips}>
@@ -335,7 +375,7 @@ export function Water({
             ))}
             <Chip label="−200" a11y="Remove 200 ml" disabled={future || !ml} onPress={() => add(-200)} />
           </View>
-          <Text style={styles.hint}>Tap the body for a glass</Text>
+          <Text style={styles.hint}>{tr('Tap the body for a glass')}</Text>
         </View>
       </View>
       <Slider

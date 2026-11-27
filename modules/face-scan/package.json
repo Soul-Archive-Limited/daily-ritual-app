@@ -1,0 +1,10 @@
+{
+  "name": "face-scan",
+  "version": "0.1.0",
+  "description": "Face ID style head-turn scan with ARKit face tracking: live head angles and photos at front, left and right.",
+  "main": "index.ts",
+  "license": "MIT",
+  "author": "Soul Archive Ltd",
+  "homepage": "https://github.com/Soul-Archive-Limited/daily-ritual",
+  "private": true
+}

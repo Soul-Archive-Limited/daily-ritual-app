@@ -1,0 +1,10 @@
+0|Apple Intelligence is still downloading to your iPhone. Keep it on Wi-Fi and charging, then try again soon.
+1|Apple Intelligence isn’t available on this iPhone right now.
+2|Apple Intelligence isn’t available right now. Check it’s turned on in Settings.
+3|Asking me needs an iPhone that runs Apple Intelligence (iPhone 15 Pro or newer). Everything else in the app works the same.
+4|Asking me needs iOS 26 or later. Update your iPhone in Settings › General › Software Update.
+5|Couldn’t get an answer. Try again.
+6|I can only help with your routine, skin, hair and health habits.
+7|That was too much to read at once. Try a shorter question.
+8|Turn on Apple Intelligence in Settings › Apple Intelligence & Siri, then come back. It’s free and stays on your phone.
+9|Turn on Microphone and Speech Recognition for Daily Ritual in Settings to talk.

@@ -3,7 +3,7 @@
     "name": "Daily Ritual",
     "slug": "daily-ritual",
     "owner": "soul-archive-limited",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "dailyritual",
@@ -22,10 +22,95 @@
           "UIInterfaceOrientationPortraitUpsideDown",
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
-        ]
+        ],
+        "CFBundleAllowMixedLocalizations": true
       },
       "requireFullScreen": false,
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1",
+              "0A2A.1",
+              "3B52.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1",
+              "85F4.1"
+            ]
+          }
+        ],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeHealth",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeFitness",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
+      },
+      "appleTeamId": "25DH3LUCPC"
     },
     "android": {
       "package": "com.soularchive.dailyritual",
@@ -41,6 +126,8 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/withStoreInfoPlist.js",
+      "./plugins/withSiriStrings.js",
       "expo-router",
       [
         "expo-splash-screen",
@@ -55,7 +142,27 @@
         }
       ],
       "expo-sqlite",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "supportedLocales": {
+            "ios": [
+              "en",
+              "es",
+              "fr",
+              "de",
+              "pt",
+              "hi",
+              "ja",
+              "zh-Hans",
+              "ko",
+              "ar",
+              "pl"
+            ]
+          }
+        }
+      ],
       "expo-sharing",
       [
         "expo-notifications",
@@ -72,14 +179,14 @@
           "isAndroidBackgroundLocationEnabled": false,
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
-          "motionPermission": false
+          "motionUsagePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Daily Ritual uses the camera for skin check-in photos and product photos. Photos stay on this phone.",
-          "microphonePermission": false,
+          "cameraPermission": "Daily Ritual uses the camera for skin check-in photos, product photos and reading product barcodes. Photos stay on this phone.",
+          "microphonePermission": "So you can say your routine and product names instead of typing them.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
         }
@@ -88,8 +195,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Daily Ritual lets you pick a product or skin photo from your library. Photos stay on this phone.",
-          "cameraPermission": "Daily Ritual uses the camera for skin check-in photos and product photos. Photos stay on this phone.",
-          "microphonePermission": false
+          "cameraPermission": "Daily Ritual uses the camera for skin check-in photos, product photos and reading product barcodes. Photos stay on this phone.",
+          "microphonePermission": "So you can say your routine and product names instead of typing them."
         }
       ],
       "expo-status-bar",
@@ -101,15 +208,41 @@
             {
               "name": "TodayWidget",
               "displayName": "Today",
-              "description": "Today’s progress and your next step.",
+              "description": "Today’s progress, what’s left and your streak. Add it to your Home Screen or Lock Screen.",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
                   "systemMedium",
+                  "systemLarge",
                   "accessoryCircular",
-                  "accessoryRectangular"
+                  "accessoryRectangular",
+                  "accessoryInline"
                 ],
                 "initialLayout": "./src/widgets/TodayWidget.tsx"
+              }
+            },
+            {
+              "name": "SunWidget",
+              "displayName": "Sun",
+              "description": "Today’s UV where you are and when the sun is strong.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryCircular"
+                ],
+                "initialLayout": "./src/widgets/SunWidget.tsx"
+              }
+            },
+            {
+              "name": "WaterWidget",
+              "displayName": "Water",
+              "description": "How much you’ve drunk today, as a bottle that fills.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/WaterWidget.tsx"
               }
             }
           ]
@@ -122,7 +255,59 @@
           "iosUrlScheme": "com.googleusercontent.apps.42132424459-un4meb62tlar5ja1kchg6rkhh6a6v4mi"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "So you can say your routine and product names instead of typing them."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "So you can say your routine and product names instead of typing them.",
+          "speechRecognitionPermission": "Turns what you say into text, so you can tell Daily Ritual your routine out loud."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Daily Ritual uses Face ID to unlock the app when you turn the lock on."
+        }
+      ],
+      "expo-iap",
+      [
+        "expo-alternate-app-icons",
+        [
+          {
+            "name": "Sunrise",
+            "ios": "./assets/images/icons/icon-sunrise.png"
+          },
+          {
+            "name": "Mono",
+            "ios": "./assets/images/icons/icon-mono.png"
+          },
+          {
+            "name": "Aura",
+            "ios": "./assets/images/icons/icon-aura.png"
+          }
+        ]
+      ],
+      "@bacons/apple-targets",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Daily Ritual only saves to Apple Health and doesn’t read your health data.",
+          "NSHealthUpdateUsageDescription": "Daily Ritual saves the water you log to Apple Health when you turn this on in Profile.",
+          "background": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
@@ -145,6 +330,18 @@
     },
     "runtimeVersion": {
       "policy": "fingerprint"
+    },
+    "locales": {
+      "es": "./locales/es.json",
+      "fr": "./locales/fr.json",
+      "de": "./locales/de.json",
+      "pt": "./locales/pt.json",
+      "hi": "./locales/hi.json",
+      "ja": "./locales/ja.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "ko": "./locales/ko.json",
+      "ar": "./locales/ar.json",
+      "pl": "./locales/pl.json"
     }
   }
 }

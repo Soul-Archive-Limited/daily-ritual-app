@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Daily Ritual",
+    "NSCameraUsageDescription": "O Daily Ritual usa a câmera para fotos do check-in da pele, fotos de produtos e leitura de códigos de barras. As fotos ficam neste telefone.",
+    "NSPhotoLibraryUsageDescription": "O Daily Ritual permite escolher uma foto de produto ou da pele na sua fototeca. As fotos ficam neste telefone.",
+    "NSLocationWhenInUseUsageDescription": "O Daily Ritual usa sua localização para mostrar a cidade, o nascer e o pôr do sol e o índice UV de hoje onde você está.",
+    "NSMicrophoneUsageDescription": "Para você dizer sua rotina e os nomes dos produtos em vez de digitá-los.",
+    "NSSpeechRecognitionUsageDescription": "Transforma o que você fala em texto, para você contar sua rotina ao Daily Ritual em voz alta.",
+    "NSFaceIDUsageDescription": "O Daily Ritual usa o Face ID para desbloquear a app quando ativas o bloqueio.",
+    "NSHealthShareUsageDescription": "O Daily Ritual só salva no Saúde e não lê seus dados de saúde.",
+    "NSHealthUpdateUsageDescription": "O Daily Ritual salva a água que você registra no Saúde quando você ativa isso no Perfil."
+  }
+}

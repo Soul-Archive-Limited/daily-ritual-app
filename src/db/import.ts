@@ -11,6 +11,8 @@ export type ExportFile = {
   body?: ({ id?: string; date: string; kg: number; at?: number } & Record<string, unknown>)[];
   shelf?: Record<string, Record<string, unknown>>;
   reviews?: ({ id?: string; week?: string; date?: string } & Record<string, unknown>)[];
+  /** Photos, as `checkins/name.jpg` or `products/name.jpg` → base64 (backups from 0.4.3 on) */
+  files?: Record<string, string>;
 };
 
 /** Replace everything with the contents of an export file. Keeps the original ids (m1, n4, h1…). */

@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Lune marks</title>
+<style>
+  @font-face { font-family: Serif; src: url(InstrumentSerif_400Regular_Italic.ttf); }
+  @font-face { font-family: Urb; src: url(Urbanist_700Bold.ttf); font-weight: 700; }
+  @font-face { font-family: Urb; src: url(Urbanist_500Medium.ttf); font-weight: 500; }
+  body { margin: 0; background: #17161C; font-family: Urb, system-ui, sans-serif; color: #EDEBF2; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding: 26px; }
+  .card { background: #222129; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .icon { width: 230px; height: 230px; border-radius: 52px; overflow: hidden; box-shadow: 0 22px 50px rgba(0,0,0,.5); }
+  .icon svg, .s svg { width: 100%; height: 100%; display: block; }
+  .smalls { display: flex; gap: 12px; align-items: center; }
+  .s60 { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; }
+  .s29 { width: 29px; height: 29px; border-radius: 7px; overflow: hidden; }
+  h2 { margin: 0; font-size: 21px; font-weight: 700; }
+  h2 i { font-family: Serif; font-weight: 400; font-size: 24px; color: #C9B8FF; }
+  p { margin: 0; text-align: center; font-size: 13.5px; line-height: 1.45; color: #A9A6B4; font-weight: 500; max-width: 300px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="fur" cx="0.38" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" /><stop offset="0.45" stop-color="#EFEAFF" /><stop offset="1" stop-color="#B4A8F2" />
+    </radialGradient>
+    <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC6B0" /><stop offset="1" stop-color="#F57FAE" />
+    </linearGradient>
+    <radialGradient id="cheek" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF8FB5" stop-opacity="0.8" /><stop offset="1" stop-color="#FF8FB5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="aura" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFB27A" /><stop offset="0.5" stop-color="#F06FA5" /><stop offset="1" stop-color="#8F6CF0" />
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFF5E4" /><stop offset="0.55" stop-color="#FFE3D3" /><stop offset="1" stop-color="#FFC3DA" />
+    </linearGradient>
+    <linearGradient id="night" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#1E1747" /><stop offset="1" stop-color="#5A3BC4" />
+    </linearGradient>
+    <linearGradient id="tub" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF1C9" /><stop offset="1" stop-color="#F2B55B" />
+    </linearGradient>
+    <radialGradient id="cuke" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#D9F7C5" /><stop offset="0.7" stop-color="#9EE08A" /><stop offset="1" stop-color="#4FA85A" />
+    </radialGradient>
+    <linearGradient id="towel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" /><stop offset="1" stop-color="#FFD9CF" />
+    </linearGradient>
+
+    <!-- Lune's face, shared -->
+    <g id="face">
+      <ellipse cx="512" cy="600" rx="290" ry="250" fill="url(#fur)" />
+      <ellipse cx="415" cy="475" rx="105" ry="42" fill="#FFFFFF" opacity="0.75" transform="rotate(-18 415 475)" />
+      <ellipse cx="352" cy="662" rx="72" ry="44" fill="url(#cheek)" />
+      <ellipse cx="672" cy="662" rx="72" ry="44" fill="url(#cheek)" />
+      <path d="M492 650Q512 640 532 650Q526 668 512 672Q498 668 492 650Z" fill="#F27AA8" />
+    </g>
+    <g id="eyesOpen">
+      <ellipse cx="412" cy="590" rx="38" ry="48" fill="#2A1E3A" /><ellipse cx="612" cy="590" rx="38" ry="48" fill="#2A1E3A" />
+      <circle cx="425" cy="570" r="15" fill="#fff" /><circle cx="625" cy="570" r="15" fill="#fff" />
+      <circle cx="401" cy="611" r="6" fill="#fff" opacity=".8" /><circle cx="601" cy="611" r="6" fill="#fff" opacity=".8" />
+    </g>
+    <g id="eyesHappy" fill="none" stroke="#2A1E3A" stroke-width="20" stroke-linecap="round">
+      <path d="M372 600Q412 552 452 600" /><path d="M572 600Q612 552 652 600" />
+    </g>
+    <path id="smile" d="M512 672Q512 700 484 700M512 672Q512 700 540 700" stroke="#2A1E3A" stroke-width="11" stroke-linecap="round" fill="none" />
+    <path id="grin" d="M470 690Q512 740 554 690Z" fill="#2A1E3A" />
+  </defs>
+</svg>
+
+<div class="row">
+  <!-- A · The tick: Lune's two ears make a check mark -->
+  <div class="card">
+    <div class="icon" id="A"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#aura)" />
+      <circle cx="300" cy="210" r="230" fill="#FFE3C9" opacity="0.35" />
+      <g transform="translate(530 620) scale(0.8) translate(-512 -560)">
+        <!-- the tick: a short ear down to a point, then a long ear sweeping up -->
+        <path d="M300 210 L470 400 L800 60" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="190" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        <path d="M300 210 L470 400 L800 60" stroke="url(#fur)" stroke-width="140" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        <path d="M322 236 L432 360" stroke="url(#earIn)" stroke-width="58" stroke-linecap="round" />
+        <path d="M535 330 L770 88" stroke="url(#earIn)" stroke-width="58" stroke-linecap="round" />
+        <use href="#face" /><use href="#eyesOpen" /><use href="#smile" />
+      </g>
+    </svg></div>
+    <h2>A · The Tick <i>done.</i></h2>
+    <p>Lune's ears make a check mark, the most satisfying shape in the app. Once you see it you can't unsee it, and it says "daily ritual, done" without a word.</p>
+    <div class="smalls"><div class="s60" data-src="A"></div><div class="s29" data-src="A"></div></div>
+  </div>
+
+  <!-- B · Spa day: towel turban and cucumber eyes -->
+  <div class="card">
+    <div class="icon" id="B"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#mint)" />
+      <g transform="translate(512 600) scale(0.95) translate(-512 -600)">
+        <!-- ears poke out through the towel -->
+        <g transform="rotate(-14 410 300)"><ellipse cx="410" cy="215" rx="66" ry="160" fill="url(#fur)" /><ellipse cx="410" cy="232" rx="32" ry="118" fill="url(#earIn)" /></g>
+        <g transform="rotate(14 614 300)"><ellipse cx="614" cy="215" rx="66" ry="160" fill="url(#fur)" /><ellipse cx="614" cy="232" rx="32" ry="118" fill="url(#earIn)" /></g>
+        <use href="#face" />
+        <!-- towel turban -->
+        <path d="M230 470C240 330 390 300 512 300C640 300 790 330 796 470C720 430 620 418 512 420C400 418 300 430 230 470Z" fill="url(#towel)" />
+        <path d="M262 450C330 400 420 392 512 394C610 392 700 402 766 450" stroke="#F2BFB2" stroke-width="10" fill="none" opacity=".7" />
+        <path d="M300 410C380 360 450 350 520 352" stroke="#F2BFB2" stroke-width="8" fill="none" opacity=".5" />
+        <circle cx="512" cy="300" r="56" fill="url(#towel)" />
+        <!-- cucumber slices -->
+        <circle cx="412" cy="590" r="70" fill="url(#cuke)" /><circle cx="412" cy="590" r="54" fill="#E8FADB" />
+        <circle cx="612" cy="590" r="70" fill="url(#cuke)" /><circle cx="612" cy="590" r="54" fill="#E8FADB" />
+        <g fill="#9AD483">
+          <circle cx="400" cy="574" r="7" /><circle cx="428" cy="578" r="7" /><circle cx="404" cy="604" r="7" /><circle cx="428" cy="604" r="7" />
+          <circle cx="600" cy="574" r="7" /><circle cx="628" cy="578" r="7" /><circle cx="604" cy="604" r="7" /><circle cx="628" cy="604" r="7" />
+        </g>
+        <path d="M480 692Q512 716 544 692" stroke="#2A1E3A" stroke-width="12" stroke-linecap="round" fill="none" />
+      </g>
+    </svg></div>
+    <h2>B · Spa Day <i>me-time.</i></h2>
+    <p>Lune mid-ritual: towel turban, cucumber eyes, blissed-out smile. Everyone recognises that moment, and it makes people smile before they've even opened the app.</p>
+    <div class="smalls"><div class="s60" data-src="B"></div><div class="s29" data-src="B"></div></div>
+  </div>
+
+  <!-- C · Moon bath: Lune soaking in a crescent-moon tub -->
+  <div class="card">
+    <div class="icon" id="C"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#night)" />
+      <g fill="#fff"><circle cx="170" cy="190" r="7" /><circle cx="860" cy="250" r="9" opacity=".8" /><circle cx="780" cy="120" r="5" /><circle cx="120" cy="520" r="5" opacity=".7" /></g>
+      <path d="M770 150c-4 26-12 34-38 38c26 4 34 12 38 38c4-26 12-34 38-38c-26-4-34-12-38-38Z" fill="#FFE6A3" />
+      <g transform="translate(512 470) scale(0.78) translate(-512 -560)">
+        <g transform="rotate(-10 420 300)"><ellipse cx="420" cy="225" rx="70" ry="175" fill="url(#fur)" /><ellipse cx="420" cy="242" rx="34" ry="130" fill="url(#earIn)" /></g>
+        <g transform="rotate(12 604 300)"><ellipse cx="604" cy="225" rx="70" ry="175" fill="url(#fur)" /><ellipse cx="604" cy="242" rx="34" ry="130" fill="url(#earIn)" /></g>
+        <use href="#face" /><use href="#eyesHappy" /><use href="#smile" />
+      </g>
+      <!-- crescent-moon tub -->
+      <path d="M150 640C190 860 360 930 512 930C664 930 834 860 874 640C760 720 640 742 512 742C384 742 264 720 150 640Z" fill="url(#tub)" />
+      <path d="M150 640C264 720 384 742 512 742C640 742 760 720 874 640" stroke="#FFF7E0" stroke-width="14" fill="none" stroke-linecap="round" />
+      <!-- bubbles -->
+      <g fill="#FFFFFF">
+        <circle cx="280" cy="650" r="58" opacity=".95" /><circle cx="360" cy="690" r="44" opacity=".9" /><circle cx="214" cy="610" r="34" opacity=".9" />
+        <circle cx="720" cy="660" r="56" opacity=".95" /><circle cx="800" cy="610" r="36" opacity=".9" /><circle cx="650" cy="696" r="40" opacity=".9" />
+        <circle cx="560" cy="300" r="16" opacity=".55" /><circle cx="600" cy="250" r="10" opacity=".5" />
+      </g>
+    </svg></div>
+    <h2>C · Moon Bath <i>night ritual.</i></h2>
+    <p>"Lune" means moon, so she unwinds in a crescent-moon tub full of bubbles. A tiny story in one picture: cosy, a bit magical, and nothing else looks like it.</p>
+    <div class="smalls"><div class="s60" data-src="C"></div><div class="s29" data-src="C"></div></div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('[data-src]').forEach((el) => (el.innerHTML = document.getElementById(el.dataset.src).innerHTML));
+</script>
+</body>
+</html>

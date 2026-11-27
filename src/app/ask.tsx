@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,13 +21,14 @@ import { SheetDone } from '@/components/SheetDone';
 import { useStore } from '@/data/store';
 import { useShelf } from '@/data/useShelf';
 import { colors, font, radius } from '@/theme/tokens';
+import { onDevice, tr } from '@/i18n';
 
 const IDEAS = [
-  'Why does my skin feel tight?',
-  'What am I missing most this week?',
-  'Is my night routine in a good order?',
-  'How should I adjust for the weather here?',
-  'Can I use my exfoliant and retinol together?',
+  tr('Why does my skin feel tight?'),
+  tr('What am I missing most this week?'),
+  tr('Is my night routine in a good order?'),
+  tr('How should I adjust for the weather here?'),
+  tr('Which of my products are running low?'),
 ];
 
 type Msg = { who: 'me' | 'lune'; text: string };
@@ -36,7 +38,9 @@ export default function Ask() {
   const s = useStore()!;
   const shelf = useShelf();
   const ai = useAIStatus();
-  const [q, setQ] = useState('');
+  // A question can arrive from search ("Ask Lune: …").
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [q, setQ] = useState(params.q ?? '');
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
   const scroller = useRef<ScrollViewInstance>(null);
@@ -51,11 +55,11 @@ export default function Ask() {
       // Earlier turns go along so follow-up questions make sense.
       const history = msgs
         .slice(-6)
-        .map((m) => `${m.who === 'me' ? 'Them' : 'You'}: ${m.text}`)
+        .map((m) => `${m.who === 'me' ? tr('Them') : tr('You')}: ${m.text}`)
         .join('\n');
       const ctx = buildContext({ ...s, shelf, sun: s.sun });
       const a = (await askCoach(history ? `${ctx}\n\nConversation so far:\n${history}` : ctx, t)).trim();
-      setMsgs((m) => [...m, { who: 'lune', text: a || 'I’m not sure. Try asking another way.' }]);
+      setMsgs((m) => [...m, { who: 'lune', text: a || tr('I’m not sure. Try asking another way.') }]);
     } catch (e) {
       const msg = aiErrorText(e);
       if (msg) setMsgs((m) => [...m, { who: 'lune', text: msg }]);
@@ -77,13 +81,12 @@ export default function Ask() {
           keyboardShouldPersistTaps="handled">
           <SheetDone />
           <View style={styles.hello}>
-            <Lune mood={ai.checked && !ai.ok ? 'worried' : busy ? 'cheer' : 'happy'} size={110} label="Lune" />
+            <Lune mood={ai.checked && !ai.ok ? 'worried' : busy ? 'cheer' : 'happy'} size={110} label={tr('Lune')} />
             <Text style={styles.title}>
-              Ask <Text style={{ ...font.bold }}>Lune.</Text>
+              {tr('Ask ')}<Text style={{ ...font.bold }}>{tr('Lune.')}</Text>
             </Text>
             <Text style={styles.sub}>
-              About your skin, hair, sun and your own routine. Answers come from Apple Intelligence on this iPhone:
-              free, and nothing leaves your phone. Not medical advice.
+              {onDevice(tr('About your skin, hair, sun and your own routine. Answers come from Apple Intelligence on this iPhone: free, and nothing leaves your phone. Not medical advice.'))}
             </Text>
           </View>
 
@@ -100,14 +103,14 @@ export default function Ask() {
               entering={FadeInUp.duration(260)}
               style={[styles.bubble, m.who === 'me' ? styles.me : styles.lune]}>
               <Text style={[styles.bubbleText, m.who === 'me' && { color: colors.onInk }]} selectable>
-                {m.text}
+                {tr(m.text)}
               </Text>
             </Animated.View>
           ))}
           {busy ? (
             <View style={[styles.bubble, styles.lune, { flexDirection: 'row', gap: 8 }]}>
               <ActivityIndicator color={colors.rose} />
-              <Text style={styles.bubbleText}>Thinking…</Text>
+              <Text style={styles.bubbleText}>{tr('Thinking…')}</Text>
             </View>
           ) : null}
 
@@ -126,20 +129,20 @@ export default function Ask() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder={ai.ok ? 'Ask about your skin or routine…' : 'Not available on this iPhone'}
+            placeholder={ai.ok ? tr('Ask about your skin or routine…') : onDevice(tr('Not available on this iPhone'))}
             placeholderTextColor={colors.dim}
             editable={ai.ok && !busy}
             returnKeyType="send"
             onSubmitEditing={() => ask()}
             style={styles.input}
-            accessibilityLabel="Your question"
+            accessibilityLabel={tr('Your question')}
             maxLength={500}
           />
           <Pressable
             onPress={() => ask()}
             disabled={!q.trim() || busy || !ai.ok}
             accessibilityRole="button"
-            accessibilityLabel="Send"
+            accessibilityLabel={tr('Send')}
             style={[styles.send, (!q.trim() || busy || !ai.ok) && { opacity: 0.4 }]}>
             <Icon name="arrow.up" size={18} color={colors.onInk} />
           </Pressable>

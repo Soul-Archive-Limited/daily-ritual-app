@@ -7,19 +7,21 @@ import { CountUp, Icon, IconTile } from '@/components/bits';
 import { Button, Card, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { useShelf } from '@/data/useShelf';
-import type { Step } from '@/db/types';
+import { isExtra, type Step, type StepSlot } from '@/db/types';
+import { scoreOf, slotMeta } from '@/components/routineMeta';
 import { groupLabels, isActive, type DayInfo, type DayStep } from '@/logic/scoring';
 import { slug } from '@/logic/shelf';
-import { colors, font, minTouch, SLOTS, type SlotId } from '@/theme/tokens';
+import { colors, font, minTouch, type SlotId } from '@/theme/tokens';
 
 import { StepRow } from './StepRow';
 import { litres } from './Water';
+import { tr } from '@/i18n';
 
 export const SLOT_ICONS: Record<SlotId, SFSymbol> = { am: 'sun.max', pm: 'moon', health: 'waveform.path.ecg' };
 
 type Props = {
   k: string;
-  slotId: SlotId;
+  slotId: StepSlot;
   info: DayInfo;
   future: boolean;
   folded: boolean;
@@ -38,7 +40,7 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
     const f = shelf.find((x) => x.p.id === slug(st.product))?.st.frac;
     return f != null && f <= 0.2 ? Math.round(f * 100) : undefined;
   };
-  const sl = SLOTS.find((z) => z.id === slotId)!;
+  const sl = slotMeta(slotId, s.config.routines);
   const steps = s.steps;
 
   const ids = new Set(info.exp.filter((x) => x.slot === slotId).map((x) => x.id));
@@ -49,18 +51,19 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
     ...info.exp.filter((x) => x.slot === slotId && !steps.some((y) => y.id === x.id)),
     ...info.skipped.filter((x) => x.slot === slotId && !steps.some((y) => y.id === x.id)),
   ];
-  const z = info.slot[slotId];
+  const z = scoreOf(info, slotId);
   const off = steps.filter(
     (x) => x.slot === slotId && x.on !== 'optional' && !x.paused && !ids.has(x.id) && !skIds.has(x.id),
   );
   const opt = steps.filter((x) => x.slot === slotId && x.on === 'optional' && !x.paused);
   const left = z.n - z.d;
-  const labels = groupLabels(order);
+  // Teeth / Face / Hair labels help long daily routines; an extra routine is one topic already.
+  const labels = isExtra(slotId) ? order.map(() => null) : groupLabels(order);
 
   const actives =
     slotId === 'pm' && !future ? order.filter((x) => isActive(x) && !info.done[x.id] && !skIds.has(x.id)) : [];
 
-  const subtitle = `${z.n ? (z.d === z.n ? 'All done' : `${left} still to do`) : 'Nothing today'}${skIds.size ? ` · ${skIds.size} skipped` : ''}`;
+  const subtitle = `${z.n ? (z.d === z.n ? tr('All done') : `${left} still to do`) : tr('Nothing today')}${skIds.size ? tr(' · {size} skipped', { size: skIds.size }) : ''}`;
 
   return (
     <View>
@@ -73,9 +76,9 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
             }}
             accessibilityRole="button"
             accessibilityState={{ expanded: !folded }}
-            accessibilityLabel={`${sl.name}, ${subtitle}, ${z.d} of ${z.n} done`}
+            accessibilityLabel={tr('{name}, {subtitle}, {d} of {n} done', { name: sl.name, subtitle, d: z.d, n: z.n })}
             style={styles.head}>
-            <IconTile name={SLOT_ICONS[slotId]} color={sl.color} />
+            <IconTile name={sl.icon} color={sl.color} />
             <View style={{ flex: 1 }}>
               <T variant="h2">{sl.name}</T>
               <T variant="sub">{subtitle}</T>
@@ -108,9 +111,9 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
                   <View
                     style={styles.waterRow}
                     accessible
-                    accessibilityLabel={`${step.name}: ${litres(info.water)} of ${litres(step.goal || 3000)} litres`}>
+                    accessibilityLabel={tr('{name}: {litres} of {litres2} litres', { name: step.name, litres: litres(info.water), litres2: litres(step.goal || 3000) })}>
                     <Icon name="drop.fill" size={14} color={colors.health} />
-                    <Text style={styles.waterName}>{step.name}</Text>
+                    <Text style={styles.waterName}>{tr(step.name)}</Text>
                     <View style={styles.waterBar}>
                       <View
                         style={[
@@ -141,11 +144,10 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
             {actives.length ? (
               <View style={styles.skipAct}>
                 <Text style={styles.skipActText}>
-                  Skin stinging or red? Rest the actives tonight ({actives.map((a) => a.name).join(', ')}). Skipped
-                  steps don’t count against you.
+                  {tr('Skin stinging or red? Rest the actives tonight ({map}). Skipped steps don’t count against you.', { map: actives.map((a) => tr(a.name)).join(', ') })}
                 </Text>
                 <Button
-                  label="Skip actives"
+                  label={tr('Skip actives')}
                   kind="line"
                   small
                   onPress={() => s.skipActives(k)}
@@ -157,8 +159,8 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
             {opt.length ? (
               <>
                 <View style={styles.subhead}>
-                  <Text style={styles.subheadText}>Only if needed</Text>
-                  <Text style={styles.subheadText}>not counted</Text>
+                  <Text style={styles.subheadText}>{tr('Only if needed')}</Text>
+                  <Text style={styles.subheadText}>{tr('not counted')}</Text>
                 </View>
                 {opt.map((step: Step) => (
                   <StepRow
@@ -178,7 +180,7 @@ export function SlotSection({ k, slotId, info, future, folded, onToggle, bare }:
             {off.length ? (
               <View style={styles.subhead}>
                 <Text style={styles.subheadText}>
-                  {info.flags.travel ? 'Skipped on travel days' : 'Not today'}: {off.map((x) => x.name).join(', ')}
+                  {info.flags.travel ? tr('Skipped on travel days') : tr('Not today')}: {off.map((x) => tr(x.name)).join(', ')}
                 </Text>
               </View>
             ) : null}

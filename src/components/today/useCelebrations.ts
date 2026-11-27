@@ -12,7 +12,8 @@ const KEY = 'rewardsSeen';
  * Opens the celebration screen when a routine is finished today, a level is reached or a badge is earned.
  * Each one shows once. On the first run everything already earned counts as seen, so nothing floods in.
  */
-export function useCelebrations(r: Rewards | null) {
+/** `calm`: Calm mode, so levels and badges are noted quietly instead of celebrated. */
+export function useCelebrations(r: Rewards | null, calm = false) {
   const db = useSQLiteContext();
   const seen = useRef<Seen | null>(null);
   const busy = useRef(false);
@@ -51,10 +52,12 @@ export function useCelebrations(r: Rewards | null) {
       href = { pathname: '/celebrate', params: { kind: 'ritual', slot: ritual } };
     } else if (r.level.n > st.level) {
       st.level = r.level.n;
-      href = { pathname: '/celebrate', params: { kind: 'level' } };
+      if (!calm) href = { pathname: '/celebrate', params: { kind: 'level' } };
+      else setKv(db, KEY, st);
     } else if (badge) {
       st.badges = [...st.badges, badge.id];
-      href = { pathname: '/celebrate', params: { kind: 'badge', id: badge.id } };
+      if (!calm) href = { pathname: '/celebrate', params: { kind: 'badge', id: badge.id } };
+      else setKv(db, KEY, st);
     } else if (r.level.n < st.level) {
       // Unticking can drop a level; don't celebrate it twice when it comes back.
       st.level = r.level.n;
@@ -65,5 +68,5 @@ export function useCelebrations(r: Rewards | null) {
     const go = href;
     const id = setTimeout(() => router.push(go), 550);
     return () => clearTimeout(id);
-  }, [r, loaded, focusTick, db]);
+  }, [r, loaded, focusTick, db, calm]);
 }

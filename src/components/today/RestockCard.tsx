@@ -5,6 +5,7 @@ import { IconTile } from '@/components/bits';
 import { Card, Pill, T } from '@/components/ui';
 import { lowItems, useShelf } from '@/data/useShelf';
 import { colors, font } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** Only shows when something is running low. */
 export function RestockCard() {
@@ -15,11 +16,11 @@ export function RestockCard() {
       <View style={styles.head}>
         <IconTile name="shippingbox" color={colors.gold} />
         <View style={{ flex: 1 }}>
-          <T variant="h2">Restock soon</T>
-          <T variant="sub">estimated from open dates and your ticks</T>
+          <T variant="h2">{tr('Restock soon')}</T>
+          <T variant="sub">{tr('estimated from open dates and your ticks')}</T>
         </View>
         <Pressable hitSlop={10} onPress={() => router.navigate('/shelf')} accessibilityRole="button">
-          <Text style={styles.link}>Shelf</Text>
+          <Text style={styles.link}>{tr('Shelf')}</Text>
         </Pressable>
       </View>
       {low.slice(0, 4).map((x) => (
@@ -29,9 +30,9 @@ export function RestockCard() {
           onPress={() => router.push({ pathname: '/product/[id]', params: { id: x.p.id } })}
           style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
           <Text style={styles.name} numberOfLines={1}>
-            {x.p.name}
+            {tr(x.p.name)}
           </Text>
-          <Pill tone="warn">{x.st.status === 'empty' ? 'probably finished' : `~${x.st.left} days left`}</Pill>
+          <Pill tone="warn">{x.st.status === 'empty' ? tr('probably finished') : tr('~{left} days left', { left: x.st.left })}</Pill>
         </Pressable>
       ))}
     </Card>

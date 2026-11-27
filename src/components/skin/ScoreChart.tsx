@@ -7,13 +7,14 @@ import { T } from '@/components/ui';
 import { parseKey } from '@/logic/dates';
 import { METRICS, WORD, type Checkin, type Metric } from '@/skin/model';
 import { colors, font, radius, usePalette } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 const H = 200;
 const PL = 22;
 const PR = 14;
 const PT = 26;
 const PB = 24;
-const fmt = (k: string) => parseKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmt = (k: string) => parseKey(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
 /** One score over time (1 rough → 5 great). Touch to read a check-in. */
 export function ScoreChart({ checkins }: { checkins: Checkin[] }) {
@@ -21,13 +22,14 @@ export function ScoreChart({ checkins }: { checkins: Checkin[] }) {
   const [metric, setMetric] = useState<Metric>('overall');
   const [w, setW] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
-  const list = [...checkins].reverse(); // oldest first
+  // Oldest first, only the check-ins where this metric was rated
+  const list = [...checkins].reverse().filter((c) => c.scores[metric] != null);
 
   const onLayout = (e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width);
   const n = list.length;
   const X = (i: number) => PL + ((w - PL - PR) * i) / Math.max(1, n - 1);
   const Y = (v: number) => PT + (H - PT - PB) * (1 - (v - 1) / 4);
-  const pts: [number, number][] = list.map((c, i) => [X(i), Y(c.scores[metric] ?? 3)]);
+  const pts: [number, number][] = list.map((c, i) => [X(i), Y(c.scores[metric]!)]);
   const d = mono(pts);
   const touch = (e: GestureResponderEvent) =>
     setSel(
@@ -53,14 +55,14 @@ export function ScoreChart({ checkins }: { checkins: Checkin[] }) {
                 setSel(null);
               }}
               style={[styles.chip, on && { backgroundColor: colors.skin, borderColor: colors.skin }]}>
-              <Text style={[styles.chipText, on && { color: colors.bg }]}>{label}</Text>
+              <Text style={[styles.chipText, on && { color: colors.bg }]}>{tr(label)}</Text>
             </Pressable>
           );
         })}
       </View>
       {n < 2 ? (
         <T variant="sub" style={styles.empty}>
-          The trend appears after your second check-in.
+          {tr('The trend appears after two check-ins with this score.')}
         </T>
       ) : (
         <View
@@ -70,7 +72,7 @@ export function ScoreChart({ checkins }: { checkins: Checkin[] }) {
           onResponderGrant={touch}
           onResponderMove={touch}
           onResponderRelease={() => setTimeout(() => setSel(null), 1800)}
-          accessibilityLabel={`${METRICS.find((m) => m[0] === metric)?.[1]} score over time, latest ${list[n - 1].scores[metric]}`}>
+          accessibilityLabel={tr('{v} score over time, latest {v2}', { v: METRICS.find((m) => m[0] === metric)?.[1], v2: list[n - 1].scores[metric] })}>
           {w ? (
             <Svg width={w} height={H}>
               <Defs>
@@ -136,7 +138,7 @@ export function ScoreChart({ checkins }: { checkins: Checkin[] }) {
             </View>
           ) : (
             <Text style={[styles.latest, { top: Math.max(0, pts[n - 1][1] - 26) }]} pointerEvents="none">
-              {list[n - 1].scores[metric]} · {WORD[list[n - 1].scores[metric]]}
+              {list[n - 1].scores[metric]} · {WORD[list[n - 1].scores[metric]!]}
             </Text>
           )}
         </View>

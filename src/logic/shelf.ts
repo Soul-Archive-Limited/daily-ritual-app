@@ -1,6 +1,10 @@
 // Products and how full they are (ported from the web app's products/usesPerDay/shelfState).
+import { tr } from '@/i18n';
 import type { Config, Day, Step } from '@/db/types';
 import { diffDays, todayKey } from '@/logic/dates';
+
+import { fuzzyMatch } from './fuzzy';
+import { searchable } from './text';
 
 export type Shape = 'tube' | 'pump' | 'bottle' | 'jar' | 'stick' | 'spray' | 'bar' | 'tub';
 export const SHAPES: Shape[] = ['tube', 'pump', 'bottle', 'jar', 'stick', 'spray', 'bar', 'tub'];
@@ -28,6 +32,19 @@ export type ShelfRecord = {
   /** Restock reminder planned for this bottle (its openedAt), and when it fires */
   warnedFor?: string | null;
   warnAt?: number | null;
+  /** Barcode (Open Beauty Facts code), when it was scanned or picked from search */
+  code?: string;
+  /** The ingredient list as printed (from Open Beauty Facts) */
+  ingredients?: string;
+  /** Rough category from Open Beauty Facts ("face-creams", "shampoos"…), for alternatives */
+  category?: string;
+  /** A found photo the person said no to, so it isn't offered again */
+  photoSkip?: string;
+  /** The shop whose studio photo this is, and its buy link (affiliate feed; the shop licenses the photo) */
+  shop?: string;
+  buy?: string;
+  /** Countries that shop delivers to ("GB,IE"); empty means anywhere */
+  buyCountries?: string;
 };
 
 export type Product = { id: string; name: string; steps: Step[]; standalone?: boolean };
@@ -50,14 +67,16 @@ export type ShelfState = {
   rate?: number;
   uses?: number;
   status: Status;
+  /** No open date was set: counted from the first tick of this product (or today, if it's new) */
+  guessed?: boolean;
 };
 
 export const STATUS_LABEL: Record<Status, string> = {
-  unset: 'Add open date',
-  empty: 'Probably finished',
-  low: 'Restock soon',
-  half: 'Half way',
-  fresh: 'Plenty left',
+  unset: tr('Add open date'),
+  empty: tr('Probably finished'),
+  low: tr('Restock soon'),
+  half: tr('Half way'),
+  fresh: tr('Plenty left'),
 };
 
 export const slug = (s: string) =>
@@ -68,6 +87,17 @@ export const slug = (s: string) =>
     .replace(/[^\w]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80) || 'p';
+
+export { searchable };
+
+/**
+ * Products matching what's typed, forgiving typos ("cerave hydratng", "bioderna"): every typed word
+ * must match a word of the name as a prefix or with a small mistake. Best matches first.
+ */
+export function matchProducts<X extends { p: { name: string } }>(items: X[], query: string, limit = 4): X[] {
+  if (searchable(query).trim().length < 2) return [];
+  return fuzzyMatch(items, query, (x) => x.p.name, limit);
+}
 
 const LIFE: [RegExp, number][] = [
   [/sunscreen|spf|uv doux/i, 6],
@@ -127,6 +157,16 @@ export function usesSince(p: Product, days: Record<string, Day>, since?: string 
   return n;
 }
 
+/** The first day any step using this product was ticked, if ever. */
+export function firstUse(p: Product, days: Record<string, Day>): string | null {
+  let first: string | null = null;
+  for (const [k, d] of Object.entries(days)) {
+    if (first && k >= first) continue;
+    if (p.steps.some((s) => d?.done?.[s.id])) first = k;
+  }
+  return first;
+}
+
 /** Uses per day in this routine: every day = 1, wash days = n/7, no-wash = (7−n)/7, optional = 0.25. */
 export function usesPerDay(p: Product, c: Config) {
   const n = c.shampooDays.length;
@@ -159,10 +199,14 @@ export function shelfState(
   days: Record<string, Day>,
   today = todayKey(),
 ): ShelfState {
-  const text = `${p.name} ${p.steps.map((s) => s.name).join(' ')}`;
+  // Step names in English and in the app's language, so either finds the product.
+  const text = `${p.name} ${p.steps.map((s) => `${s.name} ${tr(s.name)}`).join(' ')}`;
   const wk = Number(r.lastsWeeks) || lifeOf(text);
   const shape = r.shape ?? shapeOf(text);
-  const opened = r.openedAt ?? null;
+  // Without an open date, count from the first time it was used (or from today for a new one in a
+  // step), so the bottle and restock list work straight away; the product page lets you correct it.
+  const guessed = !r.openedAt && p.steps.length > 0;
+  const opened = r.openedAt ?? (guessed ? (firstUse(p, days) ?? today) : null);
   if (!opened) return { r, wk, shape, opened: null, left: null, frac: null, status: 'unset' };
 
   const rate = usesPerDay(p, c);
@@ -201,6 +245,7 @@ export function shelfState(
     rate,
     uses: usesSince(p, days, opened),
     status,
+    guessed,
   };
 }
 

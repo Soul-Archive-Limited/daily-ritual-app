@@ -1,9 +1,10 @@
 // Day scoring, snapshots and streak — ported from the web app (info, writeDay, streakCalc).
-import type { Config, Day, Step, StepDef } from '@/db/types';
+import { isExtra, type Config, type Day, type Step, type StepDef } from '@/db/types';
 import type { SlotId } from '@/theme/tokens';
 
 import { addDays, todayKey } from './dates';
 import { flagsFor, liveExpected } from './schedule';
+import { tn, tr } from '@/i18n';
 
 export const ACTIVE_RE = /\b(aha|bha|glycolic|lactic|lacsoft|salicylic|retin\w*|exfoli\w*|peel|acid)\b/i;
 export const isActive = (s: Pick<Step, 'name' | 'product' | 'note'>) =>
@@ -29,6 +30,8 @@ export type DayInfo = {
   /** 0..1, water counts fractionally */
   p: number;
   slot: Record<SlotId, SlotScore>;
+  /** Each extra routine that has steps this day (makeup, nails…), by routine id */
+  extra: Record<string, SlotScore>;
   flags: ReturnType<typeof flagsFor>;
 };
 
@@ -65,10 +68,11 @@ export function dayInfo(k: string, config: Config, steps: Step[], d?: Day, today
     pm: { n: 0, d: 0, f: 0 },
     health: { n: 0, d: 0, f: 0 },
   };
+  const extra: Record<string, SlotScore> = {};
   let n = 0;
   let f = 0;
   for (const s of exp) {
-    const sl = slot[s.slot] ?? slot.am;
+    const sl = isExtra(s.slot) ? (extra[s.slot] ??= { n: 0, d: 0, f: 0 }) : slot[s.slot];
     const x = frac(s, d);
     sl.n++;
     sl.f += x;
@@ -89,6 +93,7 @@ export function dayInfo(k: string, config: Config, steps: Step[], d?: Day, today
     total: exp.length,
     p: exp.length ? f / exp.length : 0,
     slot,
+    extra,
     flags: flagsFor(k, config, d),
   };
 }
@@ -208,24 +213,24 @@ export type Motive = { before: string; em?: string; after?: string };
 
 export function motive(isToday: boolean, weekday: string, info: DayInfo, sk: Streak): Motive {
   const left = info.total - info.n;
-  if (!info.total) return { before: 'Nothing scheduled for this day.' };
+  if (!info.total) return { before: tr('Nothing scheduled for this day.') };
   if (left === 0)
     return isToday
-      ? { before: 'Every step done. ', em: 'That’s a perfect day.' }
-      : { before: 'Every step was done on this day.' };
+      ? { before: tr('Every step done. '), em: tr('That’s a perfect day.') }
+      : { before: tr('Every step was done on this day.') };
   if (!isToday)
-    return { before: `${info.n} of ${info.total} steps were logged on ${weekday}. Tap any step below to fix it.` };
+    return { before: tr('{n} of {total} steps were logged on {weekday}. Tap any step below to fix it.', { n: info.n, total: info.total, weekday }) };
   const need = Math.max(0, Math.ceil(info.total * 0.8 - info.p * info.total - 1e-9));
-  const steps = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
-  if (info.p === 0) return { before: `${info.total} steps on today’s list. `, em: 'Start with the first one.' };
-  if (sk.todayGood) return { before: 'Today already counts. ', em: `${steps(left)} left for a perfect day.` };
+  const steps = (n: number) => tn(n, '{n} step', '{n} steps');
+  if (info.p === 0) return { before: tr('{total} steps on today’s list. ', { total: info.total }), em: tr('Start with the first one.') };
+  if (sk.todayGood) return { before: tr('Today already counts. '), em: tr('{steps} left for a perfect day.', { steps: steps(left) }) };
   if (sk.cur > 0)
     return {
       before: '',
-      em: `${need} more ${need === 1 ? 'step' : 'steps'}`,
-      after: ` keeps your ${sk.cur}-day streak alive.`,
+      em: tn(need, '{n} more step', '{n} more steps'),
+      after: tr(' keeps your {cur}-day streak alive.', { cur: sk.cur }),
     };
-  return { before: '', em: `${need} more ${need === 1 ? 'step' : 'steps'}`, after: ' and today starts a streak.' };
+  return { before: '', em: tn(need, '{n} more step', '{n} more steps'), after: tr(' and today starts a streak.') };
 }
 
 const GROUPS: [string, RegExp][] = [

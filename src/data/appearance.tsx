@@ -1,37 +1,25 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Appearance } from 'react-native';
 
-import { getKv, setKv } from '@/db/repo';
+import { getKv } from '@/db/repo';
+import { readSavedTheme } from '@/theme/saved';
+import { setThemeNextLaunch } from '@/theme/useTheme';
 
-/** Light, dark, or follow the phone. Kept on this device only. */
-export type AppearanceMode = 'system' | 'light' | 'dark';
+/** The old Light / Dark / Match iPhone setting, replaced by themes. */
+type AppearanceMode = 'system' | 'light' | 'dark';
 
-const KEY = 'appearance';
-
-export const applyAppearance = (m: AppearanceMode) => Appearance.setColorScheme(m === 'system' ? 'unspecified' : m);
-
-/** Applies the saved choice once the database is open. */
+/** Carries an old Light or Dark choice over to Pearl or Midnight, once, without a restart. */
 export function AppearanceLoader() {
   const db = useSQLiteContext();
   useEffect(() => {
-    getKv<AppearanceMode>(db, KEY).then((m) => m && applyAppearance(m));
+    if (readSavedTheme()) return;
+    getKv<AppearanceMode>(db, 'appearance').then((m) => {
+      if (m !== 'light' && m !== 'dark') return;
+      // Pearl and Midnight are the usual light and dark colours: only the mode needs setting now.
+      Appearance.setColorScheme(m);
+      setThemeNextLaunch(m === 'light' ? 'pearl' : 'midnight');
+    });
   }, [db]);
   return null;
-}
-
-export function useAppearance(): [AppearanceMode, (m: AppearanceMode) => void] {
-  const db = useSQLiteContext();
-  const [mode, setMode] = useState<AppearanceMode>('system');
-  useEffect(() => {
-    getKv<AppearanceMode>(db, KEY).then((m) => m && setMode(m));
-  }, [db]);
-  return [
-    mode,
-    (m) => {
-      setMode(m);
-      applyAppearance(m);
-      void setKv(db, KEY, m);
-    },
-  ];
 }

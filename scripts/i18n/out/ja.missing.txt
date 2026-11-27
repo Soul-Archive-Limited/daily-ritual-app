@@ -1,0 +1,1276 @@
+0| · {irritation} irritation
+1| · {lowPct}% left
+2| · {size} skipped
+3| · add height for BMI
+4| · BMI {bmi}
+5| · change
+6| · overall 
+7| · overall {v}
+8| · unlocks {unlocks}
+9| · you: {name}
+10| (~{left} days left)
+11| / {goal} XP
+12| and last time’s photo
+13| and today starts a streak.
+14| BMI
+15| I · II · III
+16| keeps your {cur}-day streak alive.
+17| kg
+18| of {litres} L
+19| under sunscreen
+20| vs previous
+21|, {Math}% done
+22|, {streak}-day streak, rank {name}
+23|, {v} routines
+24|, about {Math}% left
+25|, mostly {v}
+26|, skipped
+27|, taken. Retake
+28|· 1 rough to 5 great
+29|· last {n} day
+30|· last {n} days
+31|“Everything” replaces the routine and log on this phone.
+32|“Only photos” keeps them and just brings the photos back (handy after signing in on a new phone).
+33|), so it updates when you land somewhere new. Type a city only if it’s wrong. It switches back to automatic when your time zone changes.
+34|{ago} days since last
+35|{cur}-day glow
+36|{cur}-day streak. See progress
+37|{extra}Next up: {nextLevel}.
+38|{extra}Your avatar now wears the {name} frame, so friends can see it.
+39|{fmtDay}: {v}. Open on Today
+40|{kg} kg
+41|{kg} kg{v}
+42|{label} photo
+43|{left} to do
+44|{length} acid steps on the same nights
+45|{length} front photos, {date} to {date2}
+46|{length} products, what’s running low first. Tap one for dates, how full it really is, and a photo of your own bottle.
+47|{length} queued · {slice}
+48|{length} running low. Opened a new one? Tap it and choose “Opened a new one”.
+49|{length} today
+50|{length} without an open date: tap them to add one
+51|{litres} L a day
+52|{litres} litres of {litres2}
+53|{long} · {name}: finished ({d} of {n})
+54|{long} · {name}: missed (0 of {n})
+55|{long} · {name}: nothing scheduled
+56|{long} · {name}: started, {d} of {n} done
+57|{long} · skin check-in
+58|{long} · wash day
+59|{long} · water: {L} of {L2}
+60|{m} min
+61|{map} all run on {v}. Acids add up, even on different areas. If anything stings, turns red or flakes, use “Skip actives” on Today for that night, and space them out if it keeps happening.
+62|{map} run on wash days now. Move them to the new exfoliation days ({map2}), or keep them on wash days.
+63|{Math}% done
+64|{meta} · {skipped} skipped
+65|{n} check-in
+66|{n} check-ins
+67|{n} day
+68|{n} day ago
+69|{n} day logged
+70|{n} days
+71|{n} days ago
+72|{n} days logged
+73|{n} match
+74|{n} matches
+75|{n} more day to a {next}-day streak
+76|{n} more days to a {next}-day streak
+77|{n} more step
+78|{n} more steps
+79|{n} of {total} steps were logged on {weekday}. Tap any step below to fix it.
+80|{n} people
+81|{n} perfect day. Streak {cur} (best {best}).
+82|{n} perfect days. Streak {cur} (best {best}).
+83|{n} person
+84|{n} photo brought back
+85|{n} photos brought back
+86|{n} step
+87|{n} step · about {minutesFor} min a day
+88|{n} step has no product.
+89|{n} steps
+90|{n} steps · about {minutesFor} min a day
+91|{n} steps have no product.
+92|{name} added with {exampleFor} as an example. Change it to yours.
+93|{name} and {name2} clash
+94|{name} comes after sunscreen
+95|{name} is probably finished
+96|{name} now skips {v} nights
+97|{name} now uses {product}. Change the product any time.
+98|{name} now uses {product}. Undo to keep the old one.
+99|{name} now uses {product}. Undo to keep your cream.
+100|{name} paused. Resume it on Routine any time.
+101|{name}, {d} of {n} done, {metaFull}
+102|{name}, {length} steps
+103|{name}, {subtitle}, {d} of {n} done
+104|{name}: {cnt} steps. Jump to list
+105|{name}: {litres} of {litres2} litres
+106|{names} on the same nights can irritate. Alternate nights, and use “Skip actives” when skin stings.
+107|{packedN}/{length} packed
+108|{pct}% · {n} of {total} steps
+109|{pct}% of its days
+110|{pct}% of steps done
+111|{plural} left in your {v} routine
+112|{plural} more and today counts. Lune is rooting for you.
+113|{shields} of 2 shields. Every 7 days in a row earns one; it saves the streak on a missed day.
+114|{shown} cards hidden
+115|{signed} kg since {fmtDay}
+116|{signed} vs last
+117|{slice} average
+118|{steps} left for a perfect day.
+119|{title}, {v}, {xp} XP
+120|{toLocaleString} XP · {toLocaleString2} to {name}
+121|{total} / {goal} XP
+122|{total} steps on today’s list. 
+123|{tr} · {missed} missed
+124|{tr} · {toLocaleString} XP
+125|{v} · check it before adding
+126|{v} · sound {v2}{v3}
+127|{v} · step {v2}
+128|{v} {n} of {of} {v2}
+129|{v} {name} for this day
+130|{v} of {length}
+131|{v} of 3
+132|{v} orb, unlocks at {name}
+133|{v} score over time, latest {v2}
+134|{v} steps and {length} logged days, just as you left them. Photos aren’t kept in your account: bring them back from a backup file if you have one.
+135|{v} XP to pass {label}.
+136|{v}, {n} of 5
+137|{v}, {v2} and {v3}
+138|{v}, {v2} and {v3} more
+139|{v}, unlocks at {name}
+140|{v}Quick 1–5 scores and photos, all optional. About a minute.
+141|{where}: a gentle cleanser that won’t strip, a barrier-repair moisturiser and a sunscreen that sits well on top.
+142|{where}: a gentle cleanser that won’t strip, a light gel moisturiser and a sunscreen that sits well on top.
+143|{word} · {Math}% of your goal
+144|{xp} XP
+145|% avg
+146|% left
+147|+ Add product
+148|+{d} better
+149|+{xp} XP
+150|+10 XP a step
+151|+20 XP each
+152|~{left} days left
+153|~{left}d left
+154|~{usesLeft} of {cap} uses left · about {left} days at your pace
+155|~{usesLeft} uses left · about {left} days
+156|1 card hidden
+157|2 minutes
+158|7-day average: {v}
+159|A bit rougher than last time. If it stings or turns red, skip actives for a few nights.
+160|A code was just sent. Check your inbox (and spam), or try again in a moment.
+161|A day counts at 80% of its steps. Every 7 days in a row earns a shield (hold 2). Miss a day with a shield and the streak carries on; without one it restarts, but your best is kept. Essentials days only count essentials. Skipped steps leave the day’s total, so resting irritated skin never costs you.
+162|a day on average
+163|A few drops before moisturiser
+164|A few drops on the ends
+165|A few drops on the scalp, massage in. Ongoing hair fall: see a dermatologist
+166|A focus shows here once there’s a week of logs or a weekly review.
+167|A habit that stuck. Add one new step you’ve been meaning to try, if you like.
+168|A little
+169|A little chime when every step is done. Follows the silent switch.
+170|a little easier.
+171|A little more than the morning
+172|A moisturiser keeps your skin barrier comfortable.
+173|A month ago
+174|A night face wash takes off sunscreen and the day.
+175|A nudge at {am} and {pm}, only if that routine isn’t done yet. Follows your time zone wherever you are.
+176|A one-minute look at Today, quests, ranks and friends.
+177|A shield every 7 days saves a missed day
+178|A step needs a name. It stays “{name}” until you type one.
+179|A timelapse of your lined-up front photos. It starts after your first two check-ins with photos.
+180|A week ago
+181|about {left} days left
+182|About {left} days left
+183|About {left} days left at your pace. Add it to your list.
+184|About {pct}% left
+185|About the same as last time. Steady is good.
+186|About your skin, hair, sun and your own routine. Answers come from Apple Intelligence on this iPhone: free, and nothing leaves your phone. Not medical advice.
+187|Above the healthy range
+188|Accept
+189|Account and sync
+190|Account deleted
+191|active day
+192|active days
+193|Activity
+194|Add
+195|Add “{q}”
+196|Add “{q}” as a product
+197|Add {replace}
+198|Add a {name} step
+199|Add a friend
+200|Add a gentle face wash at night to take off sunscreen and the day.
+201|Add a glass of water, 250 ml
+202|Add a moisturiser, at least at night: winter air pulls water out of skin.
+203|Add a moisturiser, at least at night.
+204|Add a morning sunscreen (SPF 30+). In this season it matters more than any other step.
+205|Add a morning sunscreen (SPF 30+). It does more for your skin than any other single step.
+206|Add a morning sunscreen: UV is lower now, but not gone.
+207|Add a morning sunscreen. With retinol or acids at night it matters even more, as they make skin more sun-sensitive.
+208|Add a photo of it
+209|Add a product
+210|Add as a step
+211|Add friends and see who finished their rituals today. Sign in first so your friends can find you. Only your daily percentage, streak and level are shared, never your routine.
+212|Add me on Daily Ritual and let’s keep our glow going together. My code: {code}
+213|Add open date
+214|Add roughly when you opened it and the bag tracks how much is left.
+215|Add your height to see BMI
+216|Add your own
+217|Add your own {slotName} step
+218|After a morning run: rinse your body with plain water, wash your shorts with a drop of soap, then do the sink routine.
+219|After Celestial it keeps counting: Celestial 2, 3, 4…
+220|AHA/BHA, skip if skin is irritated
+221|Air is getting drier: if skin feels tight, a richer cream at night helps.
+222|All
+223|All check-ins 
+224|All done
+225|all good so far
+226|All three angles captured
+227|Allow
+228|Allow camera
+229|Allow location, or set your city, to see today’s UV and sun times.
+230|Almost out
+231|already do?
+232|Already friends
+233|Already on your shelf
+234|Am I more consistent?
+235|Anti-dandruff: lather on the scalp, leave 3–5 min, rinse
+236|Any irritation since last time?
+237|Anywhere
+238|Appearance
+239|Appearance, sound and calm
+240|Apple
+241|Apple Intelligence reads your week on this phone and writes a short review: what went well, what slipped and one thing to focus on. Nothing leaves your device.
+242|Arms, neck and anything the sun sees
+243|Ask 
+244|Ask about your routine (Apple Intelligence)
+245|Ask about your skin or routine…
+246|Ask Lune
+247|Ask Lune about your skin and routine
+248|Ask me about your skin
+249|At {am} and {pm} your local time, only if that routine isn’t done. Change the times later.
+250|At 21:00 if today doesn’t count yet.
+251|At risk
+252|At the morning time on the day it’s due.
+253|At the times above, only if that routine isn’t done.
+254|Aura
+255|Aura scarf
+256|Australia and New Zealand
+257|Average day
+258|Back
+259|Back to today
+260|Background removed
+261|Backup
+262|Backup restored
+263|Backup restored with {n} photo
+264|Backup restored with {n} photos
+265|Badges {got}/{length}
+266|Bag
+267|Bag only
+268|Basics sold in {region}
+269|Basics that are easy to find
+270|Before · 
+271|Before and after
+272|Before the face wash
+273|Below the healthy range
+274|Benzoyl peroxide can irritate with retinol and make it work less. Use one in the morning, or alternate nights.
+275|Benzoyl peroxide can weaken vitamin C. Keep vitamin C for the morning.
+276|Best {best}
+277|best week XP
+278|Better
+279|Better than last time ({v} → {v2}). Whatever you’re doing, keep it up.
+280|Block
+281|Block {name}?
+282|Blocked
+283|Bloom
+284|BMI
+285|BMI is a rough screen from height and weight only. It doesn’t see muscle, so for an active person it can read high. The trend matters more than one number.
+286|BMI is a rough screen. It doesn’t see muscle. Chart and history are on Progress › Body.
+287|Body
+288|Body exfoliant
+289|Body in Progress
+290|Body lotion
+291|Body sunscreen
+292|Body:
+293|Both
+294|Both optional. Pick as many goals as you like: Lune uses them for tips and to build a routine.
+295|Brand and name
+296|Breakouts and clogged pores
+297|Brightening serum
+298|Bring back
+299|Bring back photos from a backup file
+300|Bring your whole face into the circle
+301|Bringing your routine back…
+302|Brush teeth
+303|Budget
+304|Build
+305|Build it
+306|Built {heard} steps with example products. Change anything below or on the next screen.
+307|Built-in version
+308|Bumps and rough patches
+309|By continuing you agree to keep names friendly. Offensive names and harassment aren’t allowed; anyone can block or report you.
+310|by date (no step uses it)
+311|by weekday
+312|Calm
+313|Calm mode
+314|Camera is off for Daily Ritual. Allow it in iPhone Settings.
+315|Camera is off for Daily Ritual. Turn it on in iPhone Settings, or choose a photo instead.
+316|Cancel
+317|Celestial
+318|Celestial crown
+319|Change
+320|Change goals
+321|Change language?
+322|Change steps
+323|Changes only this day. An essentials day (long travel, sick or busy) counts only your essential steps.
+324|Changes save as you type and apply from today. Days already logged keep their own list.
+325|Check your connection and try again.
+326|check-in
+327|Check-in {fmtDay}, overall {v}. Open Skin
+328|Check-in due
+329|Check-in saved
+330|check-ins
+331|Choose backup file
+332|Choose from Photos
+333|City
+334|Clarity
+335|Classic
+336|Clean up photo
+337|Clear
+338|Clearer skin
+339|Climate tips for {name} in {month}
+340|Closes Profile and shows the tour on Today
+341|Code from the email
+342|Cold air and heating dry skin out: a richer cream, at least at night, keeps it comfortable.
+343|Colour = routine it’s used in:
+344|Combination
+345|Come a little closer
+346|Comfortable
+347|Compare
+348|Compare today’s rituals on a leaderboard.
+349|Conditioner
+350|Contact us
+351|Continue
+352|Couldn’t delete right now. Try again.
+353|Couldn’t do that
+354|Couldn’t find a clear outline in this photo. Try a new one on a plain background.
+355|Couldn’t find that place. Check the spelling.
+356|Couldn’t finish
+357|Couldn’t make the backup. Try again.
+358|Couldn’t reach the server. Check your connection.
+359|Couldn’t restore
+360|Couldn’t save the check-in. Try again.
+361|Couldn’t save the photo. Try again.
+362|Couldn’t search right now. You can still add it by name.
+363|Couldn’t send the code. Check your connection and try again.
+364|Couldn’t sign in
+365|Couldn’t sign in. Check your connection and try again.
+366|Couldn’t spot any steps in that. Tick them below instead.
+367|Counted
+368|Cutting out the product…
+369|Daily goal
+370|Daily goal: {total} of {goal} XP. See rewards
+371|Daily quests
+372|Daily Ritual
+373|Daily Ritual · {versionLabel}
+374|Daily Ritual restarts in {language}. Your routine and log stay as they are.
+375|Daily Ritual shopping list
+376|Dark
+377|Date
+378|Dawn orb
+379|day
+380|Day
+381|day glow
+382|Day one
+383|Day-one face scan
+384|days
+385|Days are getting brighter: sunscreen every morning, even when it’s cloudy.
+386|Decline {name}
+387|Delete
+388|Delete account
+389|Delete check-in
+390|Delete the {date} check-in?
+391|Delete your account?
+392|Deodorant
+393|Describe your routine
+394|Details
+395|Details: timeline, weekly rhythm, every step
+396|Development build
+397|Do every step today
+398|Does it line up?
+399|done
+400|Done
+401|Done {finishedAt}
+402|Done packing
+403|Double-tap to confirm
+404|Down
+405|Down from {pct}% the {length} days before.
+406|Drink {replace} L of water
+407|drops each time you tick it
+408|Dry or tight
+409|Due
+410|Duplicate
+411|During strong sun, 2 h after you tick sunscreen.
+412|e.g. Chiang Mai
+413|e.g. Mornings I wash my face with CeraVe and put on sunscreen. At night I shower and moisturise.
+414|Each bar drops a notch every time you tick that step. Tap a product to correct it or add a photo.
+415|Each square is one day. Read across to see how each routine went. Tap a square to open that day.
+416|Earlier reviews ({v})
+417|Earned
+418|Edit today’s check-in
+419|Elbows, knees and rough spots
+420|Email address
+421|Email me a code
+422|Email sign-in isn’t available right now. Use Apple or Google.
+423|Enter your weight in kg, between 30 and 250.
+424|Erase everything
+425|Erase everything on this iPhone
+426|Erase everything on this iPhone?
+427|essential
+428|Essentials
+429|Essentials day
+430|Essentials day for busy days
+431|Essentials day: {body}
+432|Essentials days
+433|Estimate · offline
+434|estimated from open dates and your ticks
+435|Europe, UK and Middle East
+436|Evening run? Do it before the shower so the night routine cleans everything up.
+437|Every {every} days
+438|Every day
+439|every step done
+440|Every step done. 
+441|Every step earns 10 XP (water counts in part). A finished ritual adds 20, a perfect day 30, and each of the three daily quests 20 more. XP fills your level, from Seed to Celestial, and badges unlock along the way. The Glow league puts this week against your last four, so the only person you race is you.
+442|Every step was done on this day.
+443|Every step, done. Lune is doing a happy dance.
+444|Everything
+445|Everything else in your {v} routine is done. Tap to tick it off.
+446|Everything stays on this device. Sign in again any time to keep syncing.
+447|Examples only: check local prices, and patch-test anything new.
+448|Exfoliate
+449|exfoliation
+450|Exfoliation days
+451|Exfoliation days · adds {adds}
+452|Exfoliation follows wash days.
+453|Exfoliation has its own days
+454|Exfoliation now follows wash days.
+455|Export backup
+456|Extreme
+457|Eye cream
+458|Face exfoliant
+459|Face inside the oval, eyes on the dashed line, chin near the bottom line.
+460|Face sunscreen
+461|Face wash
+462|Fade dark spots
+463|Fills as you go. 80% and the day counts.
+464|Find
+465|Find {name} in shops
+466|Find a product or step
+467|Find a step or product
+468|Find it
+469|Finding…
+470|Fine if your sunscreen feels comfortable. If your face feels tight by midday, especially after flights, add a light moisturiser before sunscreen.
+471|Finish your morning ritual
+472|Finish your night ritual
+473|Finished every step
+474|First name
+475|First vs latest
+476|First weigh-in. Your next one shows the change.
+477|Flaky patches, needs comfort
+478|Floss
+479|Flower crown
+480|Focus next week
+481|Follow wash days instead
+482|For {label}: {name}. {note}.
+483|For {map}{v}.
+484|For a new habit, fewer steps stick better. You can pause any step and add it back later.
+485|For dark spots; sunscreen every day matters most
+486|For days when the full routine isn’t realistic: a long flight, feeling ill, or a packed day. Pick “Essentials day” under Type of day on Today and only your essentials count ({essentials} steps). Moving cities doesn’t need it: time zone and reminders follow your phone by themselves. Pick essentials in each step on the Routine tab.
+487|Forgot {v}?
+488|Forgot a step?
+489|Found {n} step. Check it below and tick anything missed.
+490|Found {n} steps. Check them below and tick anything missed.
+491|Friend code
+492|Friend requests
+493|Friends
+494|Friends leaderboard
+495|Friends leaderboard: today’s %
+496|Friends see your name, avatar, today’s percentage, streak and rank. Never your routine, products or photos.
+497|from {toLocaleString} XP {v}
+498|From the weekly review of {fmtDay}.
+499|Front
+500|Front photo {date}
+501|Full
+502|gap = not scheduled or skipped
+503|General care tips, not medical advice.
+504|General care tips, not medical advice. For skin concerns, see a dermatologist.
+505|gentle shampoo
+506|Get today to 80% or it resets to 0. Your best is kept.
+507|Getting there
+508|Getting today’s UV…
+509|Glow
+510|Glow 
+511|Glow and even tone
+512|Glow league
+513|Glowing
+514|Glycolic acid (AHA), 2 nights a week; skip if it stings
+515|Go back to automatic
+516|Go to Today
+517|Gold orb
+518|Golden halo
+519|Good
+520|Good afternoon
+521|Good evening
+522|Good morning
+523|Good. Keep it steady; Lune asks again in four weeks.
+524|Google
+525|Great
+526|Group night steps
+527|Hair oil
+528|Hair styling
+529|Hair-wash and exfoliation steps show up on these nights.
+530|Half way
+531|Halo
+532|Health
+533|Healthy hair and scalp
+534|Healthy range
+535|Heat and humidity: a light gel moisturiser feels better than a rich cream{v}.
+536|Height (cm)
+537|Height in centimetres
+538|Height in cm, between 120 and 230.
+539|Help and legal
+540|Help and support
+541|Help with your routine, products and log. Not medical advice.
+542|Hi! I’m Lune.
+543|Hide details on the Lock Screen
+544|High
+545|High budget
+546|Hold and drag to reorder {name}
+547|Hold still
+548|How / where / how much
+549|How does your skin feel?
+550|How full is it really? {v}
+551|How is it going?
+552|How it usually feels
+553|How it works
+554|How should I adjust for the weather here?
+555|How streaks work
+556|How tight or comfortable it feels
+557|How to do it
+558|How your routine looks
+559|How your skin feels overall
+560|Hydrating serum
+561|Hydration
+562|I’m new here
+563|I’m not sure. Try asking another way.
+564|I’ve used Daily Ritual before
+565|If it’s getting worse, pause any new actives for a week. If it doesn’t settle, see a dermatologist.
+566|If needed
+567|If skin feels tight or stings, exfoliate a night or two less a week until spring.
+568|If you’re outside late, reapply before heading out.
+569|II
+570|III
+571|in a row at 80%+
+572|In your bag
+573|In your bag, it shows on the Shelf with a battery that you set by hand. As a step, it empties a little every time you tick it.
+574|Include photos
+575|Include photos in the backup
+576|India
+577|Is my night routine in a good order?
+578|is ready{v}.
+579|It came back
+580|It covers the basics: cleanse, moisturise, protect.
+581|It has {steps} steps and {days} logged days.
+582|It has no photos.
+583|It includes {n} photo.
+584|It includes {n} photos.
+585|It switches between face, hair and body {changes} times. Grouping it (teeth, shower, hair wash, body, face, then leave-in hair products) is quicker and nothing gets washed off.
+586|It’s a bit dark. Face a window or a lamp.
+587|It’s been four weeks. How is it going?
+588|Its photos and scores are removed for good.
+589|Japan
+590|Just add to my bag
+591|Just be consistent
+592|Just Lune
+593|Keep it
+594|Keep moisturising morning and night; the serum is optional now.
+595|Keep on essentials days
+596|Keep on wash days
+597|Keep retinol 2–3 nights a week to hold it. No need to go stronger.
+598|Keep the BHA on 1–2 nights a week so breakouts stay away, or pause it.
+599|Keep the eye cream if you like it, or pause it. Sleep and sunscreen matter most.
+600|Keep the scalp serum a few more weeks, then pause it if hair fall stays low.
+601|Keep this iPhone’s
+602|Keep turning, slowly
+603|Keep vitamin C and sunscreen: they hold the glow. Exfoliating once a week is enough now.
+604|Keep wash days steady; that’s most of it.
+605|Keep your {streak}-day streak
+606|Korea
+607|Language
+608|Last {days} days · weakest first
+609|Last photo
+610|Last week
+611|Lasts about (weeks)
+612|Late night
+613|Latest · {fmtDay} · {v}
+614|Latest vs previous
+615|Latin America
+616|Left
+617|Less hair fall
+618|Let’s go
+619|Level up
+620|Light
+621|Light, angle and camera change how skin looks more than a few days of routine do. Trust the trend over many check-ins, not one pair.
+622|Lighter dark circles
+623|Like setting up Face ID: look ahead, then turn slowly. All three photos in one go.
+624|Like setting up Face ID: look ahead, turn left and right. Your “before”, to compare as weeks go by. Photos stay on this iPhone.
+625|Line = 7-day average · dots = single days
+626|Line up your face
+627|Lip balm
+628|Lips crack first in the cold: a balm at night (Vaseline works) saves them.
+629|Listed under “Only if needed” on Today. Never counted.
+630|Listening… tap to stop
+631|Little sprout
+632|Live UV · now {Math}
+633|Location is off for Daily Ritual, so the city won’t follow you. Turn it on in iPhone Settings → Daily Ritual → Location.
+634|Location set to {v}
+635|Location: {name}. Change
+636|Location: {placeLabel}. Change
+637|Log
+638|Log a run when you finish it. The time is saved, so mornings and evenings show on your timeline.
+639|Log a run, workout or walk
+640|Log weight
+641|Logged. Next week you’ll see how it’s changing.
+642|longer = more done
+643|Longest run
+644|Look at the camera, then turn your head one way and the other. Photos are taken by themselves.
+645|Look straight at the camera
+646|Lovely to meet you, {name}.
+647|Low
+648|Low budget
+649|Lukewarm water, pat dry
+650|Lune
+651|Lune checks in every 4 weeks. Nothing changes unless you tap.
+652|Lune is celebrating
+653|Lune.
+654|Lune’s wardrobe
+655|Made {date}.
+656|Make “{name}” easier
+657|Making the image…
+658|Many breakouts
+659|Mark a step done
+660|Massage the scalp, rinse well
+661|Match iPhone
+662|Matches your iPhone
+663|Medium budget
+664|Meh
+665|Mid-lengths to ends
+666|Mild
+667|Miss today and a shield saves the streak.
+668|missed
+669|Missed
+670|Moderate
+671|Moisturiser
+672|Month
+673|Month ring
+674|Month ring. {month} average {v}. Use the routine grid below to open a day.
+675|Morning
+676|Morning {am} · Night {pm}
+677|Morning and night
+678|Morning and night reminders
+679|Morning reminder
+680|Morning ritual done before 10:00
+681|Morning sunscreen: the step that does the most to prevent sun damage and dark spots.
+682|Morning, night and health steps in one calm checklist. Two steps or twenty. Set up in about a minute.
+683|Morning, Night, Health
+684|Most reliable
+685|Most skin and hair goals take 8–12 weeks to show. Keep going.
+686|Move {name} to the other nights
+687|Move back a little
+688|Move it before {name}
+689|Move them
+690|Move these to exfoliation days?
+691|Moved “{name}”
+692|Moved {length} to exfoliation days
+693|Multivitamin
+694|Name
+695|Name for friends
+696|Name your products as you go. Lune knows most skincare brands.
+697|needs a few days of logs
+698|Needs a week of history.
+699|Needs attention
+700|New
+701|New badge
+702|New breakout on chin, tried a new sunscreen, dry after the flight…
+703|New one opened today
+704|New rank
+705|New to this? Let Lune build one
+706|New to this? Simple is the classic start: cleanse, moisturise and sunscreen, plus water.
+707|Next
+708|Next day
+709|Next month
+710|Nicely done. Keep the glow going.
+711|Night
+712|Night orb
+713|Night order jumps around
+714|Night reminder
+715|Night routine
+716|Night steps grouped
+717|no {a} photo
+718|no {angle} photo
+719|No account needed. Your routine stays on this iPhone.
+720|No change after two months. Try the step more regularly, or ask a dermatologist what would suit you.
+721|No check-ins yet. Take a front, left and right photo in the same light each time. Compare unlocks after your second one.
+722|no clear gap yet
+723|no earlier month
+724|No exact match. Related products for “{used}”:
+725|No friends yet. Share your code below, or add someone’s.
+726|no logs
+727|No match found. Check the spelling, or add it by name.
+728|No more dandruff
+729|No morning moisturiser
+730|No one has that code. Check it and try again.
+731|No photos in that backup
+732|No scheduled steps in this range yet.
+733|No step matches that.
+734|No strong-sun hours
+735|No suggestion for that one. Add it to your bag instead.
+736|No weigh-ins yet
+737|No weigh-ins yet. Log your first one below.
+738|No XP, ranks, quests or level-ups. Just your steps, streak and Lune. Your rewards are kept for later.
+739|No-wash day
+740|No-wash days
+741|Non-exfoliation days
+742|none
+743|None
+744|Normal
+745|Normally this follows your phone’s location by itself (time zone now 
+746|Not available on this iPhone
+747|not counted
+748|Not enough earlier history to compare yet.
+749|Not in your routine
+750|not logged
+751|Not now
+752|Not now. Turn it on any time in Profile.
+753|Not rated
+754|Not sharing
+755|Not started today · {name}
+756|Not sure where that goes. Add it to your bag, or add it to a step on Routine.
+757|Not this week
+758|Not today
+759|Notes
+760|Nothing in your routine works on this yet. {name} helps: {note}.
+761|Nothing missed
+762|Nothing on your shelf matches “{q}”. Add it from the matches below, or by name.
+763|Nothing saved in this account yet
+764|Nothing scheduled
+765|Nothing scheduled for this day.
+766|Nothing stands out. Steady.
+767|Nothing to add. A routine you’ll keep beats a long one.
+768|Nothing today
+769|nothing yet
+770|Notifications are blocked for Daily Ritual, so nothing will arrive.
+771|Notifications are blocked. Allow them in iPhone Settings → Daily Ritual.
+772|Notifications are blocked. Allow them in iPhone Settings.
+773|Now slowly turn to the left
+774|Ocean orb
+775|off
+776|Off
+777|Oily
+778|Oily skin often likes a quick morning wash too.
+779|Okay
+780|on
+781|on {n} logged day
+782|on {n} logged days
+783|On an essentials day (travel, sick, busy) only these count.
+784|On damp skin, before moisturiser
+785|Once per bottle when it’s running low.
+786|One active at night, two or three times a week to start.
+787|One file with your settings, routine, products, daily log, skin check-ins, weigh-ins and weekly reviews. Save it to Files or iCloud Drive now and then. Not included: Friends and your account, which come back when you sign in.
+788|One nudge about 40 min after your last tick, while it’s still that routine’s time.
+789|one spoke per day
+790|One tap, once a week.
+791|Only if needed
+792|Only photos
+793|Only sent if that routine isn’t finished. Local time wherever you are.
+794|Open
+795|Open iPhone Settings
+796|Open Settings
+797|Opened
+798|Opened {opened} · used {uses}× since ·
+799|Opened a new one
+800|Opens the step editor
+801|Optional · back up and sync your devices
+802|Optional · not counted in your %
+803|Optional: how much, where, or how long
+804|Optional. Back up your routine and log, and keep iPhone, iPad and the website in step.
+805|Or start from
+806|Orb colours
+807|Outdoors, reapply every 2 h and after sweat or a swim. {v}
+808|Outside? Reapply face and body SPF around {hmAt}.
+809|Overall
+810|Overall {overall}
+811|Overall {overall} · {v}
+812|Overview
+813|Own days
+814|Pack for a trip
+815|Packed
+816|Patterns show after 7 logged days ({logged} so far).
+817|Pause
+818|Pause {name}
+819|paused
+820|Pea-sized amount
+821|Pea-sized, 2–3 nights a week to start, never on exfoliation nights
+822|Pearl orb
+823|perfect day
+824|Perfect days
+825|Perfect-day sound
+826|photo is
+827|photo on your other phone
+828|Photo saved, background removed
+829|Photo saved. Couldn’t find a clear outline, so it’s kept as is.
+830|Photograph your own bottle against a plain wall or table. The background is cut away on the phone; the photo never leaves it.
+831|Photos
+832|photos are
+833|Photos aren’t kept in your account. Have a backup file from your old phone? Bring its photos back now, or later in Profile › Backup.
+834|Photos restored
+835|Pick 2 or 3 check-ins
+836|Pick goals
+837|Pick what you’re working on, and Lune keeps track.
+838|Picked: {tr} {v}
+839|Pink bow
+840|Play
+841|Please pick a different name.
+842|Plenty left
+843|Preparing…
+844|Previous day
+845|Previous month
+846|Privacy policy
+847|Privacy: what goes where
+848|probably finished
+849|Probably finished
+850|Product
+851|Product for {name}
+852|Product name
+853|Product names stay as they are on the bottle.
+854|Product you use (optional)
+855|Products and photos from Open Beauty Facts
+856|Profile and settings
+857|Progress
+858|Progress views
+859|Put it where you’ll see it, or move it next to a step you never skip.
+860|Put on SPF before {hmAt}. UV is {uvWord} at midday.
+861|Question {v} of {length}
+862|quests
+863|Quests
+864|Quick check · 
+865|Radiance
+866|Range
+867|Ranked up
+868|Ranks
+869|Reach 80% today
+870|Reach 80% today to start a streak.
+871|Reached {month}
+872|Reached it
+873|Reapplied SPF
+874|Reapply SPF nudge
+875|Reapply sunscreen once
+876|Records
+877|Red, irritated
+878|Redness, stinging, itch
+879|Redness, stings easily
+880|Reminders
+881|Reminders on: {am} and {pm}.
+882|Reminders say “a step is still open” instead of naming steps or products.
+883|Reminders, backup, Friends, Calm mode and this tour.
+884|Remove {name}
+885|Remove {name} at {hm}
+886|Remove friend
+887|Remove from bag
+888|Remove makeup
+889|Remove photo
+890|Remove step
+891|Remove weigh-in {fmtDay}
+892|Rename or reorder steps any time on the Routine tab. Everything stays on this iPhone.
+893|Replace
+894|Replay
+895|Report name
+896|Request sent
+897|Rest the actives (acids, exfoliants) until it calms. If it doesn’t settle in a few days, see a dermatologist.
+898|Restart
+899|Restock
+900|Restock alerts
+901|Restock list
+902|Restock soon
+903|Restock soon: {name}
+904|Restore
+905|Restore from a backup file (with photos)
+906|Restore my routine
+907|Restore this backup?
+908|Restoring
+909|Resume
+910|Retake
+911|Retake photo
+912|Retinol
+913|Retinol and exfoliating acids on the same night often irritate. Use them on different nights.
+914|Retinol and the exfoliant never share a night: one on exfoliation nights, the other on the rest.
+915|Rewards
+916|Rewards and XP
+917|Rewrite
+918|Right
+919|Right after the shower
+920|Ring finger, gentle taps
+921|Rituals
+922|Rough
+923|Rough, bumpy
+924|Routine
+925|Routine check
+926|Routine grid
+927|Routine or Shelf
+928|Salicylic acid (BHA), 2–3 nights a week; skip if it stings
+929|Same
+930|Same as iPhone
+931|same as last month
+932|Same as the period before.
+933|Same light and angle as last time makes the comparison honest.
+934|Same light and angle each time makes this honest.
+935|Same spot, same light, no filter. Daylight from a window works best. The camera shows a face guide {v}, so every check-in matches. Photos and scores are optional, and photos stay on this phone.
+936|Save
+937|Save backup
+938|Save check-in
+939|Save or restore everything
+940|Saved to your skin scores.
+941|Saved. Consider skipping actives tonight.
+942|Saved. Rest the actives tonight. If it doesn’t settle in a few days, see a dermatologist.
+943|Saving…
+944|Say it instead
+945|Scalp serum
+946|Scan again
+947|Scan my face
+948|Schedule
+949|Score
+950|See my routine
+951|See your skin scores
+952|Seed
+953|Seed → Celestial
+954|Send
+955|Sensitive
+956|Sensitive skin: one strong active at most, and patch-test anything new.
+957|Sensitive skin: start actives two nights a week and patch-test anything new.
+958|Set
+959|Set up
+960|Set up your routine now and it will back up to this account.
+961|Set your city
+962|Setting up…
+963|Settings live here
+964|Seven tiers of three divisions, then Celestial. Your rank shows on your avatar, so friends see it at a glance.
+965|Seven-day average of steps done{v}. Last seven days: {recent}.
+966|Shampoo
+967|Shape (for the drawing)
+968|Share
+969|Share list
+970|Share my code
+971|Share my progress
+972|Shave
+973|Shelf
+974|Shelf view
+975|Shine by midday, some breakouts
+976|Shiny T-zone, normal cheeks
+977|Shopping in
+978|Shopping in {v}. Change
+979|Shopping list
+980|Show {label} on Today
+981|Show all {length}
+982|Show all {length} steps
+983|Show latest 6
+984|Show weakest 8
+985|Shower
+986|Showing every card
+987|Showing results for “{used}”
+988|Sign in
+989|Sign in with email
+990|Sign in with Google
+991|Sign out
+992|Sign out?
+993|Signed in with {v}
+994|Signed in with {v}{v2}
+995|Signed in. Your data is backing up.
+996|Signing in
+997|Simple
+998|Since day one
+999|Skin
+1000|Skin and product photos. Makes the file bigger.
+1001|Skin check-in
+1002|Skin check-in due
+1003|Skin check-in due. Start check-in
+1004|Skin photo check-in
+1005|Skin photos never leave this device, even when you sign in.
+1006|Skin scores 
+1007|Skin stinging or red? Rest the actives tonight ({map}). Skipped steps don’t count against you.
+1008|Skin story
+1009|Skin this month
+1010|Skin:
+1011|Skip
+1012|Skip {name} for today
+1013|Skip actives
+1014|Skip photos
+1015|Skip today
+1016|Skip tour
+1017|Skip: never counts against you
+1018|Skipped on travel days
+1019|Slide the green button all the way across. This one is just practice, nothing is saved.
+1020|Slide to mark done
+1021|Slide to set up
+1022|Slipped
+1023|Slowly turn your head to the right
+1024|Small changes for the weather. Follows you when you travel.
+1025|Smooth
+1026|Smoother texture
+1027|So Lune can tell you today’s UV and when to reapply sunscreen. Used on this iPhone only.
+1028|South-East Asia
+1029|Spa headband
+1030|SPF 30+, last step, reapply outdoors every 2 h
+1031|SPF 30+, two finger lengths for face and neck
+1032|Spread through the day
+1033|Sprout
+1034|Start a lip balm at night before the cold comes.
+1035|Start check-in
+1036|Start fresh instead
+1037|Start Friends
+1038|Start my first day
+1039|Start with the first one.
+1040|Started, some left
+1041|Starting the camera…
+1042|Step
+1043|Step by step
+1044|Step name
+1045|steps
+1046|Steps
+1047|steps today
+1048|Still to do: {listSteps}.
+1049|Stop listening
+1050|Streak
+1051|Streak saver
+1052|Strong
+1053|Strong {hmAt}–{hmAt2}
+1054|Strong-sun hours are over for today.
+1055|Suggest where it fits
+1056|Suggested by Apple Intelligence
+1057|Suggested from the name
+1058|Suggestions only. Nothing changes unless you tap.
+1059|Sun
+1060|Sun and UV where you are
+1061|Sun is strongest now{v}. Reapply sunscreen every 2 hours outdoors and after a swim.
+1062|Sun today
+1063|Sunglasses
+1064|Sunscreen
+1065|Sunscreen every day keeps spots from coming back. The brightening serum can pause.
+1066|Sunscreen goes last on the face so nothing dilutes or rubs it off. Moving {name} before {name2} keeps your SPF intact.
+1067|Sunscreen still counts: UV reflects off snow and gets through clouds.
+1068|Support, privacy, terms
+1069|Sweat and sunscreen build up: a gentle cleanse every evening keeps pores clear.
+1070|Switch camera
+1071|Switch to a {v}
+1072|Switch to a gentle shampoo, and use the anti-dandruff one once a week only if flakes come back.
+1073|Sync now
+1074|Syncing…
+1075|Take {label} photo
+1076|Take a photo
+1077|Take off sunscreen and the day
+1078|Take the tour again
+1079|Tap a photo to look closer, or scan again.
+1080|Tap a routine to open it, then a step to edit it. Hold a step’s number and drag to reorder.
+1081|Tap one to see its steps. Tap a step to tick it, again to undo.
+1082|Tap or swipe the tabs.
+1083|Tap the body for a glass
+1084|Tap to check how full it really is, or mark a new one opened.
+1085|Tap to play with Lune
+1086|Tap what’s packed. Cabin bag only? Liquids, gels and sprays over 100 ml go in checked luggage, and all small ones in one clear 1 L bag.
+1087|Tell Lune what you do
+1088|Tell us what’s wrong. We review reports within 24 hours.
+1089|Terms of use
+1090|Test reminder. Tap to open Night.
+1091|Test: night reminder in 5 s
+1092|Texture
+1093|Thanks. We’ll take a look.
+1094|That code didn’t work. Check it, or send a new one.
+1095|That day
+1096|That day: {v}
+1097|That doesn’t look like an email address.
+1098|That file isn’t a Daily Ritual backup.
+1099|That makes two exfoliating steps at the same time. One is usually enough.
+1100|That makes two retinol steps. One is enough; more irritates.
+1101|That’s a perfect day.
+1102|That’s fine. Add one if you’d like Today to show what to use.
+1103|That’s your own code.
+1104|The basics: cleanse, moisturise, protect. Go back to pick goals for more.
+1105|The camera shows a face guide so every check-in lines up. Photos stay on this phone.
+1106|The connection dropped. Your account is safe and nothing is lost there. Try again when you’re online.
+1107|the same days
+1108|The trend appears after two check-ins with this score.
+1109|The weight line appears after your second weigh-in.
+1110|Their 6-letter code
+1111|Them
+1112|They’re removed and can’t add you again. They aren’t told.
+1113|Thinking…
+1114|Thirsty
+1115|This iPhone has another account’s routine
+1116|This iPhone was signed in to Daily Ritual{v} before the app was reinstalled. Bring your routine and log back? Photos only come back from a backup file.
+1117|This month
+1118|This week
+1119|This week is your best of the last five. Keep it there.
+1120|Three quick photos and five sliders. Same light as last time if you can.
+1121|Three small goals a day, new every morning.
+1122|Tick at least one step
+1123|Tick what you do now, tell Lune in your own words, or let Lune build one. Two steps is a routine too.
+1124|Time a day
+1125|Time to reapply SPF
+1126|To sign in, it’s removed from this iPhone (it stays safe in that other account) and your account’s routine comes in.
+1127|today
+1128|Today
+1129|Today already counts. 
+1130|Today counts for your streak.
+1131|Today counts. Streak is safe until tomorrow.
+1132|Today keeps only what you act on. Your week, streak and trends live on Progress.
+1133|Today screen
+1134|Today’s glow
+1135|Today’s leaderboard
+1136|Today’s percentage, streak and level, with friends only.
+1137|Today’s timeline
+1138|together.
+1139|Too many tries. Wait a minute and try again.
+1140|Travelling, ill or the days moved? Use “Type of day” on Today. It changes that one day only.
+1141|Trend
+1142|Try {product}
+1143|Try a backup made with “Include photos” on.
+1144|Try again
+1145|Try another file.
+1146|Try it: slide
+1147|Turn about 45° so your left cheek faces the camera. Match the outline, eyes on the dashed line.
+1148|Turn about 45° so your right cheek faces the camera. Match the outline, eyes on the dashed line.
+1149|Turn on reminders
+1150|Two exfoliating acids at once is a lot for most skin. Alternate them.
+1151|Two steps
+1152|Type of day
+1153|Type of day: {label}. Change
+1154|Type the brand and name as it says on the bottle, for example “CeraVe Moisturising Cream”.
+1155|Type, or tap the mic on the keyboard to say it.
+1156|under goal
+1157|Undo
+1158|Unlocked: {name}. 
+1159|Up
+1160|Up from {pct}% the {length} days before.
+1161|Up next
+1162|Up next · 
+1163|Up to date · {toLocaleTimeString}
+1164|Update · next check {shortDate}
+1165|Update {date}
+1166|Update today
+1167|US and Canada
+1168|Use another email or send a new code
+1169|Use my account’s
+1170|Use my location
+1171|Use the routine saved in your account (this iPhone’s is replaced), or keep this iPhone’s and replace the account’s?
+1172|Use these
+1173|Use this
+1174|Use this photo
+1175|Use what I have
+1176|Used only to work out BMI from your weight.
+1177|Uses per bottle
+1178|UV {Math} · {uvWord}
+1179|UV is {Math} today. If you’re outside, reapply face and body, then tap “Reapplied SPF”.
+1180|UV stays low today. Morning SPF is still worth it.
+1181|Very dry, tight
+1182|Very high
+1183|Vitamin C in the morning, actives at night, so they don’t sting together.
+1184|Vitamin C serum
+1185|Vitamin C together with acids can sting. Vitamin C in the morning, acids at night works well.
+1186|Vitamin D
+1187|Waiting for {n} friend to accept:
+1188|Waiting for {n} friends to accept:
+1189|Waiting to sync
+1190|Wardrobe
+1191|wash
+1192|Wash
+1193|Wash · {left} left
+1194|wash day
+1195|Wash day
+1196|wash days
+1197|Wash days
+1198|Wash days · adds {adds}
+1199|wash nights
+1200|Wash nights: {days}. {v}
+1201|Washing hair and exfoliating skin are separate choices. Giving acids their own, fewer days is gentler.
+1202|Water
+1203|Water drunk today
+1204|Water, filled to how much you drank
+1205|Water, sun and more
+1206|We sent a 6-digit code to {email}. It works for 10 minutes.
+1207|Week {v}
+1208|Week of {fmtDay}
+1209|Weekly league: you vs your last 4 weeks
+1210|Weekly review
+1211|Weekly review saved
+1212|Weekly rhythm
+1213|Weigh in whenever you like. Weekly or monthly is plenty.
+1214|Weight
+1215|Weight in kilograms
+1216|Weight log and BMI. Turn off to hide it; weigh-ins already saved are kept.
+1217|Weight over time, from {kg} to {kg2} kg
+1218|Welcome back
+1219|Well above the healthy range
+1220|Went well
+1221|What am I missing most this week?
+1222|What do I keep missing?
+1223|What do you
+1224|What Lune wears on your avatar. New pieces unlock as you rank up.
+1225|What should I change?
+1226|What you do
+1227|What you want (pick any)
+1228|When
+1229|When did you open it?
+1230|when you did each step
+1231|When you’ve done it for real, slide it here. Not today? Tap Skip today.
+1232|Which nights do
+1233|Which of my products are running low?
+1234|Which reminders
+1235|Who finished their rituals today, and everyone’s rank
+1236|Why does my skin feel tight?
+1237|With {name}: 
+1238|With acids or retinol at night, morning sunscreen protects the new skin.
+1239|With food
+1240|With your biggest meal
+1241|Without an account, everything stays on this iPhone. If you sign in, a copy of your settings, routine, products, daily log, skin scores and notes, weigh-ins and weekly reviews is kept on our server so it can sync. Skin and product photos, the face scan and your exact location never leave this iPhone, signed in or not. Questions to Lune and weekly reviews are written by Apple Intelligence on the device. For sun and UV, rough coordinates go to Open-Meteo; with location off, our server guesses your city from the connection. Product searches send only the words typed and your country code to our server and Open Beauty Facts, an open cosmetics database; they aren’t stored. Speaking instead of typing uses Apple’s speech recognition. Friends, if you turn it on, see your name, avatar, today’s %, streak, level and this week’s XP.
+1242|Working on it: {name} {v} {v2}
+1243|Working…
+1244|Worse
+1245|Write
+1246|Writing…
+1247|XP today
+1248|XP, streaks, essentials days and privacy
+1249|You
+1250|You against your own past weeks.
+1251|You and {name} are friends
+1252|you wash your hair?
+1253|You’re now friends
+1254|You’ve reached 100 friends.
+1255|Your {len}-day run ended {fmtDay}. Today can be day 1.
+1256|Your account already has a routine
+1257|Your bag is empty. Add products to your steps on the Routine tab, or add one here.
+1258|Your code
+1259|Your goals
+1260|Your name for friends
+1261|Your next step lives here
+1262|Your products
+1263|Your progress
+1264|Your question
+1265|Your rank
+1266|Your rank and wardrobe in Rewards
+1267|Your rank shows on your avatar. See it all in Progress › Rewards.
+1268|Your records
+1269|Your routine
+1270|Your routine is back
+1271|Your routine is empty. Add steps on Routine and your progress fills in here.
+1272|Your routine,
+1273|Your routine, log, rewards, photos and reminders are deleted from this iPhone for good. A synced account is not deleted; use Delete account for that.
+1274|Your steps, products, days and check-ins are coming from your account.
+1275|Your synced copy is deleted from the server for good. Everything on this device stays.

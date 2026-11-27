@@ -1,9 +1,12 @@
+import { Image, type ImageSource } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { radius } from '@/theme/tokens';
+
+const PHOTO_H = 170;
 
 const GLOWS: [string, number, number, number][] = [
   ['#FFC49A', 0.18, 0.2, 0.55],
@@ -12,10 +15,31 @@ const GLOWS: [string, number, number, number][] = [
 ];
 
 /**
- * Aura card under the large title: soft peach, rose and lilac light with a gentle dark fade at the
- * bottom, so white text reads the same in light and dark mode. Use `onPhoto` colours inside.
+ * Card under the large title: a real photo (or, without one, soft peach, rose and lilac light) with a
+ * dark fade at the bottom, so white text reads the same in light and dark mode. Use `onPhoto` colours inside.
  */
-export function Hero({ height = 260, children }: { height?: number; children?: ReactNode }) {
+export function Hero({
+  height = 260,
+  photo,
+  children,
+}: {
+  height?: number;
+  photo?: ImageSource | number;
+  children?: ReactNode;
+}) {
+  // The photo sits on top and fades into an ink band, so the text never runs over the picture.
+  if (photo)
+    return (
+      <View style={[styles.card, styles.photoCard, { minHeight: height }]}>
+        <Image source={photo} style={styles.photo} contentFit="cover" transition={0} />
+        <LinearGradient
+          colors={['rgba(22,20,26,0)', 'rgba(22,20,26,0.6)', '#16141A']}
+          locations={[0, 0.6, 1]}
+          style={styles.photo}
+        />
+        <View style={[styles.body, { paddingTop: PHOTO_H - 34 }]}>{children}</View>
+      </View>
+    );
   return (
     <View style={[styles.card, { minHeight: height }]}>
       <LinearGradient colors={['#F9D3DF', '#F1C2DD', '#CFC2FA']} style={StyleSheet.absoluteFill} />
@@ -51,5 +75,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     boxShadow: '0 18px 40px -26px rgba(120,60,160,0.45)',
   },
+  photoCard: { justifyContent: 'flex-start', backgroundColor: '#16141A', boxShadow: '0 18px 40px -26px rgba(22,20,26,0.45)' },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: PHOTO_H },
   body: { padding: 18, gap: 8 },
 });

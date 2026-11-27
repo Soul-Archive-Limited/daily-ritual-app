@@ -26,11 +26,12 @@ import { parseKey, WD } from '@/logic/dates';
 import { inRange, monthOf, monthStats, pct, shiftMonth, type InfoFn } from '@/logic/progress';
 import { checkinPhotoUri } from '@/skin/photos';
 import { colors, font, minTouch, SLOTS, onPhoto, usePalette } from '@/theme/tokens';
+import { locale, tn, tr } from '@/i18n';
 
 const enter = (i: number) => FadeInDown.duration(360).delay(40 * Math.min(i, 8));
 const ACTIVITY = colors.activity;
 const L = (ml: number) => `${+(ml / 1000).toFixed(1)} L`;
-const hm = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const hm = (ms: number) => new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 export function MonthView({ info, today }: { info: InfoFn; today: string }) {
   const s = useStore()!;
@@ -45,7 +46,9 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
   const delta = M.avg != null && P.avg != null ? pct(M.avg) - pct(P.avg) : null;
   const first = parseKey(`${mk}-01`);
   const cks = s.checkins.filter((c) => monthOf(c.date) === mk).reverse();
-  const skinD = cks.length >= 2 ? cks[cks.length - 1].scores.overall - cks[0].scores.overall : null;
+  const rated = cks.filter((c) => c.scores.overall != null);
+  const worst = M.worst && (!M.best || M.worst.p < M.best.p) ? M.worst : null;
+  const skinD = rated.length >= 2 ? rated[rated.length - 1].scores.overall! - rated[0].scores.overall! : null;
   const canBack = mk > monthOf(startedAt);
   const canNext = mk < monthOf(today);
 
@@ -55,55 +58,63 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
         <View style={styles.monthRow}>
           <Arrow
             icon="chevron.left"
-            label="Previous month"
+            label={tr('Previous month')}
             disabled={!canBack}
             onPress={() => setMk(shiftMonth(mk, -1))}
           />
           <Text style={styles.month} accessibilityRole="header">
-            {first.toLocaleDateString('en-GB', { month: 'long' })}{' '}
+            {first.toLocaleDateString(locale(), { month: 'long' })}{' '}
             <Text style={{ color: colors.muted }}>{first.getFullYear()}</Text>
           </Text>
-          <Arrow icon="chevron.right" label="Next month" disabled={!canNext} onPress={() => setMk(shiftMonth(mk, 1))} />
+          <Arrow icon="chevron.right" label={tr('Next month')} disabled={!canNext} onPress={() => setMk(shiftMonth(mk, 1))} />
         </View>
         <T variant="sub" style={{ textAlign: 'center' }}>
-          {M.cnt} {M.cnt === 1 ? 'day' : 'days'} logged
+          {tn(M.cnt, '{n} day logged', '{n} days logged')}
         </T>
+        <Pressable
+          onPress={() => router.push({ pathname: '/report', params: { month: mk } })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.report, pressed && { opacity: 0.8 }]}>
+          <Icon name="sparkles" size={14} color={colors.roseInk} />
+          <Text style={styles.reportText}>{tr('Glow report')}</Text>
+          <Text style={styles.reportTag}>Plus</Text>
+        </Pressable>
       </Animated.View>
 
       <View style={regular ? styles.split : { gap: 14 }}>
         <Animated.View entering={enter(1)} style={regular ? { flex: 1 } : undefined}>
           <Card>
             <View style={styles.between}>
-              <T variant="h2">Month ring</T>
-              <T variant="sub">one spoke per day</T>
+              <T variant="h2">{tr('Month ring')}</T>
+              <T variant="sub">{tr('one spoke per day')}</T>
             </View>
             <MonthRing ks={M.ks} avg={M.avg} info={info} today={today} startedAt={startedAt} mk={mk} />
             <View style={styles.legend}>
               <View style={styles.li}>
                 <View style={[styles.sq, { backgroundColor: colors.sage }]} />
-                <T variant="label">longer = more done</T>
+                <T variant="label">{tr('longer = more done')}</T>
               </View>
               <View style={styles.li}>
                 <View style={[styles.sq, { backgroundColor: colors.sageLight }]} />
-                <T variant="label">perfect day</T>
+                <T variant="label">{tr('perfect day')}</T>
               </View>
             </View>
           </Card>
         </Animated.View>
 
         <View style={[styles.tiles, regular && { flex: 1, alignContent: 'flex-start' }]}>
-          <Tile i={2} label="Average day">
+          <Tile i={2} label={tr('Average day')}>
             <Text style={styles.big}>
               <CountUp value={M.avg == null ? 0 : pct(M.avg)} />
               <Text style={styles.unit}>%</Text>
             </Text>
             <T variant="sub">
-              on {M.cnt} logged {M.cnt === 1 ? 'day' : 'days'}
+              {tn(M.cnt, 'on {n} logged day', 'on {n} logged days')}
               {' · '}
               {delta == null ? (
-                'no earlier month'
+                tr('no earlier month')
               ) : delta === 0 ? (
-                'same as last month'
+                tr('same as last month')
               ) : (
                 <>
                   <Text style={{ color: delta > 0 ? colors.sage : colors.gold }}>
@@ -114,37 +125,40 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
               )}
             </T>
           </Tile>
-          <Tile i={3} label="Perfect days">
+          <Tile i={3} label={tr('Perfect days')}>
             <Text style={styles.big}>
               <CountUp value={M.perfect} />
             </Text>
-            <T variant="sub">every step done</T>
+            <T variant="sub">{tr('every step done')}</T>
           </Tile>
-          <Tile i={4} label="Longest run">
+          <Tile i={4} label={tr('Longest run')}>
             <Text style={styles.big}>
               <CountUp value={M.bestRun} />
-              <Text style={styles.unit}> {M.bestRun === 1 ? 'day' : 'days'}</Text>
+              <Text style={styles.unit}> {tn(M.bestRun, 'day', 'days')}</Text>
             </Text>
-            <T variant="sub">in a row at 80%+</T>
+            <T variant="sub">{tr('in a row at 80%+')}</T>
           </Tile>
-          <Tile i={5} label="Water" dot={colors.health}>
+          <Tile i={5} label={tr('Water')} dot={colors.health}>
             <Text style={styles.big}>
               {M.water == null ? '–' : (M.water / 1000).toFixed(1)}
               <Text style={styles.unit}> L</Text>
             </Text>
-            <T variant="sub">a day on average</T>
+            <T variant="sub">{tr('a day on average')}</T>
           </Tile>
-          <Tile i={6} label="Most reliable">
+          <Tile i={6} label={tr('Most reliable')}>
             <Text style={styles.name} numberOfLines={2}>
               {M.best?.step.name ?? '–'}
             </Text>
-            <T variant="sub">{M.best ? `${pct(M.best.p)}% of its days` : 'needs a few days of logs'}</T>
+            <T variant="sub">{M.best ? tr('{pct}% of its days', { pct: pct(M.best.p) }) : tr('needs a few days of logs')}</T>
           </Tile>
-          <Tile i={7} label="Needs attention">
-            <Text style={[styles.name, M.worst && M.worst.p < 0.7 && { color: colors.gold }]} numberOfLines={2}>
-              {M.worst?.step.name ?? '–'}
+          <Tile i={7} label={tr('Needs attention')}>
+            {/* A tie with the most reliable step isn't a ranking, so don't pretend it is. */}
+            <Text style={[styles.name, worst && worst.p < 0.7 && { color: colors.gold }]} numberOfLines={2}>
+              {worst?.step.name ?? '–'}
             </Text>
-            <T variant="sub">{M.worst ? `${pct(M.worst.p)}% of its days` : 'all good so far'}</T>
+            <T variant="sub">
+              {worst ? tr('{pct}% of its days', { pct: pct(worst.p) }) : M.worst ? tr('no clear gap yet') : tr('all good so far')}
+            </T>
           </Tile>
         </View>
       </View>
@@ -156,12 +170,12 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
       {cks.length ? (
         <Animated.View entering={enter(9)}>
           <Card>
-            <T variant="h2">Skin this month</T>
+            <T variant="h2">{tr('Skin this month')}</T>
             <T variant="sub">
-              {cks.length} check-in{cks.length === 1 ? '' : 's'}
+              {tn(cks.length, '{n} check-in', '{n} check-ins')}
               {skinD != null ? (
                 <>
-                  {' · overall '}
+                  {tr(' · overall ')}
                   <Text style={{ color: skinD > 0 ? colors.sage : skinD < 0 ? colors.gold : colors.muted }}>
                     {skinD > 0 ? `+${skinD}` : skinD < 0 ? `−${Math.abs(skinD)}` : '±0'}
                   </Text>{' '}
@@ -177,7 +191,7 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
                     key={c.id}
                     onPress={() => router.navigate('/skin')}
                     accessibilityRole="button"
-                    accessibilityLabel={`Check-in ${fmtDay(c.date)}, overall ${c.scores.overall}. Open Skin`}>
+                    accessibilityLabel={tr('Check-in {fmtDay}, overall {v}. Open Skin', { fmtDay: fmtDay(c.date), v: c.scores.overall ?? 'not rated' })}>
                     <View style={styles.shot}>
                       {uri ? (
                         <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -189,7 +203,7 @@ export function MonthView({ info, today }: { info: InfoFn; today: string }) {
                       </View>
                     </View>
                     <T variant="sub" style={{ marginTop: 6 }}>
-                      Overall {c.scores.overall}
+                      {c.scores.overall != null ? tr('Overall {overall}', { overall: c.scores.overall }) : tr('Not rated')}
                     </T>
                   </Pressable>
                 );
@@ -232,7 +246,7 @@ function Tile({ i, label, dot, children }: { i: number; label: string; dot?: Col
       <Card style={{ flex: 1, gap: 4, padding: 16 }}>
         <View style={styles.li}>
           {dot ? <View style={[styles.kdot, { backgroundColor: dot }]} /> : null}
-          <T variant="label">{label}</T>
+          <T variant="label">{tr(label)}</T>
         </View>
         {children}
       </Card>
@@ -293,7 +307,7 @@ function MonthRing({
     setSel(null);
     if (sp?.ok) openDay(s.setFocus, sp.k);
   };
-  const month = parseKey(`${mk}-01`).toLocaleDateString('en-GB', { month: 'long' });
+  const month = parseKey(`${mk}-01`).toLocaleDateString(locale(), { month: 'long' });
   const sp = sel != null ? spokes[sel] : null;
 
   return (
@@ -305,7 +319,7 @@ function MonthRing({
       onResponderMove={pick}
       onResponderRelease={release}
       onResponderTerminate={() => setSel(null)}
-      accessibilityLabel={`Month ring. ${month} average ${avg == null ? 'not logged' : `${pct(avg)}%`}. Use the routine grid below to open a day.`}>
+      accessibilityLabel={tr('Month ring. {month} average {v}. Use the routine grid below to open a day.', { month, v: avg == null ? 'not logged' : `${pct(avg)}%` })}>
       {box ? (
         <Svg width={W} height={W} style={{ marginLeft: off }}>
           <Defs>
@@ -324,14 +338,24 @@ function MonthRing({
               y1={C + p.cy * r0}
               x2={C + p.cx * (r0 + p.len)}
               y2={C + p.cy * (r0 + p.len)}
-              stroke={!p.ok ? colors.grid : p.perfect ? colors.sageLight : colors.sage}
+              // Nothing done that day: a faint stub, not a green one that looks like progress.
+              stroke={!p.ok || !p.x?.total || p.x.p === 0 ? colors.grid : p.perfect ? colors.sageLight : colors.sage}
               strokeWidth={p.i === sel ? sw + 2 : sw}
               strokeLinecap="round"
             />
           ))}
           {spokes.map((p) =>
             p.k === today ? (
-              <Circle key="now" cx={C + p.cx * (r1 + 10)} cy={C + p.cy * (r1 + 10)} r={3.5} fill={colors.text} />
+              // Today: a small ring at the foot of its spoke.
+              <Circle
+                key="now"
+                cx={C + p.cx * (r0 - 7)}
+                cy={C + p.cy * (r0 - 7)}
+                r={3}
+                fill="none"
+                stroke={colors.text}
+                strokeWidth={1.6}
+              />
             ) : null,
           )}
           {spokes
@@ -355,14 +379,14 @@ function MonthRing({
             {avg == null ? '–' : <CountUp value={pct(avg)} />}
             {avg == null ? null : <Text style={styles.unit}>%</Text>}
           </Text>
-          <T variant="sub">{month.slice(0, 3)} average</T>
+          <T variant="sub">{tr('{slice} average', { slice: month.slice(0, 3) })}</T>
         </View>
       ) : null}
       {sp ? (
         <Tip x={off + C + sp.cx * (r0 + sp.len)} y={C + sp.cy * (r0 + sp.len)} w={box}>
           <Text style={tipStyles.title}>{fmtDay(sp.k, { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
           <Text style={tipStyles.text}>
-            {sp.x?.total ? `${pct(sp.x.p)}% · ${sp.x.n} of ${sp.x.total} steps` : 'not logged'}
+            {sp.x?.total ? tr('{pct}% · {n} of {total} steps', { pct: pct(sp.x.p), n: sp.x.n, total: sp.x.total }) : tr('not logged')}
           </Text>
         </Tip>
       ) : null}
@@ -388,15 +412,15 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
     const cells = ks.map((k): Cell => {
       if (!ok(k)) return { kind: 'na' };
       const z = info(k).slot[sl.id];
-      if (!z.n) return { kind: 'off', label: `${long(k)} · ${sl.name}: nothing scheduled` };
+      if (!z.n) return { kind: 'off', label: tr('{long} · {name}: nothing scheduled', { long: long(k), name: sl.name }) };
       sched++;
       if (z.d === z.n) {
         fin++;
-        return { kind: 'full', label: `${long(k)} · ${sl.name}: finished (${z.d} of ${z.n})` };
+        return { kind: 'full', label: tr('{long} · {name}: finished ({d} of {n})', { long: long(k), name: sl.name, d: z.d, n: z.n }) };
       }
       return z.f > 0
-        ? { kind: 'part', label: `${long(k)} · ${sl.name}: started, ${z.d} of ${z.n} done` }
-        : { kind: 'miss', label: `${long(k)} · ${sl.name}: missed (0 of ${z.n})` };
+        ? { kind: 'part', label: tr('{long} · {name}: started, {d} of {n} done', { long: long(k), name: sl.name, d: z.d, n: z.n }) }
+        : { kind: 'miss', label: tr('{long} · {name}: missed (0 of {n})', { long: long(k), name: sl.name, n: z.n }) };
     });
     return {
       name: sl.name,
@@ -416,7 +440,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
       const ml = info(k).water;
       n++;
       if (ml >= goal) hit++;
-      return { kind: 'water', v: Math.min(1, ml / goal), label: `${long(k)} · water: ${L(ml)} of ${L(goal)}` };
+      return { kind: 'water', v: Math.min(1, ml / goal), label: tr('{long} · water: {L} of {L2}', { long: long(k), L: L(ml), L2: L(goal) }) };
     });
     rows.push({ name: 'Water', icon: 'drop', color: colors.health, cells, total: `${hit}/${n}`, sub: `at ${L(goal)}` });
   }
@@ -434,7 +458,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
       color: ACTIVITY,
       cells,
       total: String(n),
-      sub: n === 1 ? 'active day' : 'active days',
+      sub: n === 1 ? tr('active day') : tr('active days'),
     });
   }
   {
@@ -442,7 +466,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
     const cells = ks.map((k): Cell => {
       if (!ckDays.has(k)) return { kind: 'none' };
       n++;
-      return { kind: 'dot', label: `${long(k)} · skin check-in` };
+      return { kind: 'dot', label: tr('{long} · skin check-in', { long: long(k) }) };
     });
     rows.push({
       name: 'Skin check-in',
@@ -450,7 +474,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
       color: colors.skin,
       cells,
       total: String(n),
-      sub: n === 1 ? 'check-in' : 'check-ins',
+      sub: tn(n, 'check-in', 'check-ins'),
     });
   }
   {
@@ -458,7 +482,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
     const cells = ks.map((k): Cell => {
       if (!info(k).flags.shampoo) return { kind: 'none' };
       if (ok(k)) n++;
-      return { kind: 'dot', label: `${long(k)} · wash day` };
+      return { kind: 'dot', label: tr('{long} · wash day', { long: long(k) }) };
     });
     rows.push({
       name: 'Wash day',
@@ -466,7 +490,7 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
       color: colors.muted,
       cells,
       total: String(n),
-      sub: n === 1 ? 'wash day' : 'wash days',
+      sub: n === 1 ? tr('wash day') : tr('wash days'),
     });
   }
 
@@ -478,9 +502,9 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
 
   return (
     <Card>
-      <T variant="h2">Routine grid</T>
+      <T variant="h2">{tr('Routine grid')}</T>
       <T variant="sub">
-        Each square is one day. Read across to see how each routine went. Tap a square to open that day.
+        {tr('Each square is one day. Read across to see how each routine went. Tap a square to open that day.')}
       </T>
       <View style={styles.grid}>
         <View style={styles.labels}>
@@ -490,10 +514,10 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
               <Icon name={r.icon} size={13} color={r.color} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowName} numberOfLines={1}>
-                  {r.name}
+                  {tr(r.name)}
                 </Text>
                 <Text style={styles.rowTot} numberOfLines={1}>
-                  {r.total} {r.sub}
+                  {r.total} {tr(r.sub)}
                 </Text>
               </View>
             </View>
@@ -536,11 +560,11 @@ function RoutineGrid({ ks, info, today, startedAt }: { ks: string[]; info: InfoF
         </ScrollView>
       </View>
       <View style={[styles.legend, { justifyContent: 'flex-start', marginTop: 14 }]}>
-        <Key c={{ kind: 'full' }} text="Finished every step" />
-        <Key c={{ kind: 'part' }} text="Started, some left" />
-        <Key c={{ kind: 'miss' }} text="Missed" />
-        <Key c={{ kind: 'off' }} text="Nothing scheduled" />
-        <Key c={{ kind: 'water', v: 0.5 }} color={colors.health} text="Water, filled to how much you drank" />
+        <Key c={{ kind: 'full' }} text={tr('Finished every step')} />
+        <Key c={{ kind: 'part' }} text={tr('Started, some left')} />
+        <Key c={{ kind: 'miss' }} text={tr('Missed')} />
+        <Key c={{ kind: 'off' }} text={tr('Nothing scheduled')} />
+        <Key c={{ kind: 'water', v: 0.5 }} color={colors.health} text={tr('Water, filled to how much you drank')} />
       </View>
     </Card>
   );
@@ -550,7 +574,7 @@ function Key({ c, text, color = colors.sage }: { c: Cell; text: string; color?: 
   return (
     <View style={styles.li}>
       <Mark c={c} color={color} />
-      <T variant="label">{text}</T>
+      <T variant="label">{tr(text)}</T>
     </View>
   );
 }
@@ -607,6 +631,19 @@ function Mark({ c, color }: { c: Cell; color: ColorValue }) {
 }
 
 const styles = StyleSheet.create({
+  report: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+    minHeight: minTouch,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: colors.roseSoft,
+  },
+  reportText: { ...font.semibold, fontSize: 14.5, color: colors.text },
+  reportTag: { ...font.semibold, fontSize: 11, color: colors.roseInk, letterSpacing: 0.4 },
   ringMid: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   ringNum: { ...font.light, color: colors.text, letterSpacing: -1.5 },
   monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

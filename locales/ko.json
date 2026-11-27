@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Daily Ritual",
+    "NSCameraUsageDescription": "Daily Ritual은 피부 체크인 사진, 제품 사진, 제품 바코드 읽기에 카메라를 사용해요. 사진은 이 휴대폰에만 저장돼요.",
+    "NSPhotoLibraryUsageDescription": "Daily Ritual에서 보관함의 제품 또는 피부 사진을 고를 수 있습니다. 사진은 이 휴대폰에만 저장됩니다.",
+    "NSLocationWhenInUseUsageDescription": "Daily Ritual은 현재 위치의 도시, 일출, 일몰, 오늘의 자외선 지수를 보여주기 위해 위치를 사용합니다.",
+    "NSMicrophoneUsageDescription": "루틴과 제품 이름을 입력하는 대신 말로 할 수 있도록 하기 위해서입니다.",
+    "NSSpeechRecognitionUsageDescription": "말한 내용을 텍스트로 바꿔 Daily Ritual에 루틴을 소리 내어 알려줄 수 있게 합니다.",
+    "NSFaceIDUsageDescription": "잠금을 켜면 Daily Ritual이 Face ID로 앱 잠금을 해제합니다.",
+    "NSHealthShareUsageDescription": "Daily Ritual은 건강 앱에 저장만 하고 건강 데이터를 읽지 않아요.",
+    "NSHealthUpdateUsageDescription": "프로필에서 켜면 Daily Ritual이 기록한 물을 건강 앱에 저장해요."
+  }
+}

@@ -12,6 +12,7 @@ import { todayKey } from '@/logic/dates';
 import { hmAt, sunAdvice, sunAlt, uvWord, type SunDay } from '@/sun/sun';
 import { useSunControls } from '@/sun/SunProvider';
 import { colors, font } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const H = 64;
 
@@ -76,29 +77,29 @@ export function SunCard() {
 
   const place = s.config.place;
   const day = s.sun;
-  const placeLabel = place?.name || 'Set your city';
+  const placeLabel = place?.name || tr('Set your city');
 
   const head = (
     <View style={styles.head}>
       <IconTile name="sun.max" color={colors.morning} />
       <View style={{ flex: 1 }}>
-        <T variant="h2">Sun today</T>
+        <T variant="h2">{tr('Sun today')}</T>
         <Pressable
           onPress={() => router.push('/place')}
           hitSlop={10}
           accessibilityRole="button"
-          accessibilityLabel={`Location: ${placeLabel}. Change`}>
+          accessibilityLabel={tr('Location: {placeLabel}. Change', { placeLabel })}>
           <View style={styles.placeRow}>
             <Text style={[styles.place, { flexShrink: 1 }]} numberOfLines={1}>
               {placeLabel}
             </Text>
-            <Text style={[styles.place, { color: colors.muted }]}> · change</Text>
+            <Text style={[styles.place, { color: colors.muted }]}>{tr(' · change')}</Text>
           </View>
         </Pressable>
       </View>
       {day ? (
         <Pill tone={Math.round(day.peak) >= 8 ? 'warn' : Math.round(day.peak) >= 3 ? 'plain' : 'on'}>
-          UV {Math.round(day.peak)} · {uvWord(day.peak)}
+          {tr('UV {Math} · {uvWord}', { Math: Math.round(day.peak), uvWord: uvWord(day.peak) })}
         </Pill>
       ) : null}
     </View>
@@ -109,10 +110,10 @@ export function SunCard() {
       <Card>
         {head}
         <T variant="sub" style={{ marginTop: 12 }}>
-          {ctl?.loading ? 'Getting today’s UV…' : 'Allow location, or set your city, to see today’s UV and sun times.'}
+          {ctl?.loading ? tr('Getting today’s UV…') : tr('Allow location, or set your city, to see today’s UV and sun times.')}
         </T>
         {ctl?.perm === 'undetermined' ? (
-          <Button label="Use my location" icon="location" small onPress={ctl.askLocation} style={styles.inline} />
+          <Button label={tr('Use my location')} icon="location" small onPress={ctl.askLocation} style={styles.inline} />
         ) : null}
       </Card>
     );
@@ -132,21 +133,20 @@ export function SunCard() {
         <Text style={styles.time}>↑ {hmAt(day.rise, day.tz)}</Text>
         <Text style={styles.time}>
           {day.strongStart != null
-            ? `Strong ${hmAt(day.strongStart, day.tz)}–${hmAt(day.strongEnd, day.tz)}`
-            : 'No strong-sun hours'}
+            ? tr('Strong {hmAt}–{hmAt2}', { hmAt: hmAt(day.strongStart, day.tz), hmAt2: hmAt(day.strongEnd, day.tz) })
+            : tr('No strong-sun hours')}
         </Text>
         <Text style={styles.time}>↓ {hmAt(day.set, day.tz)}</Text>
       </View>
       <Text style={styles.advice}>
         {advice.line}{' '}
         <Text style={styles.adviceSub}>
-          Outdoors, reapply every 2 h and after sweat or a swim.
-          {reapplied.length ? ` Reapplied ${reapplied.length}× today.` : ''}
+          {tr('Outdoors, reapply every 2 h and after sweat or a swim. {v}', { v: reapplied.length ? ` Reapplied ${reapplied.length}× today.` : '' })}
         </Text>
       </Text>
       <View style={styles.foot}>
         <Button
-          label="Reapplied SPF"
+          label={tr('Reapplied SPF')}
           icon="plus"
           kind="line"
           small
@@ -155,12 +155,12 @@ export function SunCard() {
             s.logReapply();
           }}
         />
-        <Text style={styles.note}>{day.live ? `Live UV · now ${Math.round(nowUv)}` : 'Estimate · offline'}</Text>
+        <Text style={styles.note}>{day.live ? tr('Live UV · now {Math}', { Math: Math.round(nowUv) }) : tr('Estimate · offline')}</Text>
       </View>
       <ClimateTips />
       {ctl?.perm === 'undetermined' && !place?.manual ? (
         <Button
-          label="Use my location"
+          label={tr('Use my location')}
           icon="location"
           kind="line"
           small

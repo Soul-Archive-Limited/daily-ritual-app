@@ -1,31 +1,36 @@
-// Design tokens: pearl and ink surfaces, the aura gradient, and one colour per meaning, in light and dark.
+// Design tokens (2026 look): soft lilac-white and ink surfaces, real photos, the aura gradient only for progress,
+// and one colour per meaning, in light and dark.
 // Every accent means one thing (morning, night, health, skin, body, done/progress, attention); each has a light-mode
 // shade with enough contrast on white and a dark-mode shade for near-black.
-import { DynamicColorIOS, useColorScheme, type ColorValue, type TextStyle } from 'react-native';
+import { Appearance, DynamicColorIOS, useColorScheme, type ColorValue, type TextStyle } from 'react-native';
 
-const dark = {
-  /** Page background (with the dot grid) */
-  bg: '#0E0E12',
-  bg2: '#17171C',
+import { readSavedTheme } from './saved';
+import { themeById, AURA_BASE, type Theme } from './themes';
+
+const darkBase = {
+  /** Page background */
+  bg: '#0F0E12',
+  bg2: '#16151A',
   /** Cards */
-  card: '#1A1A20',
-  card2: '#24242B',
-  fill: 'rgba(255,255,255,0.08)',
+  card: '#1B1A20',
+  card2: '#24222A',
+  fill: 'rgba(255,255,255,0.07)',
   /** Elevated surface (tooltips, popovers) */
-  solid: '#24242B',
+  solid: '#24222A',
   line: 'rgba(255,255,255,0.07)',
   line2: 'rgba(255,255,255,0.14)',
   /** Chart grid lines and the background dots */
   grid: 'rgba(255,255,255,0.06)',
 
-  text: '#F3F3F6',
-  muted: 'rgba(243,243,246,0.62)',
+  text: '#F4F2F7',
+  muted: 'rgba(244,242,247,0.66)',
   /** Readable tertiary text */
-  dim: '#8E8E9A',
+  dim: '#A9A5B1',
 
   /** Primary buttons and dark chips: ink on pearl, pearl on ink */
-  ink: '#F3F3F6',
-  onInk: '#121214',
+  ink: '#F4F2F7',
+  onInk: '#16141A',
+  onInkDim: 'rgba(22,20,26,0.5)',
 
   /** Done and overall progress (the glossy green "done" pills) */
   sage: '#5FD39A',
@@ -42,7 +47,11 @@ const dark = {
 
   /** Aura gradient stops (rewards, glow, celebrations) */
   apricot: '#FFB27A',
-  rose: '#F477AE',
+  rose: '#F48FB8',
+  roseSoft: 'rgba(244,143,184,0.18)',
+  roseInk: '#F8B4CF',
+  sunSoft: 'rgba(255,178,122,0.16)',
+  sunInk: '#FFC9A3',
   orchid: '#A88BF6',
 
   morning: '#FFA472',
@@ -65,23 +74,25 @@ const dark = {
   emptySoft: 'rgba(255,138,122,0.3)',
 };
 
-const light: typeof dark = {
-  bg: '#F1F1F4',
-  bg2: '#E6E6EB',
+const lightBase: typeof darkBase = {
+  bg: '#F7F6F9',
+  bg2: '#EEEDF2',
   card: '#FFFFFF',
-  card2: '#F4F4F7',
-  fill: 'rgba(18,18,20,0.06)',
+  card2: '#F3F1F6',
+  fill: 'rgba(22,20,26,0.05)',
   solid: '#FFFFFF',
-  line: 'rgba(18,18,20,0.07)',
-  line2: 'rgba(18,18,20,0.14)',
-  grid: 'rgba(18,18,20,0.07)',
+  line: 'rgba(22,20,26,0.06)',
+  line2: 'rgba(22,20,26,0.12)',
+  grid: 'rgba(22,20,26,0.06)',
 
-  text: '#121214',
-  muted: 'rgba(18,18,20,0.58)',
-  dim: '#7D7D88',
+  text: '#16141A',
+  // Both pass 4.5:1 on cards and the page background (#F7F6F9 and #FFFFFF)
+  muted: '#5F5B68',
+  dim: '#6E6A76',
 
-  ink: '#121214',
+  ink: '#16141A',
   onInk: '#FFFFFF',
+  onInkDim: 'rgba(255,255,255,0.55)',
 
   sage: '#2E9E66',
   sageLight: '#46B37A',
@@ -93,7 +104,11 @@ const light: typeof dark = {
   empty: '#D9452F',
 
   apricot: '#FFB27A',
-  rose: '#F06FA5',
+  rose: '#EC6A9C',
+  roseSoft: '#FBE6EE',
+  roseInk: '#A2275F',
+  sunSoft: '#FDEBDF',
+  sunInk: '#9A4A1E',
   orchid: '#9B7BF2',
 
   morning: '#E2733A',
@@ -114,18 +129,33 @@ const light: typeof dark = {
   emptySoft: 'rgba(217,69,47,0.3)',
 };
 
-export type Palette = typeof dark;
+export type Palette = typeof darkBase;
 export type ColorName = keyof Palette;
+
+/**
+ * The theme this launch uses, read from the phone before anything draws. Changing theme restarts the
+ * app (see `setTheme`), so the colours below are fixed for the life of the app.
+ */
+const theme: Theme = themeById(readSavedTheme());
+export const currentTheme = () => theme;
+
+const light: Palette = { ...lightBase, ...(theme.mode === 'light' ? theme.over : undefined) };
+const dark: Palette = { ...darkBase, ...(theme.mode === 'dark' ? theme.over : undefined) };
+// A one-mode theme sets light or dark for the whole app; Auto follows the phone.
+Appearance.setColorScheme(theme.mode === 'system' ? 'unspecified' : theme.mode);
 
 /** Colours that follow the phone's light/dark setting by themselves. Use in StyleSheets and SVG. */
 export const colors = Object.fromEntries(
-  (Object.keys(dark) as ColorName[]).map((k) => [k, DynamicColorIOS({ light: light[k], dark: dark[k] })]),
+  (Object.keys(darkBase) as ColorName[]).map((k) => [k, DynamicColorIOS({ light: light[k], dark: dark[k] })]),
 ) as Record<ColorName, ColorValue>;
 
 /** Plain colour strings for the current mode, for when a value is mixed in code (alpha, gradients). */
 export function usePalette(): Palette {
   return useColorScheme() === 'light' ? light : dark;
 }
+
+/** The aura gradient: apricot to rose to orchid, or the theme's own. Only for progress and glow. */
+export const AURA: readonly [string, string, string] = theme.aura ?? AURA_BASE;
 
 /** Colours for things drawn on photos (hero, camera): the same in both modes. */
 export const onPhoto = {
@@ -138,10 +168,8 @@ export const onPhoto = {
   accent: '#FFD9E8',
 } as const;
 
-export const radius = { card: 30, small: 20, pill: 999 } as const;
+export const radius = { card: 28, small: 20, pill: 999 } as const;
 
-/** The aura gradient: apricot to rose to orchid. Same in both modes. */
-export const AURA = ['#FFB27A', '#F06FA5', '#9B7BF2'] as const;
 /** The night card gradient */
 export const NIGHT = ['#8A8CF7', '#5F5FF0'] as const;
 /** Glossy green for done: light top, deeper bottom */
@@ -192,3 +220,11 @@ export const SLOTS: { id: SlotId; name: string; color: ColorValue; light: ColorV
 ];
 
 export const slotColor = (id: string) => SLOTS.find((s) => s.id === id)?.color ?? colors.sage;
+
+/** A theme's colours without putting it on, for previews. Auto uses the phone's current mode. */
+export function paletteFor(t: Theme, scheme: 'light' | 'dark'): Palette {
+  const mode = t.mode === 'system' ? scheme : t.mode;
+  return mode === 'light'
+    ? { ...lightBase, ...(t.mode === 'light' ? t.over : undefined) }
+    : { ...darkBase, ...(t.mode === 'dark' ? t.over : undefined) };
+}

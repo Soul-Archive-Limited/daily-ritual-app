@@ -15,6 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { LuneOutfit } from '@/db/types';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { tr } from '@/i18n';
 
 /** How Lune feels. Ears, arms and face all change with it. */
 export type LuneMood = 'happy' | 'cheer' | 'worried' | 'sleepy';
@@ -40,7 +41,10 @@ const ARMS: Record<LuneMood, [number, number]> = {
   sleepy: [14, -14],
 };
 
-const VB = '0 0 200 220';
+// Each layer draws in 200 × 220 but with room around it, so ear tips, waving arms and confetti can
+// spill past Lune's box instead of being cut off.
+const PAD = 40;
+const VB = `${-PAD} ${-PAD} ${200 + PAD * 2} ${220 + PAD * 2}`;
 
 function FurDefs({ id }: { id: string }) {
   return (
@@ -89,7 +93,11 @@ function Layer({
     <Animated.View
       pointerEvents="none"
       style={[StyleSheet.absoluteFill, { transformOrigin: `${pivot[0] * s}px ${pivot[1] * s}px` }, style]}>
-      <Svg viewBox={VB} width={size} height={size * 1.1}>
+      <Svg
+        viewBox={VB}
+        width={size + PAD * 2 * s}
+        height={size * 1.1 + PAD * 2 * s}
+        style={{ position: 'absolute', left: -PAD * s, top: -PAD * s }}>
         <FurDefs id={id} />
         {children}
       </Svg>
@@ -97,9 +105,16 @@ function Layer({
   );
 }
 
-type Face = 'open' | 'joy' | 'closed';
+type Face = 'open' | 'joy' | 'closed' | 'heart';
 
 function Eye({ x, y, r, kind }: { x: number; y: number; r: number; kind: Face }) {
+  if (kind === 'heart')
+    return (
+      <Path
+        d={`M${x} ${y + r * 0.95}C${x - r * 1.5} ${y - r * 0.1} ${x - r * 0.7} ${y - r * 1.25} ${x} ${y - r * 0.35}C${x + r * 0.7} ${y - r * 1.25} ${x + r * 1.5} ${y - r * 0.1} ${x} ${y + r * 0.95}Z`}
+        fill="#F2507F"
+      />
+    );
   if (kind === 'joy')
     return (
       <Path
@@ -205,6 +220,22 @@ function HeadWear({ outfit, mood, id }: { outfit: LuneOutfit; mood: LuneMood; id
           ))}
         </G>
       );
+    case 'leaf':
+      return (
+        <G>
+          <Path d="M100 60C100 52 101 44 100 36" stroke="#3FA36B" strokeWidth={4} strokeLinecap="round" fill="none" />
+          <Path d="M100 44C96 32 84 28 74 30 76 42 88 48 100 44Z" fill="#5CC98A" />
+          <Path d="M100 40C104 28 116 22 128 24 126 37 114 44 100 40Z" fill="#7FDCA4" />
+          <Path d="M82 34Q90 38 98 42" stroke="#3FA36B" strokeWidth={1.6} fill="none" opacity={0.6} />
+        </G>
+      );
+    case 'halo':
+      return (
+        <G>
+          <Ellipse cx={100} cy={-24} rx={34} ry={9} fill="none" stroke="#FFE6A3" strokeWidth={10} opacity={0.45} />
+          <Ellipse cx={100} cy={-24} rx={34} ry={9} fill="none" stroke={`url(#gold${id})`} strokeWidth={6} />
+        </G>
+      );
     case 'crown':
       return (
         <G>
@@ -215,6 +246,28 @@ function HeadWear({ outfit, mood, id }: { outfit: LuneOutfit; mood: LuneMood; id
     default:
       return null;
   }
+}
+
+/** Little hearts that float up when Lune is loved. */
+function Hearts() {
+  const at: [number, number, number][] = [
+    [40, 60, 0.8],
+    [162, 46, 1],
+    [150, 96, 0.6],
+    [30, 110, 0.55],
+  ];
+  return (
+    <>
+      {at.map(([x, y, k]) => (
+        <Path
+          key={`${x}${y}`}
+          d={`M${x} ${y + 9 * k}C${x - 14 * k} ${y} ${x - 6 * k} ${y - 11 * k} ${x} ${y - 3 * k}C${x + 6 * k} ${y - 11 * k} ${x + 14 * k} ${y} ${x} ${y + 9 * k}Z`}
+          fill="#FF7FA8"
+          opacity={0.9}
+        />
+      ))}
+    </>
+  );
 }
 
 function Confetti() {
@@ -244,7 +297,7 @@ function Confetti() {
   );
 }
 
-const spring = { damping: 12, stiffness: 160 };
+const spring = { damping: 13, stiffness: 260 };
 
 /** Rotation that follows a base angle (mood) plus a live offset (twitches, waves). */
 function useRot(base: SharedValue<number>, extra: SharedValue<number>) {
@@ -265,6 +318,7 @@ export function Lune({
   still,
   react = 0,
   outfit = 'none',
+  onTap,
 }: {
   mood?: LuneMood;
   size?: number;
@@ -275,10 +329,14 @@ export function Lune({
   /** Change this number to make Lune jump for joy */
   react?: number;
   outfit?: LuneOutfit;
+  /** Also run this after her tap reaction (e.g. open Ask from Today's card) */
+  onTap?: () => void;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reduce = useReducedMotion();
   const [reacting, setReacting] = useState(false);
+  // A short extra expression on top of the mood: a wink, or heart eyes when she's loved.
+  const [fx, setFx] = useState<'wink' | 'love' | null>(null);
   const face: LuneMood = reacting ? 'cheer' : mood;
 
   // Mood poses, eased between moods.
@@ -296,6 +354,7 @@ export function Lune({
   const breathe = useSharedValue(0);
   const blink = useSharedValue(1);
   const look = useSharedValue(0);
+  const sway = useSharedValue(0);
 
   useEffect(() => {
     const [el, er] = EARS[face];
@@ -309,7 +368,7 @@ export function Lune({
   // Breathing.
   useEffect(() => {
     if (reduce || still) return;
-    breathe.value = withRepeat(withTiming(1, { duration: 1700, easing: Easing.inOut(Easing.sin) }), -1, true);
+    breathe.value = withRepeat(withTiming(1, { duration: 1150, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [reduce, still, breathe]);
 
   // Idle life: a blink most of the time, sometimes an ear twitch, a look around or a little wave.
@@ -325,31 +384,34 @@ export function Lune({
         () => {
           const m = moodRef.current;
           const r = Math.random();
-          if (still || r < 0.45 || m === 'sleepy') {
+          if (still || r < 0.35 || m === 'sleepy') {
             if (m !== 'sleepy' && m !== 'cheer')
-              blink.value = withSequence(withTiming(0.08, { duration: 70 }), withTiming(1, { duration: 110 }));
+              blink.value = withSequence(withTiming(0.08, { duration: 55 }), withTiming(1, { duration: 85 }));
           } else if (r < 0.65) {
             const side = Math.random() < 0.5 ? twL : twR;
             const dir = side === twL ? -1 : 1;
             side.value = withSequence(
-              withTiming(dir * 14, { duration: 90 }),
-              withTiming(dir * -4, { duration: 90 }),
+              withTiming(dir * 16, { duration: 70 }),
+              withTiming(dir * -5, { duration: 70 }),
               withSpring(0, spring),
             );
           } else if (r < 0.82) {
             look.value = withSequence(
-              withTiming(Math.random() < 0.5 ? -3.5 : 3.5, { duration: 220 }),
-              withDelay(700, withTiming(0, { duration: 240 })),
+              withTiming(Math.random() < 0.5 ? -3.5 : 3.5, { duration: 150 }),
+              withDelay(450, withTiming(0, { duration: 170 })),
             );
             tilt.value = withSequence(
-              withTiming(look.value > 0 ? 5 : -5, { duration: 260 }),
-              withDelay(600, withSpring(0, spring)),
+              withTiming(look.value > 0 ? 6 : -6, { duration: 180 }),
+              withDelay(380, withSpring(0, spring)),
             );
+          } else if (m === 'happy' && r < 0.9 && !still) {
+            setFx('wink');
+            setTimeout(() => setFx((f) => (f === 'wink' ? null : f)), 420);
           } else if (m === 'happy') {
             wave.value = withSequence(
-              withTiming(-55, { duration: 220 }),
+              withTiming(-55, { duration: 150 }),
               withRepeat(
-                withSequence(withTiming(-35, { duration: 160 }), withTiming(-60, { duration: 160 })),
+                withSequence(withTiming(-32, { duration: 110 }), withTiming(-62, { duration: 110 })),
                 3,
                 false,
               ),
@@ -358,7 +420,7 @@ export function Lune({
           }
           loop();
         },
-        still ? 3000 + Math.random() * 2500 : 1800 + Math.random() * 2600,
+        still ? 2400 + Math.random() * 2000 : 900 + Math.random() * 1500,
       );
     };
     loop();
@@ -367,10 +429,22 @@ export function Lune({
 
   const jump = () => {
     if (reduce) return;
-    squash.value = withSequence(withTiming(0.88, { duration: 90 }), withSpring(1, { damping: 6, stiffness: 240 }));
+    squash.value = withSequence(withTiming(0.86, { duration: 70 }), withSpring(1, { damping: 7, stiffness: 380 }));
     hop.value = withSequence(
-      withDelay(60, withTiming(-26, { duration: 170, easing: Easing.out(Easing.quad) })),
-      withSpring(0, { damping: 7, stiffness: 220 }),
+      withDelay(40, withTiming(-28, { duration: 130, easing: Easing.out(Easing.quad) })),
+      withSpring(0, { damping: 8, stiffness: 340 }),
+    );
+  };
+
+  /** A little side-to-side dance. */
+  const dance = () => {
+    if (reduce) return;
+    sway.value = withSequence(
+      withTiming(-7, { duration: 120 }),
+      withTiming(7, { duration: 160 }),
+      withTiming(-6, { duration: 160 }),
+      withTiming(5, { duration: 160 }),
+      withSpring(0, spring),
     );
   };
 
@@ -386,13 +460,16 @@ export function Lune({
     lastReact.current = react;
     jump();
     cheerFor(1100);
+    // Every few celebrations she dances too.
+    if (react % 3 === 0) setTimeout(dance, 420);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [react]);
 
   // Tap reactions take turns.
   const taps = useRef(0);
   const onPress = () => {
-    const n = taps.current++ % 3;
+    onTap?.();
+    const n = taps.current++ % 5;
     Haptics.impactAsync(n === 0 ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Soft);
     if (reduce) return;
     if (n === 0) {
@@ -409,6 +486,13 @@ export function Lune({
         ),
       );
       cheerFor(700);
+    } else if (n === 3) {
+      setFx('love');
+      setTimeout(() => setFx(null), 1300);
+      jump();
+    } else if (n === 4) {
+      dance();
+      cheerFor(900);
     } else {
       twL.set(withSequence(withTiming(-50, { duration: 160 }), withDelay(250, withSpring(0, { damping: 6 }))));
       twR.set(withSequence(withTiming(50, { duration: 160 }), withDelay(250, withSpring(0, { damping: 6 }))));
@@ -419,6 +503,7 @@ export function Lune({
   const whole = useAnimatedStyle(() => ({
     transform: [
       { translateY: -3 * breathe.value + hop.value },
+      { rotate: `${sway.value}deg` },
       { scaleX: squash.value * (1 + 0.012 * breathe.value) + (1 - squash.value) * 0.6 },
       { scaleY: squash.value * (1 - 0.012 * breathe.value) },
     ],
@@ -435,7 +520,7 @@ export function Lune({
   const eyes = useAnimatedStyle(() => ({ transform: [{ translateX: look.value }, { scaleY: blink.value }] }));
 
   const fur = `url(#fur${id})`;
-  const eyeKind: Face = face === 'cheer' ? 'joy' : face === 'sleepy' ? 'closed' : 'open';
+  const eyeKind: Face = fx === 'love' ? 'heart' : face === 'cheer' ? 'joy' : face === 'sleepy' ? 'closed' : 'open';
   const eyeY = face === 'happy' ? 102 : 104;
   const eyeR = face === 'happy' ? 11 : 10;
   const h = size * 1.1;
@@ -446,7 +531,7 @@ export function Lune({
       accessible={!!label}
       accessibilityLabel={label}
       accessibilityRole={label ? 'button' : undefined}
-      accessibilityHint={label ? 'Tap to play with Lune' : undefined}
+      accessibilityHint={label ? tr('Tap to play with Lune') : undefined}
       accessibilityElementsHidden={!label}
       importantForAccessibility={label ? 'yes' : 'no-hide-descendants'}
       style={style}>
@@ -458,6 +543,11 @@ export function Lune({
           {face === 'cheer' ? (
             <Layer size={size} pivot={[100, 110]} id={id}>
               <Confetti />
+            </Layer>
+          ) : null}
+          {fx === 'love' ? (
+            <Layer size={size} pivot={[100, 110]} id={id}>
+              <Hearts />
             </Layer>
           ) : null}
           <Layer size={size} pivot={[100, 180]} id={id}>
@@ -544,7 +634,7 @@ export function Lune({
             </Layer>
             <Layer size={size} pivot={[100, eyeY]} style={eyes} id={id}>
               <Eye x={78} y={eyeY} r={eyeR} kind={eyeKind} />
-              <Eye x={122} y={eyeY} r={eyeR} kind={eyeKind} />
+              <Eye x={122} y={eyeY} r={eyeR} kind={fx === 'wink' ? 'joy' : eyeKind} />
             </Layer>
             <Layer size={size} pivot={[100, 104]} id={id}>
               <HeadWear outfit={outfit} mood={face} id={id} />

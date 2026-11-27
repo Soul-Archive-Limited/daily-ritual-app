@@ -1,0 +1,1276 @@
+0| · irritação {irritation}
+1| · resta {lowPct}%
+2| · {size} pulados
+3| · adicione sua altura para o IMC
+4| · IMC {bmi}
+5| · mudar
+6| · geral
+7| · geral {v}
+8| · desbloqueia {unlocks}
+9| · você: {name}
+10| (~{left} dias restantes)
+11| / {goal} XP
+12| e a foto da última vez
+13| e hoje começa uma sequência.
+14| IMC
+15|I · II · III
+16| mantém sua sequência de {cur} dias viva.
+17| kg
+18| de {litres} L
+19| sob o protetor solar
+20| vs. o anterior
+21|, {Math}% feito
+22|, sequência de {streak} dias, nível {name}
+23|, {v} rotinas
+24|, resta cerca de {Math}%
+25|, principalmente {v}
+26|, pulado
+27|, tirada. Refazer
+28|· 1 áspera a 5 ótima
+29|· último {n} dia
+30|· últimos {n} dias
+31|“Tudo” substitui a rotina e o registro neste celular.
+32|“Só fotos” mantém tudo e só traz as fotos de volta (útil depois de entrar num celular novo).
+33|), para atualizar quando você chega a um lugar novo. Digite uma cidade só se estiver errada. Volta ao automático quando seu fuso horário muda.
+34|{ago} dias desde o último
+35|{cur} dias de brilho
+36|Sequência de {cur} dias. Ver progresso
+37|{extra}Próximo: {nextLevel}.
+38|{extra}Seu avatar agora usa a moldura {name}, para seus amigos verem.
+39|{fmtDay}: {v}. Abrir em Hoje
+40|{kg} kg
+41|{kg} kg{v}
+42|Foto {label}
+43|{left} por fazer
+44|{length} passos com ácidos nas mesmas noites
+45|{length} fotos de frente, de {date} a {date2}
+46|{length} produtos, primeiro o que está acabando. Toque em um para ver datas, quanto resta de verdade e uma foto do seu próprio frasco.
+47|{length} na fila · {slice}
+48|{length} acabando. Abriu um novo? Toque nele e escolha “Abri um novo”.
+49|{length} hoje
+50|{length} sem data de abertura: toque para adicionar
+51|{litres} L por dia
+52|{litres} de {litres2} litros
+53|{long} · {name}: concluído ({d} de {n})
+54|{long} · {name}: perdido (0 de {n})
+55|{long} · {name}: nada programado
+56|{long} · {name}: começado, {d} de {n} feitos
+57|{long} · check-in de pele
+58|{long} · dia de lavar
+59|{long} · água: {L} de {L2}
+60|{m} min
+61|{map} são todos usados {v}. Ácidos se somam, mesmo em áreas diferentes. Se algo arder, avermelhar ou descascar, use “Pular ativos” em Hoje naquela noite e espace-os se continuar.
+62|{map} agora são usados nos dias de lavar. Passe-os para os novos dias de esfoliação ({map2}) ou mantenha nos dias de lavar.
+63|{Math}% feito
+64|{meta} · {skipped} pulados
+65|{n} check-in
+66|{n} check-ins
+67|{n} dia
+68|há {n} dia
+69|{n} dia registrado
+70|{n} dias
+71|há {n} dias
+72|{n} dias registrados
+73|{n} resultado
+74|{n} resultados
+75|Mais {n} dia para uma sequência de {next} dias
+76|Mais {n} dias para uma sequência de {next} dias
+77|Mais {n} passo
+78|Mais {n} passos
+79|{n} de {total} passos foram registrados em {weekday}. Toque em um passo para corrigir.
+80|{n} pessoas
+81|{n} dia perfeito. Sequência {cur} (recorde {best}).
+82|{n} dias perfeitos. Sequência {cur} (recorde {best}).
+83|{n} pessoa
+84|{n} foto recuperada
+85|{n} fotos recuperadas
+86|{n} passo
+87|{n} passo · cerca de {minutesFor} min por dia
+88|{n} passo não tem produto.
+89|{n} passos
+90|{n} passos · cerca de {minutesFor} min por dia
+91|{n} passos não têm produto.
+92|{name} adicionado com {exampleFor} como exemplo. Troque pelo seu.
+93|{name} e {name2} não combinam
+94|{name} vem depois do protetor solar
+95|{name} provavelmente acabou
+96|{name} agora pula as noites de {v}
+97|{name} agora usa {product}. Troque o produto quando quiser.
+98|{name} agora usa {product}. Desfaça para manter o anterior.
+99|{name} agora usa {product}. Desfaça para manter seu creme.
+100|{name} pausado. Reative em Rotina quando quiser.
+101|{name}, {d} de {n} feitos, {metaFull}
+102|{name}, {length} passos
+103|{name}, {subtitle}, {d} de {n} feitos
+104|{name}: {cnt} passos. Ir para a lista
+105|{name}: {litres} de {litres2} litros
+106|{names} nas mesmas noites podem irritar. Alterne as noites e use “Pular ativos” quando a pele arder.
+107|{packedN}/{length} na mala
+108|{pct}% · {n} de {total} passos
+109|{pct}% dos dias
+110|{pct}% dos passos feitos
+111|{plural} na sua rotina de {v}
+112|Mais {plural} e hoje conta. A Lune está torcendo por você.
+113|{shields} de 2 escudos. Cada 7 dias seguidos ganha um; ele salva a sequência num dia perdido.
+114|{shown} cartões ocultos
+115|{signed} kg desde {fmtDay}
+116|{signed} vs. o último
+117|média de {slice}
+118|{steps} para um dia perfeito.
+119|{title}, {v}, {xp} XP
+120|{toLocaleString} XP · {toLocaleString2} para {name}
+121|{total} / {goal} XP
+122|{total} passos na lista de hoje.
+123|{tr} · {missed} perdidos
+124|{tr} · {toLocaleString} XP
+125|{v} · confira antes de adicionar
+126|{v} · som {v2}{v3}
+127|{v} · passo {v2}
+128|{v} {n} de {of} {v2}
+129|{v} {name} para este dia
+130|{v} de {length}
+131|{v} de 3
+132|Orbe {v}, desbloqueia em {name}
+133|Nota de {v} ao longo do tempo, última {v2}
+134|{v} passos e {length} dias registrados, do jeito que você deixou. As fotos não ficam na sua conta: traga de volta de um arquivo de backup, se tiver.
+135|{v} XP para passar {label}.
+136|{v}, {n} de 5
+137|{v}, {v2} e {v3}
+138|{v}, {v2} e mais {v3}
+139|{v}, desbloqueia em {name}
+140|{v}Notas rápidas de 1 a 5 e fotos, tudo opcional. Cerca de um minuto.
+141|{where}: um limpador suave que não resseca, um hidratante que repara a barreira e um protetor solar que fica bem por cima.
+142|{where}: um limpador suave que não resseca, um hidratante em gel leve e um protetor solar que fica bem por cima.
+143|{word} · {Math}% da sua meta
+144|{xp} XP
+145|% média
+146|% restante
+147|+ Adicionar produto
+148|+{d} melhor
+149|+{xp} XP
+150|+10 XP por passo
+151|+20 XP cada
+152|~{left} dias restantes
+153|~{left} d restantes
+154|~{usesLeft} de {cap} usos restantes · cerca de {left} dias no seu ritmo
+155|~{usesLeft} usos restantes · cerca de {left} dias
+156|1 cartão oculto
+157|2 minutos
+158|Média de 7 dias: {v}
+159|Um pouco pior que da última vez. Se arder ou avermelhar, pule os ativos por algumas noites.
+160|Acabamos de enviar um código. Confira sua caixa de entrada (e o spam) ou tente de novo em instantes.
+161|Um dia conta com 80% dos passos. A cada 7 dias seguidos você ganha um escudo (máximo 2). Se perder um dia com escudo, a sequência continua; sem ele, recomeça, mas seu recorde fica. Dias essenciais só contam os essenciais. Passos pulados saem do total do dia, então deixar a pele irritada descansar nunca te custa nada.
+162|por dia em média
+163|Algumas gotas antes do hidratante
+164|Algumas gotas nas pontas
+165|Algumas gotas no couro cabeludo, massageie. Queda contínua: procure um dermatologista
+166|Um foco aparece aqui depois de uma semana de registros ou de uma revisão semanal.
+167|Um hábito que pegou. Adicione um passo novo que você queria testar, se quiser.
+168|Um pouco
+169|Um somzinho quando todos os passos estão feitos. Segue o modo silencioso.
+170|um pouco mais fácil.
+171|Um pouco mais que de manhã
+172|Um hidratante mantém a barreira da pele confortável.
+173|Há um mês
+174|Um limpador à noite tira o protetor solar e o dia.
+175|Um aviso às {am} e às {pm}, só se essa rotina ainda não estiver feita. Segue seu fuso horário onde você estiver.
+176|Um tour de um minuto por Hoje, desafios, níveis e amigos.
+177|Um escudo a cada 7 dias salva um dia perdido
+178|Um passo precisa de nome. Ele continua “{name}” até você digitar um.
+179|Um timelapse das suas fotos de frente alinhadas. Começa depois dos dois primeiros check-ins com fotos.
+180|Há uma semana
+181|restam cerca de {left} dias
+182|Restam cerca de {left} dias
+183|Restam cerca de {left} dias no seu ritmo. Adicione à sua lista.
+184|Resta cerca de {pct}%
+185|Mais ou menos igual à última vez. Constância é bom.
+186|Sobre sua pele, cabelo, sol e sua rotina. As respostas vêm do Apple Intelligence neste iPhone: grátis, e nada sai do seu celular. Não é orientação médica.
+187|Acima da faixa saudável
+188|Aceitar
+189|Conta e sincronização
+190|Conta excluída
+191|dia ativo
+192|dias ativos
+193|Atividade
+194|Adicionar
+195|Adicionar “{q}”
+196|Adicionar “{q}” como produto
+197|Adicionar {replace}
+198|Adicionar um passo de {name}
+199|Adicionar um amigo
+200|Adicione um limpador suave à noite para tirar o protetor solar e o dia.
+201|Adicionar um copo de água, 250 ml
+202|Adicione um hidratante, pelo menos à noite: o ar do inverno tira água da pele.
+203|Adicione um hidratante, pelo menos à noite.
+204|Adicione protetor solar de manhã (FPS 30+). Nesta estação ele importa mais que qualquer outro passo.
+205|Adicione protetor solar de manhã (FPS 30+). Ele faz mais pela sua pele que qualquer outro passo.
+206|Adicione protetor solar de manhã: o UV está mais baixo agora, mas não sumiu.
+207|Adicione protetor solar de manhã. Com retinol ou ácidos à noite ele importa ainda mais, porque deixam a pele mais sensível ao sol.
+208|Adicionar uma foto
+209|Adicionar um produto
+210|Adicionar como passo
+211|Adicione amigos e veja quem terminou os rituais hoje. Entre primeiro para seus amigos te acharem. Só sua porcentagem do dia, sequência e nível são compartilhados, nunca sua rotina.
+212|Me adiciona no Daily Ritual e vamos manter o brilho juntos. Meu código: {code}
+213|Adicionar data de abertura
+214|Diga mais ou menos quando abriu e a nécessaire acompanha quanto resta.
+215|Adicione sua altura para ver o IMC
+216|Adicione o seu
+217|Adicione seu próprio passo de {slotName}
+218|Depois de correr de manhã: enxágue o corpo com água, lave o short com uma gota de sabão e faça a rotina na pia.
+219|Depois de Celestial continua contando: Celestial 2, 3, 4…
+220|AHA/BHA, pule se a pele estiver irritada
+221|O ar está ficando mais seco: se a pele repuxar, um creme mais rico à noite ajuda.
+222|Tudo
+223|Todos os check-ins
+224|Tudo feito
+225|tudo certo até agora
+226|Os três ângulos capturados
+227|Permitir
+228|Permitir câmera
+229|Permita a localização, ou escolha sua cidade, para ver o UV e o sol de hoje.
+230|Quase no fim
+231|já faz?
+232|Já são amigos
+233|Já está na sua prateleira
+234|Estou mais constante?
+235|Anticaspa: faça espuma no couro cabeludo, deixe 3–5 min, enxágue
+236|Alguma irritação desde a última vez?
+237|Qualquer lugar
+238|Aparência
+239|Aparência, som e calma
+240|Apple
+241|O Apple Intelligence lê sua semana neste celular e escreve uma breve revisão: o que foi bem, o que escorregou e uma coisa para focar. Nada sai do seu aparelho.
+242|Braços, pescoço e tudo que o sol vê
+243|Pergunte à
+244|Pergunte sobre sua rotina (Apple Intelligence)
+245|Pergunte sobre sua pele ou rotina…
+246|Perguntar à Lune
+247|Pergunte à Lune sobre sua pele e rotina
+248|Me pergunte sobre sua pele
+249|Às {am} e às {pm} no seu horário local, só se essa rotina não estiver feita. Mude os horários depois.
+250|Às 21:00 se hoje ainda não contar.
+251|Em risco
+252|No horário da manhã, no dia certo.
+253|Nos horários acima, só se essa rotina não estiver feita.
+254|Aura
+255|Lenço aura
+256|Austrália e Nova Zelândia
+257|Dia médio
+258|Voltar
+259|Voltar para hoje
+260|Fundo removido
+261|Backup
+262|Backup restaurado
+263|Backup restaurado com {n} foto
+264|Backup restaurado com {n} fotos
+265|Medalhas {got}/{length}
+266|Nécessaire
+267|Só na nécessaire
+268|Básicos vendidos em {region}
+269|Básicos fáceis de achar
+270|Antes ·
+271|Antes e depois
+272|Antes do sabonete facial
+273|Abaixo da faixa saudável
+274|O peróxido de benzoíla pode irritar junto com o retinol e deixá-lo menos eficaz. Use um de manhã ou alterne as noites.
+275|O peróxido de benzoíla pode enfraquecer a vitamina C. Deixe a vitamina C para a manhã.
+276|Recorde {best}
+277|melhor XP semanal
+278|Melhor
+279|Melhor que da última vez ({v} → {v2}). Continue assim.
+280|Bloquear
+281|Bloquear {name}?
+282|Bloqueado
+283|Flor
+284|IMC
+285|O IMC é só uma estimativa a partir de altura e peso. Ele não vê músculo, então para uma pessoa ativa pode dar alto. A tendência importa mais que um número.
+286|O IMC é só uma estimativa. Ele não vê músculo. Gráfico e histórico ficam em Progresso › Corpo.
+287|Corpo
+288|Esfoliante corporal
+289|Corpo no Progresso
+290|Loção corporal
+291|Protetor solar corporal
+292|Corpo:
+293|Ambos
+294|Ambos opcionais. Escolha quantos objetivos quiser: a Lune usa para dicas e para montar uma rotina.
+295|Marca e nome
+296|Espinhas e poros entupidos
+297|Sérum clareador
+298|Recuperar
+299|Recuperar fotos de um arquivo de backup
+300|Coloque o rosto inteiro no círculo
+301|Trazendo sua rotina de volta…
+302|Escovar os dentes
+303|Orçamento
+304|Montar
+305|Montar
+306|{heard} passos montados com produtos de exemplo. Mude o que quiser abaixo ou na próxima tela.
+307|Versão integrada
+308|Relevos e áreas ásperas
+309|Ao continuar você concorda em usar nomes gentis. Nomes ofensivos e assédio não são permitidos; qualquer pessoa pode te bloquear ou denunciar.
+310|por data (nenhum passo usa)
+311|por dia da semana
+312|Calma
+313|Modo calmo
+314|A câmera está desligada para o Daily Ritual. Permita nos Ajustes do iPhone.
+315|A câmera está desligada para o Daily Ritual. Ligue nos Ajustes do iPhone ou escolha uma foto.
+316|Cancelar
+317|Celestial
+318|Coroa celestial
+319|Mudar
+320|Mudar objetivos
+321|Mudar idioma?
+322|Mudar passos
+323|Muda só este dia. Um dia essencial (viagem longa, doente ou corrido) conta só seus passos essenciais.
+324|As mudanças são salvas enquanto você digita e valem a partir de hoje. Dias já registrados mantêm sua própria lista.
+325|Confira sua conexão e tente de novo.
+326|check-in
+327|Check-in de {fmtDay}, geral {v}. Abrir Pele
+328|Check-in pendente
+329|Check-in salvo
+330|check-ins
+331|Escolher arquivo de backup
+332|Escolher das Fotos
+333|Cidade
+334|Limpeza
+335|Clássica
+336|Limpar foto
+337|Limpa
+338|Pele mais limpa
+339|Dicas de clima para {name} em {month}
+340|Fecha o Perfil e mostra o tour em Hoje
+341|Código do e-mail
+342|O frio e o aquecedor ressecam a pele: um creme mais rico, pelo menos à noite, deixa ela confortável.
+343|Cor = rotina em que é usado:
+344|Mista
+345|Chegue um pouco mais perto
+346|Confortável
+347|Comparar
+348|Compare os rituais de hoje num ranking.
+349|Condicionador
+350|Fale conosco
+351|Continuar
+352|Não foi possível excluir agora. Tente de novo.
+353|Não foi possível fazer isso
+354|Não achei um contorno claro nesta foto. Tente outra com fundo liso.
+355|Não achei esse lugar. Confira a grafia.
+356|Não foi possível concluir
+357|Não foi possível criar o backup. Tente de novo.
+358|Não foi possível falar com o servidor. Confira sua conexão.
+359|Não foi possível restaurar
+360|Não foi possível salvar o check-in. Tente de novo.
+361|Não foi possível salvar a foto. Tente de novo.
+362|Não deu para buscar agora. Você ainda pode adicionar pelo nome.
+363|Não foi possível enviar o código. Confira sua conexão e tente de novo.
+364|Não foi possível entrar
+365|Não foi possível entrar. Confira sua conexão e tente de novo.
+366|Não encontrei passos aí. Marque-os abaixo.
+367|Conta
+368|Recortando o produto…
+369|Meta diária
+370|Meta diária: {total} de {goal} XP. Ver recompensas
+371|Desafios diários
+372|Daily Ritual
+373|Daily Ritual · {versionLabel}
+374|O Daily Ritual reinicia em {language}. Sua rotina e seu registro ficam como estão.
+375|Lista de compras do Daily Ritual
+376|Escuro
+377|Data
+378|Orbe aurora
+379|dia
+380|Dia
+381|dias de brilho
+382|Dia um
+383|Escaneamento facial do dia um
+384|dias
+385|Os dias estão ficando mais claros: protetor solar toda manhã, mesmo nublado.
+386|Recusar {name}
+387|Excluir
+388|Excluir conta
+389|Excluir check-in
+390|Excluir o check-in de {date}?
+391|Excluir sua conta?
+392|Desodorante
+393|Descreva sua rotina
+394|Detalhes
+395|Detalhes: linha do tempo, ritmo semanal, cada passo
+396|Versão de desenvolvimento
+397|Faça todos os passos hoje
+398|Está alinhado?
+399|feito
+400|OK
+401|Feito {finishedAt}
+402|Mala pronta
+403|Toque duas vezes para confirmar
+404|Abaixo
+405|Abaixo dos {pct}% dos {length} dias anteriores.
+406|Beba {replace} L de água
+407|cai a cada vez que você marca
+408|Seca ou repuxando
+409|Pendente
+410|Duplicar
+411|Com sol forte, 2 h depois de marcar o protetor solar.
+412|ex. Chiang Mai
+413|ex. De manhã lavo o rosto com CeraVe e passo protetor solar. À noite tomo banho e hidrato.
+414|Cada barra cai um nível a cada vez que você marca o passo. Toque num produto para corrigir ou adicionar uma foto.
+415|Cada quadrado é um dia. Leia na horizontal para ver como foi cada rotina. Toque num quadrado para abrir o dia.
+416|Revisões anteriores ({v})
+417|Conquistado
+418|Editar o check-in de hoje
+419|Cotovelos, joelhos e áreas ásperas
+420|Endereço de e-mail
+421|Enviar código por e-mail
+422|Entrar por e-mail não está disponível agora. Use Apple ou Google.
+423|Digite seu peso em kg, entre 30 e 250.
+424|Apagar tudo
+425|Apagar tudo neste iPhone
+426|Apagar tudo neste iPhone?
+427|essencial
+428|Essenciais
+429|Dia essencial
+430|Dia essencial para dias corridos
+431|Dia essencial: {body}
+432|Dias essenciais
+433|Estimativa · offline
+434|estimado pelas datas de abertura e suas marcações
+435|Europa, Reino Unido e Oriente Médio
+436|Corrida à noite? Faça antes do banho para a rotina da noite limpar tudo.
+437|A cada {every} dias
+438|Todo dia
+439|todos os passos feitos
+440|Todos os passos feitos.
+441|Cada passo vale 10 XP (a água conta em parte). Um ritual concluído soma 20, um dia perfeito 30 e cada um dos três desafios diários mais 20. O XP enche seu nível, de Semente a Celestial, e medalhas são desbloqueadas pelo caminho. A liga Brilho compara esta semana com as suas quatro últimas, então você só compete com você.
+442|Todos os passos foram feitos neste dia.
+443|Todos os passos, feitos. A Lune está dançando de alegria.
+444|Tudo
+445|Todo o resto da sua rotina de {v} está feito. Toque para marcar.
+446|Tudo fica neste aparelho. Entre de novo quando quiser para continuar sincronizando.
+447|Só exemplos: confira os preços na sua região e teste antes qualquer produto novo.
+448|Esfoliar
+449|esfoliação
+450|Dias de esfoliação
+451|Dias de esfoliação · adiciona {adds}
+452|A esfoliação segue os dias de lavar.
+453|A esfoliação tem seus próprios dias
+454|A esfoliação agora segue os dias de lavar.
+455|Exportar backup
+456|Extremo
+457|Creme para os olhos
+458|Esfoliante facial
+459|Rosto dentro do oval, olhos na linha tracejada, queixo perto da linha de baixo.
+460|Protetor solar facial
+461|Sabonete facial
+462|Clarear manchas
+463|Enche ao longo do dia. Com 80% o dia conta.
+464|Achar
+465|Achar {name} em lojas
+466|Ache um produto ou passo
+467|Ache um passo ou produto
+468|Achar
+469|Buscando…
+470|Tudo bem se seu protetor solar for confortável. Se o rosto repuxar ao meio-dia, principalmente depois de voos, use um hidratante leve antes do protetor.
+471|Termine seu ritual da manhã
+472|Termine seu ritual da noite
+473|Todos os passos concluídos
+474|Nome
+475|Primeiro vs. último
+476|Primeira pesagem. A próxima mostra a mudança.
+477|Áreas descamando, precisa de conforto
+478|Fio dental
+479|Coroa de flores
+480|Foco da próxima semana
+481|Seguir os dias de lavar
+482|Para {label}: {name}. {note}.
+483|Para {map}{v}.
+484|Para um hábito novo, menos passos funcionam melhor. Você pode pausar qualquer passo e adicionar de volta depois.
+485|Para manchas; protetor solar todo dia é o que mais importa
+486|Para dias em que a rotina completa não é realista: um voo longo, estar doente ou um dia lotado. Escolha “Dia essencial” em Tipo de dia em Hoje e só seus essenciais contam ({essentials} passos). Mudar de cidade não precisa disso: fuso horário e lembretes seguem seu celular sozinhos. Escolha os essenciais em cada passo na aba Rotina.
+487|Esqueceu {v}?
+488|Esqueceu um passo?
+489|Encontrei {n} passo. Confira abaixo e marque o que faltar.
+490|Encontrei {n} passos. Confira abaixo e marque o que faltar.
+491|Código de amigo
+492|Pedidos de amizade
+493|Amigos
+494|Ranking dos amigos
+495|Ranking dos amigos: % de hoje
+496|Seus amigos veem seu nome, avatar, a porcentagem de hoje, sequência e nível. Nunca sua rotina, produtos ou fotos.
+497|a partir de {toLocaleString} XP {v}
+498|Da revisão semanal de {fmtDay}.
+499|Frente
+500|Foto de frente {date}
+501|Cheio
+502|vazio = não programado ou pulado
+503|Dicas gerais de cuidado, não orientação médica.
+504|Dicas gerais de cuidado, não orientação médica. Para problemas de pele, procure um dermatologista.
+505|xampu suave
+506|Chegue a 80% hoje ou ela volta a 0. Seu recorde fica.
+507|Quase lá
+508|Buscando o UV de hoje…
+509|Brilho
+510|Brilho
+511|Brilho e tom uniforme
+512|Liga Brilho
+513|Radiante
+514|Ácido glicólico (AHA), 2 noites por semana; pule se arder
+515|Voltar ao automático
+516|Ir para Hoje
+517|Orbe dourado
+518|Auréola dourada
+519|Boa
+520|Boa tarde
+521|Boa noite
+522|Bom dia
+523|Boa. Mantenha o ritmo; a Lune pergunta de novo em quatro semanas.
+524|Google
+525|Ótima
+526|Agrupar passos da noite
+527|Óleo capilar
+528|Finalização
+529|Passos de lavar o cabelo e esfoliar aparecem nessas noites.
+530|Pela metade
+531|Auréola
+532|Saúde
+533|Cabelo e couro cabeludo saudáveis
+534|Faixa saudável
+535|Calor e umidade: um hidratante em gel leve é mais agradável que um creme rico{v}.
+536|Altura (cm)
+537|Altura em centímetros
+538|Altura em cm, entre 120 e 230.
+539|Ajuda e termos legais
+540|Ajuda e suporte
+541|Ajuda com sua rotina, produtos e registro. Não é orientação médica.
+542|Oi! Eu sou a Lune.
+543|Ocultar detalhes na tela bloqueada
+544|Alto
+545|Orçamento alto
+546|Segure e arraste para reordenar {name}
+547|Fique parado
+548|Como / onde / quanto
+549|Como está sua pele?
+550|Quanto resta de verdade? {v}
+551|Como está indo?
+552|Como ela costuma ser
+553|Como funciona
+554|Como me adapto ao clima daqui?
+555|Como funcionam as sequências
+556|O quanto repuxa ou está confortável
+557|Como fazer
+558|Como está sua rotina
+559|Como você sente a pele no geral
+560|Sérum hidratante
+561|Hidratação
+562|Sou novo aqui
+563|Não tenho certeza. Tente perguntar de outro jeito.
+564|Já usei o Daily Ritual
+565|Se piorar, pause os ativos novos por uma semana. Se não acalmar, procure um dermatologista.
+566|Se precisar
+567|Se a pele repuxar ou arder, esfolie uma ou duas noites a menos por semana até a primavera.
+568|Se for sair tarde, reaplique antes de sair.
+569|II
+570|III
+571|seguidos com 80%+
+572|Na sua nécessaire
+573|Na nécessaire, ele aparece na Prateleira com uma bateria que você ajusta. Como passo, ele esvazia um pouco a cada vez que você marca.
+574|Incluir fotos
+575|Incluir fotos no backup
+576|Índia
+577|Minha rotina da noite está na ordem certa?
+578|está pronta{v}.
+579|Voltou
+580|Cobre o básico: limpar, hidratar, proteger.
+581|Tem {steps} passos e {days} dias registrados.
+582|Não tem fotos.
+583|Inclui {n} foto.
+584|Inclui {n} fotos.
+585|Ela alterna entre rosto, cabelo e corpo {changes} vezes. Agrupar (dentes, banho, lavar o cabelo, corpo, rosto e depois produtos sem enxágue) é mais rápido e nada sai na água.
+586|Está um pouco escuro. Fique de frente para uma janela ou luminária.
+587|Já faz quatro semanas. Como está indo?
+588|As fotos e notas são removidas para sempre.
+589|Japão
+590|Só adicionar à nécessaire
+591|Só ser constante
+592|Só a Lune
+593|Manter
+594|Continue hidratando de manhã e à noite; o sérum agora é opcional.
+595|Manter nos dias essenciais
+596|Manter nos dias de lavar
+597|Mantenha o retinol 2–3 noites por semana para segurar. Não precisa aumentar.
+598|Mantenha o BHA 1–2 noites por semana para as espinhas não voltarem, ou pause.
+599|Mantenha o creme para os olhos se gostar, ou pause. Sono e protetor solar importam mais.
+600|Mantenha o sérum capilar mais algumas semanas e pause se a queda continuar baixa.
+601|Manter a deste iPhone
+602|Continue virando, devagar
+603|Mantenha a vitamina C e o protetor solar: eles seguram o brilho. Esfoliar uma vez por semana já basta.
+604|Mantenha os dias de lavar estáveis; isso é quase tudo.
+605|Mantenha sua sequência de {streak} dias
+606|Coreia
+607|Idioma
+608|Últimos {days} dias · os mais fracos primeiro
+609|Última foto
+610|Semana passada
+611|Dura cerca de (semanas)
+612|Boa madrugada
+613|Último · {fmtDay} · {v}
+614|Último vs. anterior
+615|América Latina
+616|Esquerda
+617|Menos queda de cabelo
+618|Vamos lá
+619|Subir de nível
+620|Claro
+621|Luz, ângulo e câmera mudam a aparência da pele mais que alguns dias de rotina. Confie na tendência de vários check-ins, não em um par.
+622|Olheiras mais claras
+623|Como configurar o Face ID: olhe para frente e vire devagar. As três fotos de uma vez.
+624|Como configurar o Face ID: olhe para frente, vire para a esquerda e a direita. Seu “antes”, para comparar com o passar das semanas. As fotos ficam neste iPhone.
+625|Linha = média de 7 dias · pontos = dias soltos
+626|Alinhe seu rosto
+627|Hidratante labial
+628|Os lábios racham primeiro no frio: um bálsamo à noite (Vaseline serve) salva.
+629|Aparece em “Só se precisar” em Hoje. Nunca conta.
+630|Ouvindo… toque para parar
+631|Brotinho
+632|UV ao vivo · agora {Math}
+633|A localização está desligada para o Daily Ritual, então a cidade não vai te acompanhar. Ligue em Ajustes do iPhone → Daily Ritual → Localização.
+634|Local definido: {v}
+635|Local: {name}. Mudar
+636|Local: {placeLabel}. Mudar
+637|Registrar
+638|Registre uma corrida ao terminar. O horário é salvo, para manhãs e noites aparecerem na sua linha do tempo.
+639|Registre uma corrida, treino ou caminhada
+640|Registrar peso
+641|Registrado. Semana que vem você vê como está mudando.
+642|mais longo = mais feito
+643|Maior sequência
+644|Olhe para a câmera e vire a cabeça para um lado e para o outro. As fotos são tiradas sozinhas.
+645|Olhe direto para a câmera
+646|Prazer em te conhecer, {name}.
+647|Baixo
+648|Orçamento baixo
+649|Água morna, seque com batidinhas
+650|Lune
+651|A Lune pergunta a cada 4 semanas. Nada muda sem você tocar.
+652|A Lune está comemorando
+653|Lune.
+654|Guarda-roupa da Lune
+655|Feito em {date}.
+656|Deixar “{name}” mais fácil
+657|Criando a imagem…
+658|Muitas espinhas
+659|Marque um passo como feito
+660|Massageie o couro cabeludo, enxágue bem
+661|Igual ao iPhone
+662|Igual ao seu iPhone
+663|Orçamento médio
+664|Mais ou menos
+665|Do meio às pontas
+666|Leve
+667|Se perder hoje, um escudo salva a sequência.
+668|perdido
+669|Perdido
+670|Moderado
+671|Hidratante
+672|Mês
+673|Anel do mês
+674|Anel do mês. Média de {month}: {v}. Use a grade de rotinas abaixo para abrir um dia.
+675|Manhã
+676|Manhã {am} · Noite {pm}
+677|Manhã e noite
+678|Lembretes de manhã e de noite
+679|Lembrete da manhã
+680|Ritual da manhã feito antes das 10:00
+681|Protetor solar de manhã: o passo que mais ajuda a evitar dano solar e manchas.
+682|Passos de manhã, noite e saúde numa lista tranquila. Dois passos ou vinte. Configura em um minuto.
+683|Manhã, Noite, Saúde
+684|Mais constante
+685|A maioria dos objetivos de pele e cabelo leva 8–12 semanas para aparecer. Continue.
+686|Passar {name} para as outras noites
+687|Afaste-se um pouco
+688|Colocar antes de {name}
+689|Mover
+690|Passar para os dias de esfoliação?
+691|“{name}” movido
+692|{length} passados para os dias de esfoliação
+693|Multivitamínico
+694|Nome
+695|Nome para os amigos
+696|Diga os nomes dos produtos enquanto fala. A Lune conhece a maioria das marcas de skincare.
+697|precisa de alguns dias de registro
+698|Precisa de uma semana de histórico.
+699|Precisa de atenção
+700|Novo
+701|Nova medalha
+702|Espinha nova no queixo, testei outro protetor, seca depois do voo…
+703|Abri um novo hoje
+704|Novo nível
+705|É novo nisso? Deixe a Lune montar uma
+706|É novo nisso? Simples é o começo clássico: limpar, hidratar e protetor solar, mais água.
+707|Próximo
+708|Próximo dia
+709|Próximo mês
+710|Muito bem. Mantenha o brilho.
+711|Noite
+712|Orbe noite
+713|A ordem da noite fica pulando
+714|Lembrete da noite
+715|Rotina da noite
+716|Passos da noite agrupados
+717|sem foto {a}
+718|sem foto {angle}
+719|Não precisa de conta. Sua rotina fica neste iPhone.
+720|Sem mudança depois de dois meses. Faça o passo com mais regularidade ou pergunte a um dermatologista o que combina com você.
+721|Ainda sem check-ins. Tire uma foto de frente, esquerda e direita com a mesma luz toda vez. Comparar é liberado depois do segundo.
+722|ainda sem um intervalo claro
+723|sem mês anterior
+724|Nada exato. Produtos parecidos com “{used}”:
+725|Ainda sem amigos. Compartilhe seu código abaixo ou adicione o de alguém.
+726|sem registros
+727|Nada encontrado. Confira a grafia ou adicione pelo nome.
+728|Adeus caspa
+729|Sem hidratante de manhã
+730|Ninguém tem esse código. Confira e tente de novo.
+731|Sem fotos nesse backup
+732|Ainda sem passos programados neste período.
+733|Nenhum passo corresponde.
+734|Sem horas de sol forte
+735|Sem sugestão para esse. Adicione à sua nécessaire.
+736|Ainda sem pesagens
+737|Ainda sem pesagens. Registre a primeira abaixo.
+738|Sem XP, níveis, desafios ou subidas de nível. Só seus passos, sua sequência e a Lune. Suas recompensas ficam guardadas para depois.
+739|Dia sem lavar
+740|Dias sem lavar
+741|Dias sem esfoliação
+742|nenhum
+743|Nenhuma
+744|Normal
+745|Normalmente isso segue a localização do seu celular sozinho (fuso horário agora
+746|Indisponível neste iPhone
+747|não conta
+748|Ainda não há histórico suficiente para comparar.
+749|Não está na sua rotina
+750|não registrado
+751|Agora não
+752|Agora não. Ative quando quiser no Perfil.
+753|Sem nota
+754|Sem compartilhar
+755|Não começado hoje · {name}
+756|Não sei onde isso entra. Adicione à nécessaire ou a um passo em Rotina.
+757|Esta semana não
+758|Hoje não
+759|Notas
+760|Nada na sua rotina trabalha nisso ainda. {name} ajuda: {note}.
+761|Nada perdido
+762|Nada na sua prateleira corresponde a “{q}”. Adicione dos resultados abaixo ou pelo nome.
+763|Nada salvo nesta conta ainda
+764|Nada programado
+765|Nada programado para este dia.
+766|Nada se destaca. Constante.
+767|Nada a adicionar. Uma rotina que você mantém vale mais que uma longa.
+768|Nada hoje
+769|nada ainda
+770|As notificações estão bloqueadas para o Daily Ritual, então nada vai chegar.
+771|As notificações estão bloqueadas. Permita em Ajustes do iPhone → Daily Ritual.
+772|As notificações estão bloqueadas. Permita nos Ajustes do iPhone.
+773|Agora vire devagar para a esquerda
+774|Orbe oceano
+775|desligado
+776|Desligado
+777|Oleosa
+778|Pele oleosa costuma gostar de uma lavagem rápida de manhã também.
+779|Ok
+780|ligado
+781|em {n} dia registrado
+782|em {n} dias registrados
+783|Num dia essencial (viagem, doente, corrido) só esses contam.
+784|Na pele úmida, antes do hidratante
+785|Uma vez por frasco, quando estiver acabando.
+786|Um ativo à noite, duas ou três vezes por semana no começo.
+787|Um arquivo com seus ajustes, rotina, produtos, registro diário, check-ins de pele, pesagens e revisões semanais. Salve em Arquivos ou no iCloud Drive de vez em quando. Não inclui: Amigos e sua conta, que voltam quando você entra.
+788|Um aviso uns 40 min depois da sua última marcação, enquanto ainda for o horário dessa rotina.
+789|um raio por dia
+790|Um toque, uma vez por semana.
+791|Só se precisar
+792|Só fotos
+793|Só é enviado se essa rotina não estiver concluída. Horário local onde você estiver.
+794|Abrir
+795|Abrir Ajustes do iPhone
+796|Abrir Ajustes
+797|Aberto
+798|Aberto em {opened} · usado {uses}× desde então ·
+799|Abri um novo
+800|Abre o editor do passo
+801|Opcional · faça backup e sincronize seus aparelhos
+802|Opcional · não conta na sua %
+803|Opcional: quanto, onde ou por quanto tempo
+804|Opcional. Faça backup da rotina e do registro e mantenha iPhone, iPad e o site em dia.
+805|Ou comece com
+806|Cores do orbe
+807|Ao ar livre, reaplique a cada 2 h e depois de suar ou nadar. {v}
+808|Na rua? Reaplique o FPS no rosto e no corpo por volta das {hmAt}.
+809|Geral
+810|Geral {overall}
+811|Geral {overall} · {v}
+812|Visão geral
+813|Dias próprios
+814|Fazer a mala de viagem
+815|Na mala
+816|Os padrões aparecem depois de 7 dias registrados ({logged} até agora).
+817|Pausar
+818|Pausar {name}
+819|pausado
+820|Quantidade do tamanho de uma ervilha
+821|Do tamanho de uma ervilha, 2–3 noites por semana no começo, nunca nas noites de esfoliação
+822|Orbe pérola
+823|dia perfeito
+824|Dias perfeitos
+825|Som de dia perfeito
+826|foto está
+827|foto no seu outro celular
+828|Foto salva, fundo removido
+829|Foto salva. Não achei um contorno claro, então ficou como está.
+830|Fotografe seu próprio frasco contra uma parede ou mesa lisa. O fundo é recortado no celular; a foto nunca sai dele.
+831|Fotos
+832|fotos estão
+833|As fotos não ficam na sua conta. Tem um arquivo de backup do celular antigo? Traga as fotos agora, ou depois em Perfil › Backup.
+834|Fotos restauradas
+835|Escolha 2 ou 3 check-ins
+836|Escolher objetivos
+837|Escolha no que você está trabalhando e a Lune acompanha.
+838|Escolhido: {tr} {v}
+839|Laço rosa
+840|Reproduzir
+841|Escolha outro nome, por favor.
+842|Tem bastante
+843|Preparando…
+844|Dia anterior
+845|Mês anterior
+846|Política de privacidade
+847|Privacidade: o que vai para onde
+848|provavelmente acabou
+849|Provavelmente acabou
+850|Produto
+851|Produto para {name}
+852|Nome do produto
+853|Os nomes dos produtos ficam como no frasco.
+854|Produto que você usa (opcional)
+855|Produtos e fotos do Open Beauty Facts
+856|Perfil e ajustes
+857|Progresso
+858|Visões de progresso
+859|Coloque onde você vai ver, ou ao lado de um passo que você nunca pula.
+860|Passe FPS antes das {hmAt}. O UV fica {uvWord} ao meio-dia.
+861|Pergunta {v} de {length}
+862|desafios
+863|Desafios
+864|Check rápido ·
+865|Esplendor
+866|Período
+867|Subiu de nível
+868|Níveis
+869|Chegue a 80% hoje
+870|Chegue a 80% hoje para começar uma sequência.
+871|Alcançado em {month}
+872|Alcancei
+873|FPS reaplicado
+874|Aviso para reaplicar FPS
+875|Reaplicar protetor solar uma vez
+876|Recordes
+877|Vermelha, irritada
+878|Vermelhidão, ardência, coceira
+879|Vermelhidão, arde fácil
+880|Lembretes
+881|Lembretes ativos: {am} e {pm}.
+882|Os lembretes dizem “um passo ainda está aberto” em vez de nomear passos ou produtos.
+883|Lembretes, backup, Amigos, modo calmo e este tour.
+884|Remover {name}
+885|Remover {name} às {hm}
+886|Remover amigo
+887|Tirar da nécessaire
+888|Tirar a maquiagem
+889|Remover foto
+890|Remover passo
+891|Remover pesagem de {fmtDay}
+892|Renomeie ou reordene passos quando quiser na aba Rotina. Tudo fica neste iPhone.
+893|Substituir
+894|Repetir
+895|Denunciar nome
+896|Pedido enviado
+897|Deixe os ativos (ácidos, esfoliantes) descansarem até acalmar. Se não melhorar em alguns dias, procure um dermatologista.
+898|Reiniciar
+899|Repor
+900|Alertas de reposição
+901|Lista de reposição
+902|Repor em breve
+903|Repor em breve: {name}
+904|Restaurar
+905|Restaurar de um arquivo de backup (com fotos)
+906|Recuperar minha rotina
+907|Restaurar este backup?
+908|Restaurando
+909|Retomar
+910|Refazer
+911|Refazer foto
+912|Retinol
+913|Retinol e ácidos esfoliantes na mesma noite costumam irritar. Use em noites diferentes.
+914|O retinol e o esfoliante nunca dividem a noite: um nas noites de esfoliação, o outro no resto.
+915|Recompensas
+916|Recompensas e XP
+917|Reescrever
+918|Direita
+919|Logo depois do banho
+920|Com o dedo anelar, batidinhas suaves
+921|Rituais
+922|Áspera
+923|Áspera, irregular
+924|Rotina
+925|Revisão da rotina
+926|Grade de rotinas
+927|Rotina ou Prateleira
+928|Ácido salicílico (BHA), 2–3 noites por semana; pule se arder
+929|Igual
+930|Igual ao iPhone
+931|igual ao mês passado
+932|Igual ao período anterior.
+933|A mesma luz e o mesmo ângulo da última vez deixam a comparação honesta.
+934|A mesma luz e o mesmo ângulo toda vez deixam isso honesto.
+935|Mesmo lugar, mesma luz, sem filtro. A luz de uma janela funciona melhor. A câmera mostra um guia do rosto {v}, para todo check-in bater. Fotos e notas são opcionais, e as fotos ficam neste celular.
+936|Salvar
+937|Salvar backup
+938|Salvar check-in
+939|Salvar ou restaurar tudo
+940|Salvo nas suas notas de pele.
+941|Salvo. Pense em pular os ativos hoje à noite.
+942|Salvo. Deixe os ativos descansarem hoje. Se não melhorar em alguns dias, procure um dermatologista.
+943|Salvando…
+944|Fale em vez de digitar
+945|Sérum capilar
+946|Escanear de novo
+947|Escanear meu rosto
+948|Agenda
+949|Nota
+950|Ver minha rotina
+951|Ver suas notas de pele
+952|Semente
+953|Semente → Celestial
+954|Enviar
+955|Sensível
+956|Pele sensível: no máximo um ativo forte, e teste antes qualquer produto novo.
+957|Pele sensível: comece os ativos duas noites por semana e teste antes qualquer produto novo.
+958|Definir
+959|Configurar
+960|Configure sua rotina agora e ela terá backup nesta conta.
+961|Escolha sua cidade
+962|Configurando…
+963|Os ajustes ficam aqui
+964|Sete níveis com três divisões cada, depois Celestial. Seu nível aparece no avatar, para os amigos verem de relance.
+965|Média de sete dias dos passos feitos{v}. Últimos sete dias: {recent}.
+966|Xampu
+967|Formato (para o desenho)
+968|Compartilhar
+969|Compartilhar lista
+970|Compartilhar meu código
+971|Compartilhar meu progresso
+972|Barbear
+973|Prateleira
+974|Visão da prateleira
+975|Brilho ao meio-dia, algumas espinhas
+976|Zona T brilhante, bochechas normais
+977|Compro em
+978|Compro em {v}. Mudar
+979|Lista de compras
+980|Mostrar {label} em Hoje
+981|Mostrar todos ({length})
+982|Mostrar os {length} passos
+983|Mostrar os 6 últimos
+984|Mostrar os 8 mais fracos
+985|Banho
+986|Mostrando todos os cartões
+987|Resultados para “{used}”
+988|Entrar
+989|Entrar com e-mail
+990|Entrar com Google
+991|Sair
+992|Sair?
+993|Conectado com {v}
+994|Conectado com {v}{v2}
+995|Conectado. Seus dados estão sendo salvos.
+996|Entrando
+997|Simples
+998|Desde o primeiro dia
+999|Pele
+1000|Fotos de pele e de produtos. Deixa o arquivo maior.
+1001|Check-in de pele
+1002|Check-in de pele pendente
+1003|Check-in de pele pendente. Começar check-in
+1004|Check-in de pele com fotos
+1005|As fotos de pele nunca saem deste aparelho, mesmo conectado.
+1006|Notas de pele
+1007|Pele ardendo ou vermelha? Deixe os ativos descansarem hoje ({map}). Passos pulados não contam contra você.
+1008|História da sua pele
+1009|Pele este mês
+1010|Pele:
+1011|Pular
+1012|Pular {name} hoje
+1013|Pular ativos
+1014|Pular fotos
+1015|Pular hoje
+1016|Pular tour
+1017|Pular: nunca conta contra você
+1018|Pulado em dias de viagem
+1019|Deslize o botão verde até o fim. É só para praticar, nada é salvo.
+1020|Deslize para marcar como feito
+1021|Deslize para configurar
+1022|Escorregou
+1023|Vire a cabeça devagar para a direita
+1024|Pequenas mudanças para o clima. Seguem você quando viaja.
+1025|Lisa
+1026|Textura mais lisa
+1027|Para a Lune te dizer o UV de hoje e quando reaplicar o protetor solar. Usado só neste iPhone.
+1028|Sudeste Asiático
+1029|Faixa de spa
+1030|FPS 30+, último passo, reaplique ao ar livre a cada 2 h
+1031|FPS 30+, dois dedos de comprimento para rosto e pescoço
+1032|Distribuído ao longo do dia
+1033|Broto
+1034|Comece um hidratante labial à noite antes do frio chegar.
+1035|Começar check-in
+1036|Começar do zero
+1037|Ativar Amigos
+1038|Começar meu primeiro dia
+1039|Comece pelo primeiro.
+1040|Começado, falta um pouco
+1041|Abrindo a câmera…
+1042|Passo
+1043|Passo a passo
+1044|Nome do passo
+1045|passos
+1046|Passos
+1047|passos hoje
+1048|Ainda falta: {listSteps}.
+1049|Parar de ouvir
+1050|Sequência
+1051|Salva-sequência
+1052|Forte
+1053|Forte {hmAt}–{hmAt2}
+1054|As horas de sol forte acabaram por hoje.
+1055|Sugerir onde entra
+1056|Sugerido pelo Apple Intelligence
+1057|Sugerido pelo nome
+1058|Só sugestões. Nada muda sem você tocar.
+1059|Sol
+1060|Sol e UV onde você está
+1061|O sol está no auge{v}. Reaplique o protetor solar a cada 2 horas ao ar livre e depois de nadar.
+1062|Sol hoje
+1063|Óculos de sol
+1064|Protetor solar
+1065|Protetor solar todo dia impede as manchas de voltarem. O sérum clareador pode pausar.
+1066|O protetor solar vai por último no rosto para nada diluir nem tirar. Colocar {name} antes de {name2} mantém seu FPS intacto.
+1067|O protetor solar continua valendo: o UV reflete na neve e atravessa as nuvens.
+1068|Suporte, privacidade, termos
+1069|Suor e protetor solar se acumulam: uma limpeza suave toda noite mantém os poros limpos.
+1070|Trocar câmera
+1071|Mudar para {v}
+1072|Mude para um xampu suave e use o anticaspa uma vez por semana só se a caspa voltar.
+1073|Sincronizar agora
+1074|Sincronizando…
+1075|Tirar foto {label}
+1076|Tirar uma foto
+1077|Tirar o protetor solar e o dia
+1078|Fazer o tour de novo
+1079|Toque numa foto para ver de perto, ou escaneie de novo.
+1080|Toque numa rotina para abrir e depois num passo para editar. Segure o número de um passo e arraste para reordenar.
+1081|Toque em uma para ver os passos. Toque num passo para marcar, de novo para desfazer.
+1082|Toque ou deslize as abas.
+1083|Toque no corpo para um copo
+1084|Toque para conferir quanto resta de verdade, ou marque que abriu um novo.
+1085|Toque para brincar com a Lune
+1086|Toque no que já está na mala. Só bagagem de mão? Líquidos, géis e sprays acima de 100 ml vão despachados, e todos os pequenos num saquinho transparente de 1 L.
+1087|Conte à Lune o que você faz
+1088|Conte o que está errado. Revisamos denúncias em até 24 horas.
+1089|Termos de uso
+1090|Lembrete de teste. Toque para abrir Noite.
+1091|Teste: lembrete da noite em 5 s
+1092|Textura
+1093|Obrigado. Vamos dar uma olhada.
+1094|Esse código não funcionou. Confira ou envie um novo.
+1095|Naquele dia
+1096|Naquele dia: {v}
+1097|Isso não parece um endereço de e-mail.
+1098|Esse arquivo não é um backup do Daily Ritual.
+1099|São dois passos esfoliantes ao mesmo tempo. Um costuma bastar.
+1100|São dois passos com retinol. Um basta; mais irrita.
+1101|É um dia perfeito.
+1102|Tudo bem. Adicione um se quiser que Hoje mostre o que usar.
+1103|Esse é o seu próprio código.
+1104|O básico: limpar, hidratar, proteger. Volte para escolher objetivos e ter mais.
+1105|A câmera mostra um guia do rosto para cada check-in alinhar. As fotos ficam neste celular.
+1106|A conexão caiu. Sua conta está segura e nada se perdeu lá. Tente de novo quando estiver online.
+1107|os mesmos dias
+1108|A tendência aparece depois de dois check-ins com essa nota.
+1109|A linha do peso aparece depois da sua segunda pesagem.
+1110|Código de 6 letras da pessoa
+1111|Eles
+1112|Eles são removidos e não podem te adicionar de novo. Não são avisados.
+1113|Pensando…
+1114|Com sede
+1115|Este iPhone tem a rotina de outra conta
+1116|Este iPhone estava conectado ao Daily Ritual{v} antes de o app ser reinstalado. Trazer sua rotina e registro de volta? As fotos só voltam de um arquivo de backup.
+1117|Este mês
+1118|Esta semana
+1119|Esta semana é a melhor das últimas cinco. Mantenha assim.
+1120|Três fotos rápidas e cinco controles. Com a mesma luz da última vez, se der.
+1121|Três pequenas metas por dia, novas toda manhã.
+1122|Marque pelo menos um passo
+1123|Marque o que você já faz, conte à Lune com suas palavras ou deixe a Lune montar uma. Dois passos também são uma rotina.
+1124|Tempo por dia
+1125|Hora de reaplicar o FPS
+1126|Para entrar, ela é removida deste iPhone (fica segura na outra conta) e a rotina da sua conta entra.
+1127|hoje
+1128|Hoje
+1129|Hoje já conta.
+1130|Hoje conta para sua sequência.
+1131|Hoje conta. A sequência está segura até amanhã.
+1132|Hoje mostra só o que você vai fazer. Sua semana, sequência e tendências ficam em Progresso.
+1133|Tela Hoje
+1134|Brilho de hoje
+1135|Ranking de hoje
+1136|A porcentagem de hoje, sequência e nível, só com amigos.
+1137|Linha do tempo de hoje
+1138|juntos.
+1139|Tentativas demais. Espere um minuto e tente de novo.
+1140|Viajando, doente ou os dias mudaram? Use “Tipo de dia” em Hoje. Muda só aquele dia.
+1141|Tendência
+1142|Experimentar {product}
+1143|Tente um backup feito com “Incluir fotos” ativado.
+1144|Tentar de novo
+1145|Tente outro arquivo.
+1146|Experimente: deslize
+1147|Vire uns 45° para a bochecha esquerda ficar de frente para a câmera. Siga o contorno, olhos na linha tracejada.
+1148|Vire uns 45° para a bochecha direita ficar de frente para a câmera. Siga o contorno, olhos na linha tracejada.
+1149|Ativar lembretes
+1150|Dois ácidos esfoliantes ao mesmo tempo é muito para a maioria das peles. Alterne.
+1151|Dois passos
+1152|Tipo de dia
+1153|Tipo de dia: {label}. Mudar
+1154|Digite a marca e o nome como estão no frasco, por exemplo “CeraVe Moisturising Cream”.
+1155|Digite, ou toque no microfone do teclado para ditar.
+1156|abaixo da meta
+1157|Desfazer
+1158|Desbloqueado: {name}.
+1159|Acima
+1160|Acima dos {pct}% dos {length} dias anteriores.
+1161|A seguir
+1162|A seguir ·
+1163|Atualizado · {toLocaleTimeString}
+1164|Atualizar · próximo check {shortDate}
+1165|Atualização {date}
+1166|Atualizar hoje
+1167|EUA e Canadá
+1168|Use outro e-mail ou envie um código novo
+1169|Usar a da minha conta
+1170|Usar minha localização
+1171|Usar a rotina salva na sua conta (a deste iPhone é substituída) ou manter a deste iPhone e substituir a da conta?
+1172|Usar estas
+1173|Usar este
+1174|Usar esta foto
+1175|Usar o que tenho
+1176|Usado só para calcular o IMC a partir do seu peso.
+1177|Usos por frasco
+1178|UV {Math} · {uvWord}
+1179|O UV está em {Math} hoje. Se estiver na rua, reaplique no rosto e no corpo e toque em “FPS reaplicado”.
+1180|O UV fica baixo hoje. O FPS da manhã ainda vale a pena.
+1181|Muito seca, repuxando
+1182|Muito alto
+1183|Vitamina C de manhã, ativos à noite, para não arderem juntos.
+1184|Sérum de vitamina C
+1185|Vitamina C junto com ácidos pode arder. Vitamina C de manhã e ácidos à noite funciona bem.
+1186|Vitamina D
+1187|Esperando {n} amigo aceitar:
+1188|Esperando {n} amigos aceitarem:
+1189|Esperando para sincronizar
+1190|Guarda-roupa
+1191|lavar
+1192|Lavar
+1193|Lavar · faltam {left}
+1194|dia de lavar
+1195|Dia de lavar
+1196|dias de lavar
+1197|Dias de lavar
+1198|Dias de lavar · adiciona {adds}
+1199|noites de lavar
+1200|Noites de lavar: {days}. {v}
+1201|Lavar o cabelo e esfoliar a pele são escolhas separadas. Dar aos ácidos seus próprios dias, em menor número, é mais suave.
+1202|Água
+1203|Água bebida hoje
+1204|Água, cheia até o quanto você bebeu
+1205|Água, sol e mais
+1206|Enviamos um código de 6 dígitos para {email}. Ele vale por 10 minutos.
+1207|Semana {v}
+1208|Semana de {fmtDay}
+1209|Liga semanal: você contra suas últimas 4 semanas
+1210|Revisão semanal
+1211|Revisão semanal salva
+1212|Ritmo semanal
+1213|Pese-se quando quiser. Uma vez por semana ou por mês basta.
+1214|Peso
+1215|Peso em quilos
+1216|Registro de peso e IMC. Desligue para ocultar; as pesagens já salvas ficam.
+1217|Peso ao longo do tempo, de {kg} a {kg2} kg
+1218|Bem-vindo de volta
+1219|Bem acima da faixa saudável
+1220|Foi bem
+1221|O que mais estou deixando de fazer esta semana?
+1222|O que eu sempre esqueço?
+1223|O que você
+1224|O que a Lune usa no seu avatar. Peças novas são liberadas quando você sobe de nível.
+1225|O que devo mudar?
+1226|O que você faz
+1227|O que você quer (escolha vários)
+1228|Quando
+1229|Quando você abriu?
+1230|quando você fez cada passo
+1231|Quando tiver feito de verdade, deslize aqui. Hoje não? Toque em Pular hoje.
+1232|Em que noites você
+1233|Quais produtos meus estão acabando?
+1234|Quais lembretes
+1235|Quem terminou os rituais hoje, e o nível de todo mundo
+1236|Por que minha pele está repuxando?
+1237|Com {name}:
+1238|Com ácidos ou retinol à noite, o protetor solar de manhã protege a pele nova.
+1239|Com comida
+1240|Com sua maior refeição
+1241|Sem conta, tudo fica neste iPhone. Se você entrar, uma cópia dos seus ajustes, rotina, produtos, registro diário, notas e anotações de pele, pesagens e revisões semanais fica no nosso servidor para sincronizar. Fotos de pele e de produtos, o escaneamento do rosto e sua localização exata nunca saem deste iPhone, conectado ou não. Perguntas à Lune e revisões semanais são escritas pelo Apple Intelligence no aparelho. Para sol e UV, coordenadas aproximadas vão para o Open-Meteo; sem localização, nosso servidor estima sua cidade pela conexão. Buscas de produtos enviam só as palavras digitadas e o código do seu país ao nosso servidor e ao Open Beauty Facts, um banco de dados aberto de cosméticos; elas não são guardadas. Falar em vez de digitar usa o reconhecimento de fala da Apple. Amigos, se você ativar, veem seu nome, avatar, o % de hoje, sequência, nível e o XP desta semana.
+1242|Trabalhando nisso: {name} {v} {v2}
+1243|Trabalhando…
+1244|Pior
+1245|Escrever
+1246|Escrevendo…
+1247|XP hoje
+1248|XP, sequências, dias essenciais e privacidade
+1249|Você
+1250|Você contra suas semanas anteriores.
+1251|Você e {name} são amigos
+1252|lava o cabelo?
+1253|Agora vocês são amigos
+1254|Você chegou a 100 amigos.
+1255|Sua sequência de {len} dias terminou em {fmtDay}. Hoje pode ser o dia 1.
+1256|Sua conta já tem uma rotina
+1257|Sua nécessaire está vazia. Adicione produtos aos seus passos na aba Rotina, ou adicione um aqui.
+1258|Seu código
+1259|Seus objetivos
+1260|Seu nome para os amigos
+1261|Seu próximo passo fica aqui
+1262|Seus produtos
+1263|Seu progresso
+1264|Sua pergunta
+1265|Seu nível
+1266|Seu nível e guarda-roupa em Recompensas
+1267|Seu nível aparece no avatar. Veja tudo em Progresso › Recompensas.
+1268|Seus recordes
+1269|Sua rotina
+1270|Sua rotina voltou
+1271|Sua rotina está vazia. Adicione passos em Rotina e seu progresso aparece aqui.
+1272|Sua rotina,
+1273|Sua rotina, registro, recompensas, fotos e lembretes são apagados deste iPhone para sempre. Uma conta sincronizada não é excluída; use Excluir conta para isso.
+1274|Seus passos, produtos, dias e check-ins estão vindo da sua conta.
+1275|Sua cópia sincronizada é apagada do servidor para sempre. Tudo neste aparelho fica.

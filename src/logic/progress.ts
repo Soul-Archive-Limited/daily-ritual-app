@@ -4,6 +4,7 @@ import type { SlotId } from '@/theme/tokens';
 
 import { addDays, keyOf, parseKey } from './dates';
 import { dayInfo, frac, type DayInfo, type DayStep } from './scoring';
+import { locale, tr } from '@/i18n';
 
 export type InfoFn = (k: string) => DayInfo;
 
@@ -26,10 +27,10 @@ export const pct = (p: number) => Math.round(p * 100);
 
 export type Range = 7 | 30 | 90 | 'all';
 export const RANGES: [Range, string][] = [
-  [7, 'Week'],
-  [30, 'Month'],
-  [90, '3 months'],
-  ['all', 'All'],
+  [7, tr('Week')],
+  [30, tr('Month')],
+  [90, tr('3 months')],
+  ['all', tr('All')],
 ];
 
 export function rangeKeys(range: Range, startedAt: string, today: string) {
@@ -70,6 +71,10 @@ export type Overview = {
   avg7: (number | null)[];
 };
 
+/** A day you opened the app and logged something (a tick, a skip, water or a workout). */
+export const touched = (d?: Day) =>
+  !!d && (Object.keys(d.done ?? {}).length > 0 || Object.keys(d.skip ?? {}).length > 0 || !!d.water || !!d.activity?.length);
+
 export function overview(keys: string[], info: InfoFn, days: Record<string, Day>, startedAt: string): Overview {
   const today = keys[keys.length - 1];
   const infos = keys.map((k) => [k, info(k)] as const).filter(([, x]) => x.total);
@@ -88,8 +93,11 @@ export function overview(keys: string[], info: InfoFn, days: Record<string, Day>
   const prevAvg = prev.length ? prev.reduce((a, b) => a + b.p, 0) / prev.length : null;
   const delta = prevAvg == null ? null : pct(avg) - pct(prevAvg);
 
+  // What you keep missing only looks at days you actually logged; a day the app wasn't opened says
+  // nothing about which step gets skipped.
+  const used = infos.filter(([k]) => touched(days[k]));
   const miss: Record<string, Miss & { wd: number[] }> = {};
-  for (const [k, x] of infos) {
+  for (const [k, x] of used) {
     const w = parseKey(k).getDay();
     for (const st of x.exp) {
       const m = (miss[st.id] ??= { step: st, n: 0, of: 0, mostly: null, wd: [0, 0, 0, 0, 0, 0, 0] });
@@ -130,7 +138,7 @@ export function overview(keys: string[], info: InfoFn, days: Record<string, Day>
     const x = info(k);
     return x.total ? x.p : null;
   });
-  return { keys, logged: infos.length, avg, prevAvg, delta, perfect, top, slots, vals, avg7: rolling(vals, 7) };
+  return { keys, logged: used.length, avg, prevAvg, delta, perfect, top, slots, vals, avg7: rolling(vals, 7) };
 }
 
 /** Average by weekday, Monday first. */
@@ -200,7 +208,7 @@ export function stepRows(keys: string[], info: InfoFn, steps: Step[], days: Reco
 /** Local hour (with minutes as a fraction) in a time zone; falls back to the phone's zone. */
 export function hourIn(ms: number, tz?: string | null) {
   try {
-    const s = new Date(ms).toLocaleTimeString('en-GB', {
+    const s = new Date(ms).toLocaleTimeString(locale(), {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
@@ -227,8 +235,9 @@ export function timeline(d: Day | undefined, steps: Step[]) {
     const live = by.get(id);
     const def = d?.defs?.[id];
     const slot = live?.slot ?? def?.s;
+    // Extra routines are shown with the time of day they belong to (morning by default).
     if (!slot) continue;
-    rows[slot].push({ x: dayX(hourIn(at, d?.tz)), at, label: live?.name ?? def?.n ?? 'Step' });
+    (rows[slot as SlotId] ?? rows.am).push({ x: dayX(hourIn(at, d?.tz)), at, label: live?.name ?? def?.n ?? tr('Step') });
   }
   for (const a of d?.activity ?? []) rows.activity.push({ x: dayX(hourIn(a.at, d?.tz)), at: a.at, label: a.type });
   return rows;
@@ -282,8 +291,11 @@ export function monthStats(
     }
     const x = info(k);
     if (!x.total) continue;
-    sum += x.p;
-    cnt++;
+    // "Average on logged days", as the Month card says.
+    if (touched(days[k])) {
+      sum += x.p;
+      cnt++;
+    }
     if (x.n === x.total) perfect++;
     if (x.p >= 0.8) bestRun = Math.max(bestRun, ++run);
     else run = 0;
@@ -320,12 +332,12 @@ export const bmiOf = (kg: number, cm?: number) => (cm ? kg / Math.pow(cm / 100, 
 
 export const bmiCat = (b: number): [string, 'on' | 'warn'] =>
   b < 18.5
-    ? ['Below the healthy range', 'warn']
+    ? [tr('Below the healthy range'), 'warn']
     : b < 25
-      ? ['Healthy range', 'on']
+      ? [tr('Healthy range'), 'on']
       : b < 30
-        ? ['Above the healthy range', 'warn']
-        : ['Well above the healthy range', 'warn'];
+        ? [tr('Above the healthy range'), 'warn']
+        : [tr('Well above the healthy range'), 'warn'];
 
 /** +0.4 / −0.4 / ±0 */
 export const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : '±0');

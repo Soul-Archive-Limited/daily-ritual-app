@@ -6,9 +6,21 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { colors, font } from '@/theme/tokens';
 
+import { Glyph, SF_TO_GLYPH } from './glyphs';
+import { isRTL, tr } from '@/i18n';
+
+/** An icon by SF Symbol name; our own glyph is drawn when there is one (see glyphs.tsx). */
 export function Icon({ name, size = 18, color = colors.text }: { name: SFSymbol; size?: number; color?: ColorValue }) {
-  return <SymbolView name={name} size={size} tintColor={color} weight="medium" style={{ width: size, height: size }} />;
+  const g = SF_TO_GLYPH[name];
+  const icon = g ? (
+    <Glyph name={g} size={size * 1.15} color={color} flat={size < 14} />
+  ) : (
+    <SymbolView name={name} size={size} tintColor={color} weight="medium" style={{ width: size, height: size }} />
+  );
+  // Arrows that mean "back" or "forward" point the other way when the page reads right to left.
+  return isRTL() && DIRECTIONAL.test(name) ? <View style={{ transform: [{ scaleX: -1 }] }}>{icon}</View> : icon;
 }
+const DIRECTIONAL = /^(chevron|arrow)\.(left|right)|^arrow\.uturn\.(backward|forward)/;
 
 /** Square icon tile used in card headers (web .ic). */
 export function IconTile({ name, color }: { name: SFSymbol; color: ColorValue }) {
@@ -26,7 +38,7 @@ export function MiniRing({ p, color = colors.sage, size = 58 }: { p: number; col
     <View
       style={{ width: size, height: size }}
       accessibilityRole="image"
-      accessibilityLabel={`${Math.round(p * 100)}% done`}>
+      accessibilityLabel={tr('{Math}% done', { Math: Math.round(p * 100) })}>
       <Svg viewBox="0 0 58 58" width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={29} cy={29} r={r} fill="none" stroke={colors.grid} strokeWidth={5} />
         {p > 0 ? (
@@ -54,10 +66,12 @@ export function CountUp({
   value,
   suffix = '',
   style,
+  duration = 380,
 }: {
   value: number;
   suffix?: string;
   style?: StyleProp<TextStyle>;
+  duration?: number;
 }) {
   const reduce = useReducedMotion();
   const [first] = useState(value);
@@ -66,12 +80,12 @@ export function CountUp({
     if (reduce) return;
     const t0 = Date.now();
     const id = setInterval(() => {
-      const t = Math.min(1, (Date.now() - t0) / 380);
+      const t = Math.min(1, (Date.now() - t0) / duration);
       setShown(t >= 1 ? null : Math.round(first * (1 - Math.pow(1 - t, 3))));
       if (t >= 1) clearInterval(id);
     }, 16);
     return () => clearInterval(id);
-  }, [first, reduce]);
+  }, [first, reduce, duration]);
   return (
     <Text style={style}>
       {shown ?? value}

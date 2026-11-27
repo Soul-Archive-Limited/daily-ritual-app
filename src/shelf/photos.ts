@@ -8,7 +8,12 @@ const dir = () => {
   return d;
 };
 
-export const photoUri = (name?: string | null) => (name ? new File(dir(), name).uri : null);
+/** The product photo's file, or null if it isn't on this phone. */
+export const photoUri = (name?: string | null) => {
+  if (!name) return null;
+  const f = new File(dir(), name);
+  return f.exists ? f.uri : null;
+};
 
 export function deletePhoto(name?: string | null) {
   if (!name) return;
@@ -32,4 +37,33 @@ export async function saveProductPhoto(productId: string, sourceUri: string) {
   const dest = new File(dir(), `${base}.jpg`);
   new File(sourceUri).copy(dest);
   return { name: dest.name, cut: false };
+}
+
+/**
+ * Keep the photo of a product picked from search: download the bigger image, cut the product out onto a
+ * transparent background (like a shop's product photo), and store it. Null if the download fails.
+ */
+export async function saveProductPhotoFromUrl(productId: string, url: string) {
+  try {
+    const tmp = new File(Paths.cache, `pick-${Date.now()}.jpg`);
+    const downloaded = await File.downloadFileAsync(url, tmp);
+    const uri = typeof downloaded === 'string' ? downloaded : tmp.uri;
+    const out = await saveProductPhoto(productId, uri);
+    try {
+      if (tmp.exists) tmp.delete();
+    } catch {
+      // Cache is cleared by iOS anyway.
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Re-cut a photo that still has its background (taken before subject lifting, or it failed then). */
+export async function cleanUpProductPhoto(productId: string, name: string) {
+  const uri = photoUri(name);
+  if (!uri || !canLiftSubject()) return null;
+  const out = await saveProductPhoto(productId, uri);
+  return out.cut ? out : null;
 }

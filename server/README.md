@@ -89,7 +89,17 @@ All responses are JSON. Errors look like `{ "error": "code", "message"?: "..." }
 | `GET /sync?since=<cursor>&limit=<1–500>` | yes | `{ docs, cursor, more }`: docs changed after `since`, oldest first, at most 500 per page. |
 | `POST /sync` | yes | Body `{ docs: [...] }` with at most 200 docs and 512 KB. Returns `{ cursor, applied, ignored }`. |
 | `POST /signout` | – | Clears the cookie. |
-| `DELETE /account` | yes | Deletes the user and all their docs. |
+| `DELETE /account` | yes | Deletes the user, all their docs and their friends data. |
+| `GET /social/me` | yes | `{ profile: { code, name, avatar, sharing } \| null }` |
+| `PUT /social/profile` | yes | Body `{ name, avatar, sharing }`. Creates the profile (with a new friend code) or updates it. Returns `{ profile }`. |
+| `POST /social/stats` | yes | Body `{ day, pct, streak, level, weekXp, rituals, ritualsTotal }`. Returns `{ ok: true }`. |
+| `GET /social/friends` | yes | `{ friends: [{ code, name, avatar, stats, statsAt }], incoming: [{ code, name, avatar, at }], outgoing: [...] }` |
+| `POST /social/request` | yes | Body `{ code }`. Returns `{ status: 'sent' \| 'accepted' \| 'already_friends' }`. |
+| `POST /social/accept` | yes | Body `{ code }`. Accepts their pending request. |
+| `POST /social/decline` | yes | Body `{ code }`. Drops their pending request. |
+| `DELETE /social/friend/:code` | yes | Unfriends, or withdraws/declines a request. |
+| `POST /social/block` | yes | Body `{ code }`. Ends any friendship and blocks. |
+| `POST /social/report` | yes | Body `{ code, reason }` (1–500 characters). Stored for moderation. |
 
 **Auth.** The app sends `Authorization: Bearer <token>`. The website (same origin) relies on the httpOnly `dr_session` cookie (Secure, SameSite=Lax). Sessions are HS256 JWTs that last 90 days. They are stateless, so sign-out only clears the cookie. The app should forget its token on sign-out.
 
@@ -113,7 +123,15 @@ All responses are JSON. Errors look like `{ "error": "code", "message"?: "..." }
 
 Save the cursor from the last pull. Only use the cursor that a push returns when no other device could have written in between.
 
-**Rate limits** (429 with `Retry-After: 60`): sign-in 10/min per IP, sync and account calls 30/min per user, geo 30/min per IP.
+**Friends.** Signed-in people can add each other by a 6-character friend code (letters and digits without I, O, 0, 1; case, spaces and dashes are ignored). The code is the only public identity: user ids and emails are never returned. Only the stats numbers are shared, never the routine, and only while `sharing` is true.
+
+- Names are 1–24 characters after trimming. Links, emails, `@handles` and a short list of slurs and profanity are refused with `name_not_allowed` (`src/names.ts`).
+- A request to someone who already asked you accepts it. At most 100 friends plus pending requests per person (`too_many_friends`, 409).
+- Blocking ends the friendship and hides both people from each other. A blocked person's requests answer `not_found`, so they can't tell. There is no unblock yet.
+- Reports are kept after either account is deleted, with that side set to `NULL` and the reported name as it was.
+- Other errors: `not_found` (unknown code), `self` (your own code), `no_profile` (set a profile first).
+
+**Rate limits** (429 with `Retry-After: 60`): sign-in 10/min per IP, sync, account and friends calls 30/min per user (shared), geo 30/min per IP.
 
 **CORS.** Requests with no `Origin` (the app) are allowed. Browsers are allowed only from this Worker's own origin, plus anything in `ALLOWED_ORIGINS`. Every other origin gets 403.
 

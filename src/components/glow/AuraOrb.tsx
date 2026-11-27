@@ -14,6 +14,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CountUp } from '@/components/bits';
 import type { OrbTheme } from '@/db/types';
 import { font, usePalette } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** Orb colours: base, then three drifting lights. Unlocked by levels. */
 export const ORB_THEMES: Record<OrbTheme, [string, string, string, string]> = {
@@ -104,13 +105,16 @@ function Orbit({
 export function AuraOrb({
   p,
   size = 210,
-  label = 'Today’s glow',
+  label = tr('Today’s glow'),
   theme = 'aura',
+  play = true,
 }: {
   p: number;
   size?: number;
   label?: string;
   theme?: OrbTheme;
+  /** Hold the ring and number at 0 until this turns true, then count up (after the opening animation) */
+  play?: boolean;
 }) {
   const [base, c1, c2, c3] = ORB_THEMES[theme] ?? ORB_THEMES.aura;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -125,8 +129,9 @@ export function AuraOrb({
   }, [reduce, breathe]);
 
   useEffect(() => {
-    prog.value = reduce ? p : withTiming(p, { duration: 900, easing: Easing.out(Easing.cubic) });
-  }, [p, reduce, prog]);
+    if (!play) return;
+    prog.value = reduce ? p : withTiming(p, { duration: 1200, easing: Easing.out(Easing.cubic) });
+  }, [p, reduce, prog, play]);
 
   const R = 96;
   const C = 2 * Math.PI * R;
@@ -172,10 +177,15 @@ export function AuraOrb({
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.center]}>
         <View style={styles.numRow}>
-          <CountUp value={Math.round(p * 100)} style={styles.num} />
-          <Text style={styles.pct}>%</Text>
+          <CountUp
+            key={play ? 'go' : 'wait'}
+            value={play ? Math.round(p * 100) : 0}
+            duration={1200}
+            style={[styles.num, { color: pal.text }]}
+          />
+          <Text style={[styles.pct, { color: pal.text }]}>%</Text>
         </View>
-        <Text style={styles.label}>{label}</Text>
+        <Text style={[styles.label, { color: pal.text }]}>{tr(label)}</Text>
       </View>
     </View>
   );
@@ -189,16 +199,15 @@ const styles = StyleSheet.create({
     fontSize: 62,
     lineHeight: 66,
     letterSpacing: -2.5,
-    color: '#121214',
     fontVariant: ['tabular-nums'],
   },
-  pct: { ...font.regular, fontSize: 20, marginTop: 8, color: 'rgba(18,18,20,0.6)' },
+  pct: { ...font.regular, fontSize: 20, marginTop: 8, opacity: 0.6 },
   label: {
     ...font.semibold,
     fontSize: 11.5,
     letterSpacing: 0.9,
     textTransform: 'uppercase',
-    color: 'rgba(18,18,20,0.62)',
+    opacity: 0.62,
     marginTop: 2,
   },
 });

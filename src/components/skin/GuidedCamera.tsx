@@ -1,3 +1,4 @@
+import { withSystemPrompt } from '@/components/systemPrompt';
 import { CameraView, useCameraPermissions, type CameraType } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
@@ -22,11 +23,12 @@ import { normalisePhoto } from '@/skin/photos';
 import { colors, font, radius } from '@/theme/tokens';
 
 import { FaceGuide } from './FaceGuide';
+import { tr } from '@/i18n';
 
 const TIPS: Record<Angle, string> = {
-  front: 'Face inside the oval, eyes on the dashed line, chin near the bottom line.',
-  left: 'Turn about 45° so your left cheek faces the camera. Match the outline, eyes on the dashed line.',
-  right: 'Turn about 45° so your right cheek faces the camera. Match the outline, eyes on the dashed line.',
+  front: tr('Face inside the oval, eyes on the dashed line, chin near the bottom line.'),
+  left: tr('Turn about 45° so your left cheek faces the camera. Match the outline, eyes on the dashed line.'),
+  right: tr('Turn about 45° so your right cheek faces the camera. Match the outline, eyes on the dashed line.'),
 };
 
 /**
@@ -96,19 +98,19 @@ export function GuidedCamera({
             onPress={close}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Cancel"
+            accessibilityLabel={tr('Cancel')}
             style={styles.round}>
             <Icon name="xmark" size={15} color={colors.text} />
           </Pressable>
           <View style={{ alignItems: 'center' }}>
-            <T variant="label">{label} photo</T>
-            <Text style={styles.title}>{shot ? 'Does it line up?' : 'Line up your face'}</Text>
+            <T variant="label">{tr('{label} photo', { label })}</T>
+            <Text style={styles.title}>{shot ? tr('Does it line up?') : tr('Line up your face')}</Text>
           </View>
           <Pressable
             onPress={() => setFacing((f) => (f === 'front' ? 'back' : 'front'))}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel="Switch camera"
+            accessibilityLabel={tr('Switch camera')}
             style={[styles.round, !!shot && { opacity: 0 }]}
             disabled={!!shot}>
             <Icon name="arrow.triangle.2.circlepath.camera" size={16} color={colors.text} />
@@ -116,7 +118,7 @@ export function GuidedCamera({
         </View>
 
         <T variant="sub" style={styles.tip}>
-          {shot ? 'Same light and angle as last time makes the comparison honest.' : TIPS[angle]}
+          {shot ? tr('Same light and angle as last time makes the comparison honest.') : TIPS[angle]}
         </T>
 
         <View style={[styles.frame, { width: frameW }]}>
@@ -135,13 +137,13 @@ export function GuidedCamera({
             <View style={styles.noPerm}>
               <T variant="sub" style={{ textAlign: 'center' }}>
                 {perm?.canAskAgain === false
-                  ? 'Camera is off for Daily Ritual. Turn it on in iPhone Settings, or choose a photo instead.'
-                  : 'The camera shows a face guide so every check-in lines up. Photos stay on this phone.'}
+                  ? tr('Camera is off for Daily Ritual. Turn it on in iPhone Settings, or choose a photo instead.')
+                  : tr('The camera shows a face guide so every check-in lines up. Photos stay on this phone.')}
               </T>
               {perm?.canAskAgain === false ? (
-                <Button label="Open Settings" kind="line" small onPress={() => Linking.openSettings()} />
+                <Button label={tr('Open Settings')} kind="line" small onPress={() => Linking.openSettings()} />
               ) : (
-                <Button label="Allow camera" small onPress={requestPerm} />
+                <Button label={tr('Allow camera')} small onPress={() => withSystemPrompt(requestPerm)} />
               )}
             </View>
           )}
@@ -158,9 +160,9 @@ export function GuidedCamera({
 
         {shot ? (
           <View style={styles.actions}>
-            <Button label="Retake" kind="line" onPress={() => setShot(null)} style={{ flex: 1 }} />
+            <Button label={tr('Retake')} kind="line" onPress={() => setShot(null)} style={{ flex: 1 }} />
             <Button
-              label="Use this photo"
+              label={tr('Use this photo')}
               onPress={() => {
                 const u = shot;
                 setShot(null);
@@ -173,13 +175,13 @@ export function GuidedCamera({
           <View style={styles.bottom}>
             <Pressable onPress={fromLibrary} hitSlop={8} accessibilityRole="button" style={styles.side}>
               <Icon name="photo.on.rectangle" size={18} color={colors.muted} />
-              <Text style={styles.sideText}>Photos</Text>
+              <Text style={styles.sideText}>{tr('Photos')}</Text>
             </Pressable>
             <Pressable
               onPress={take}
               disabled={!ready || busy}
               accessibilityRole="button"
-              accessibilityLabel={`Take ${label} photo`}
+              accessibilityLabel={tr('Take {label} photo', { label })}
               style={({ pressed }) => [
                 styles.shutter,
                 (!ready || busy) && { opacity: 0.4 },
@@ -195,7 +197,7 @@ export function GuidedCamera({
                 accessibilityState={{ checked: ghost }}
                 style={styles.side}>
                 <Icon name={ghost ? 'eye' : 'eye.slash'} size={18} color={ghost ? colors.skin : colors.muted} />
-                <Text style={styles.sideText}>Last photo</Text>
+                <Text style={styles.sideText}>{tr('Last photo')}</Text>
               </Pressable>
             ) : (
               <View style={styles.side} />

@@ -5,40 +5,48 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Icon, IconTile } from '@/components/bits';
 import { Columns } from '@/components/Columns';
+import { PlusLinks } from '@/components/PlusLinks';
+import { BeforeAfter } from '@/components/skin/BeforeAfter';
 import { Compare } from '@/components/skin/Compare';
 import { ScoreChart } from '@/components/skin/ScoreChart';
+import { SkinReadCard } from '@/components/skin/SkinReadCard';
 import { SkinStory } from '@/components/skin/SkinStory';
 import { Screen } from '@/components/Screen';
+import { TabHeader } from '@/components/TabHeader';
 import { Button, Card, Pill, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { parseKey, todayKey } from '@/logic/dates';
 import { ANGLES, checkinDue } from '@/skin/model';
 import { checkinPhotoUri } from '@/skin/photos';
 import { colors, font } from '@/theme/tokens';
+import { locale, tn, tr } from '@/i18n';
 
 const enter = (i: number) => FadeInDown.duration(360).delay(40 * Math.min(i, 8));
 const fmt = (k: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
-  parseKey(k).toLocaleDateString('en-GB', o);
+  parseKey(k).toLocaleDateString(locale(), o);
 
 export default function Skin() {
   const s = useStore();
   if (!s) return <View style={styles.screen} />;
   const cks = s.checkins;
+  // Quick checks from Today have no photos or detail scores, so they stay out of Compare.
+  const full = cks.filter((c) => !c.quick);
   const due = checkinDue(cks, s.config.checkinEvery);
   const lastPhoto = checkinPhotoUri(due.last?.photos.front);
 
   const del = (id: string, date: string) =>
     Alert.alert(
-      `Delete the ${fmt(date, { weekday: 'short', day: 'numeric', month: 'short' })} check-in?`,
-      'Its photos and scores are removed for good.',
+      tr('Delete the {date} check-in?', { date: fmt(date, { weekday: 'short', day: 'numeric', month: 'short' }) }),
+      tr('Its photos and scores are removed for good.'),
       [
-        { text: 'Keep it', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => s.deleteCheckin(id) },
+        { text: tr('Keep it'), style: 'cancel' },
+        { text: tr('Delete'), style: 'destructive', onPress: () => s.deleteCheckin(id) },
       ],
     );
 
   return (
     <Screen wide>
+      <TabHeader title={tr('Skin')} />
       <Columns max={2}>
         <Animated.View entering={enter(1)} style={{ flex: 1 }}>
           <Card style={{ overflow: 'hidden', flex: 1 }}>
@@ -52,20 +60,20 @@ export default function Skin() {
             <View style={styles.head}>
               <IconTile name="camera" color={colors.skin} />
               <View style={{ flex: 1 }}>
-                <T variant="h2">Skin check-in</T>
-                <T variant="sub">Every {due.every} days</T>
+                <T variant="h2">{tr('Skin check-in')}</T>
+                <T variant="sub">{tr('Every {every} days', { every: due.every })}</T>
               </View>
-              {due.due ? <Pill tone="on">Due</Pill> : null}
+              {due.due ? <Pill tone="on">{tr('Due')}</Pill> : null}
             </View>
             <Text style={styles.big}>
-              {due.due ? 'Today' : due.inDays}
-              {!due.due ? <Text style={styles.unit}> {due.inDays === 1 ? 'day' : 'days'}</Text> : null}
+              {due.due ? tr('Today') : due.inDays}
+              {!due.due ? <Text style={styles.unit}> {tn(due.inDays, 'day', 'days')}</Text> : null}
             </Text>
             <T variant="sub" style={{ marginBottom: 14 }}>
-              {due.last ? `Last one ${fmt(due.last.date)}. ` : ''}5 quick scores, photos optional. About a minute.
+              {tr('{v}Quick 1–5 scores and photos, all optional. About a minute.', { v: due.last ? `Last one ${fmt(due.last.date)}. ` : '' })}
             </T>
             <Button
-              label={cks[0]?.date === todayKey() ? 'Edit today’s check-in' : 'Start check-in'}
+              label={cks[0]?.date === todayKey() ? tr('Edit today’s check-in') : tr('Start check-in')}
               icon="camera"
               kind={due.due ? 'primary' : 'line'}
               onPress={() => router.push('/checkin')}
@@ -76,18 +84,30 @@ export default function Skin() {
         <Animated.View entering={enter(2)} style={{ flex: 1 }}>
           <Card style={{ flex: 1 }}>
             <T variant="h2">
-              Skin scores <Text style={{ color: colors.muted, ...font.medium }}>· 1 rough to 5 great</Text>
+              {tr('Skin scores ')}<Text style={{ color: colors.muted, ...font.medium }}>{tr('· 1 rough to 5 great')}</Text>
             </T>
             <ScoreChart checkins={cks} />
           </Card>
         </Animated.View>
       </Columns>
 
-      {cks.length >= 2 ? (
+      <Animated.View entering={enter(3)}>
+        <SkinReadCard />
+      </Animated.View>
+
+      <Animated.View entering={enter(3)}>
+        <PlusLinks />
+      </Animated.View>
+
+      {full.length >= 2 ? (
         <Animated.View entering={enter(3)}>
-          <Compare checkins={cks} />
+          <Compare checkins={full} />
         </Animated.View>
       ) : null}
+
+      <Animated.View entering={enter(3)}>
+        <BeforeAfter checkins={cks} />
+      </Animated.View>
 
       <Animated.View entering={enter(4)}>
         <SkinStory checkins={cks} />
@@ -95,19 +115,18 @@ export default function Skin() {
 
       <Animated.View entering={enter(5)} style={{ gap: 12 }}>
         <T variant="h2" style={{ marginTop: 10, marginHorizontal: 4 }}>
-          All check-ins <Text style={{ color: colors.muted }}>· {cks.length}</Text>
+          {tr('All check-ins ')}<Text style={{ color: colors.muted }}>· {cks.length}</Text>
         </T>
         {!cks.length ? (
           <Card>
             <T variant="sub" style={{ textAlign: 'center' }}>
-              No check-ins yet. Take a front, left and right photo in the same light each time. Compare unlocks after
-              your second one.
+              {tr('No check-ins yet. Take a front, left and right photo in the same light each time. Compare unlocks after your second one.')}
             </T>
           </Card>
         ) : (
           cks.map((c, i) => {
             const prev = cks[i + 1];
-            const d = prev ? c.scores.overall - prev.scores.overall : null;
+            const d = prev && c.scores.overall != null && prev.scores.overall != null ? c.scores.overall - prev.scores.overall : null;
             return (
               <Card key={c.id} style={{ padding: 16, gap: 12 }}>
                 <View style={styles.head}>
@@ -116,21 +135,22 @@ export default function Skin() {
                       {fmt(c.date, { weekday: 'short', day: 'numeric', month: 'short' })}
                     </T>
                     <T variant="sub">
-                      Overall {c.scores.overall}
+                      {c.quick ? tr('Quick check · ') : ''}
+                      {c.scores.overall != null ? tr('Overall {overall}', { overall: c.scores.overall }) : tr('Not rated')}
                       {d != null ? (
                         <Text style={{ color: d > 0 ? colors.sage : d < 0 ? colors.empty : colors.muted }}>
                           {' · '}
-                          {d > 0 ? `+${d}` : d < 0 ? d : '±0'} vs previous
+                          {d > 0 ? `+${d}` : d < 0 ? d : '±0'}{tr(' vs previous')}
                         </Text>
                       ) : null}
-                      {c.irritation !== 'none' ? ` · ${c.irritation} irritation` : ''}
+                      {c.irritation !== 'none' ? tr(' · {irritation} irritation', { irritation: c.irritation }) : ''}
                     </T>
                   </View>
                   <Pressable
                     onPress={() => del(c.id, c.date)}
                     hitSlop={10}
                     accessibilityRole="button"
-                    accessibilityLabel="Delete check-in"
+                    accessibilityLabel={tr('Delete check-in')}
                     style={styles.x}>
                     <Icon name="xmark" size={12} color={colors.muted} />
                   </Pressable>
@@ -143,13 +163,15 @@ export default function Skin() {
                         {uri ? (
                           <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
                         ) : (
-                          <Text style={styles.none}>no {a} photo</Text>
+                          <Text style={styles.none}>
+                            {c.photos[a] ? tr('photo on your other phone') : tr('no {a} photo', { a })}
+                          </Text>
                         )}
                       </View>
                     );
                   })}
                 </View>
-                {c.note ? <T variant="sub">{c.note}</T> : null}
+                {c.note ? <T variant="sub">{tr(c.note)}</T> : null}
               </Card>
             );
           })

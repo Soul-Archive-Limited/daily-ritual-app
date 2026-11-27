@@ -1,0 +1,26 @@
+0|{names} las mismas noches pueden irritar. Alterna noches y usa «Omitir activos» cuando la piel pique.
+1|{where}: un limpiador suave que no reseca, una hidratante reparadora de la barrera y un protector solar que queda bien encima.
+2|{where}: un limpiador suave que no reseca, una hidratante en gel ligera y un protector solar que queda bien encima.
+3|Una hidratante mantiene cómoda la barrera de tu piel.
+4|Un limpiador por la noche quita el protector solar y el día.
+5|Básicos que se venden en {region}
+6|Básicos fáciles de encontrar
+7|Granos y poros obstruidos
+8|Bultitos y zonas ásperas
+9|Extremo
+10|Para un hábito nuevo, menos pasos funcionan mejor. Puedes pausar cualquier paso y volver a añadirlo después.
+11|A la mitad
+12|Alto
+13|Lo tirante o cómoda que la sientes
+14|Cómo sientes la piel en general
+15|Cubre lo básico: limpiar, hidratar, proteger.
+16|Bajo
+17|Moderado
+18|Protector solar por la mañana: el paso que más ayuda a evitar el daño solar y las manchas.
+19|Un activo por la noche, dos o tres veces por semana al empezar.
+20|Queda de sobra
+21|Rojez, picor, escozor
+22|El retinol y el exfoliante nunca comparten noche: uno en las noches de exfoliación y el otro en el resto.
+23|Piel sensible: como mucho un activo fuerte, y prueba antes cualquier producto nuevo.
+24|Piel sensible: empieza los activos dos noches por semana y prueba antes cualquier producto nuevo.
+25|Vitamina C por la mañana y activos por la noche, para que no piquen juntos.

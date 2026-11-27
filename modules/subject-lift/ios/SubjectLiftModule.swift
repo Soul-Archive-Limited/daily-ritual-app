@@ -59,6 +59,7 @@ public final class SubjectLiftModule: Module {
     guard let result = request.results?.first, !result.allInstances.isEmpty else { return nil }
 
     let pick = chooseInstance(result)
+    guard looksLikeOneProduct(result, pick) else { return nil }
     let buffer = try result.generateMaskedImage(
       ofInstances: IndexSet(integer: pick), from: handler, croppedToInstancesExtent: true)
     let ci = CIImage(cvPixelBuffer: buffer)
@@ -86,6 +87,46 @@ public final class SubjectLiftModule: Module {
       }
     }
     return counts.max(by: { $0.value < $1.value })?.key ?? (result.allInstances.first ?? 1)
+  }
+
+  /// A good cut-out is one solid object that fills a fair part of the photo without running off its
+  /// edges. Shelves, hands holding a bottle, or a product cut in half fail this, and the plain photo is
+  /// shown instead of a ragged cut-out.
+  @available(iOS 17.0, *)
+  private static func looksLikeOneProduct(_ result: VNInstanceMaskObservation, _ pick: Int) -> Bool {
+    let mask = result.instanceMask
+    CVPixelBufferLockBaseAddress(mask, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(mask, .readOnly) }
+    let w = CVPixelBufferGetWidth(mask)
+    let h = CVPixelBufferGetHeight(mask)
+    let row = CVPixelBufferGetBytesPerRow(mask)
+    guard w > 8, h > 8, let base = CVPixelBufferGetBaseAddress(mask)?.assumingMemoryBound(to: UInt8.self) else {
+      return false
+    }
+    var area = 0
+    var other = 0
+    var minX = w, minY = h, maxX = 0, maxY = 0
+    for y in 0..<h {
+      for x in 0..<w {
+        let v = Int(base[y * row + x])
+        if v == pick {
+          area += 1
+          minX = min(minX, x); maxX = max(maxX, x)
+          minY = min(minY, y); maxY = max(maxY, y)
+        } else if v != 0 {
+          other += 1
+        }
+      }
+    }
+    guard area > 0 else { return false }
+    let total = Double(w * h)
+    let share = Double(area) / total
+    let boxArea = Double((maxX - minX + 1) * (maxY - minY + 1))
+    let solid = Double(area) / boxArea
+    // Edges the object runs into (allowing a 1% margin).
+    let mx = max(1, w / 100), my = max(1, h / 100)
+    let edges = [minX <= mx, minY <= my, maxX >= w - 1 - mx, maxY >= h - 1 - my].filter { $0 }.count
+    return share >= 0.05 && share <= 0.9 && solid >= 0.45 && edges <= 1 && Double(other) < Double(area) * 1.5
   }
 
   /// Fit the cut-out into a transparent square with some breathing room.

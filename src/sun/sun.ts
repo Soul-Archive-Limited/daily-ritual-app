@@ -1,5 +1,6 @@
 // Sun position, UV and the day's strong-sun window. Live data from Open-Meteo (free, no key);
 // falls back to a clear-sky estimate from the sun's position when offline.
+import { locale, tr } from '@/i18n';
 
 export type SunDay = {
   /** Local date at the place, YYYY-MM-DD */
@@ -42,7 +43,7 @@ const uvOfAlt = (alt: number) => (alt > 0 ? 12.5 * Math.pow(Math.sin((alt * Math
 /** Word for a UV value, judged on the whole number shown next to it. */
 export const uvWord = (raw: number) => {
   const u = Math.round(raw);
-  return u < 3 ? 'Low' : u < 6 ? 'Moderate' : u < 8 ? 'High' : u < 11 ? 'Very high' : 'Extreme';
+  return u < 3 ? tr('Low') : u < 6 ? tr('Moderate') : u < 8 ? tr('High') : u < 11 ? tr('Very high') : tr('Extreme');
 };
 
 /** Start of today (device clock) in epoch ms. */
@@ -137,7 +138,7 @@ export async function fetchSunDay(lat: number, lon: number, signal?: AbortSignal
 export const hmAt = (ms: number | null, tz?: string) =>
   ms == null
     ? '–'
-    : new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
+    : new Date(ms).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', ...(tz ? { timeZone: tz } : {}) });
 
 /** Distance in km between two points (haversine). */
 export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
@@ -157,18 +158,18 @@ export type SunAdvice = { line: string; reapplyAt: number | null };
 export function sunAdvice(day: SunDay, spfAt: number | null, reapplied: number[], now = Date.now()): SunAdvice {
   const pk = Math.round(day.peak);
   const end = day.strongEnd ?? 0;
-  if (pk < 3) return { line: 'UV stays low today. Morning SPF is still worth it.', reapplyAt: null };
+  if (pk < 3) return { line: tr('UV stays low today. Morning SPF is still worth it.'), reapplyAt: null };
   if (!spfAt && now < end)
     return {
-      line: `Put on SPF before ${hmAt(day.strongStart, day.tz)}. UV is ${uvWord(pk).toLowerCase()} at midday.`,
+      line: tr('Put on SPF before {hmAt}. UV is {uvWord} at midday.', { hmAt: hmAt(day.strongStart, day.tz), uvWord: uvWord(pk).toLowerCase() }),
       reapplyAt: null,
     };
   if (spfAt && now < end) {
     const last = Math.max(spfAt, ...reapplied);
     const re = Math.max(last + 2 * 36e5, day.strongStart ?? 0);
     return re < end
-      ? { line: `Outside? Reapply face and body SPF around ${hmAt(re, day.tz)}.`, reapplyAt: re }
-      : { line: 'If you’re outside late, reapply before heading out.', reapplyAt: null };
+      ? { line: tr('Outside? Reapply face and body SPF around {hmAt}.', { hmAt: hmAt(re, day.tz) }), reapplyAt: re }
+      : { line: tr('If you’re outside late, reapply before heading out.'), reapplyAt: null };
   }
-  return { line: 'Strong-sun hours are over for today.', reapplyAt: null };
+  return { line: tr('Strong-sun hours are over for today.'), reapplyAt: null };
 }

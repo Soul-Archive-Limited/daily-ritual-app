@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStore } from '@/data/store';
 import { colors, font, radius } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** One toast at a time, above the tab bar, with an optional Undo. */
 export function ToastHost() {
@@ -19,7 +20,7 @@ export function ToastHost() {
       style={[styles.toast, { bottom: insets.bottom + 72 }]}
       accessibilityRole="alert"
       accessibilityLiveRegion="polite">
-      <Text style={styles.text}>{t.text}</Text>
+      <Text style={styles.text}>{tr(t.text)}</Text>
       {t.undo ? (
         <Pressable
           accessibilityRole="button"
@@ -30,7 +31,7 @@ export function ToastHost() {
             f?.();
           }}
           style={styles.undo}>
-          <Text style={styles.undoText}>Undo</Text>
+          <Text style={styles.undoText}>{tr('Undo')}</Text>
         </Pressable>
       ) : null}
     </Animated.View>

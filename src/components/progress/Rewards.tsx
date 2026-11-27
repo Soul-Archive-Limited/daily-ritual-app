@@ -1,67 +1,38 @@
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
 
-import { Columns } from '@/components/Columns';
 import { GoalBar } from '@/components/glow/GoalBar';
 import { Medal } from '@/components/glow/Medal';
 import { useLayout } from '@/components/layout';
+import { RankBadge } from '@/components/RankBadge';
+import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/bits';
 import { ORB_THEMES } from '@/components/glow/AuraOrb';
 import { Lune } from '@/components/Lune';
+
 import { useStore } from '@/data/store';
 import type { LuneOutfit, OrbTheme } from '@/db/types';
-import { QuestsCard } from '@/components/today/QuestsCard';
-import { Card, T } from '@/components/ui';
-import { LEVELS, levelStart, UNLOCKS, type Rewards } from '@/logic/rewards';
+import { Card, Seg, T } from '@/components/ui';
+import { levelStart, rankOf, TIERS, TOP_LEVEL, UNLOCKS, type Rewards } from '@/logic/rewards';
 import { AURA, colors, font, radius } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 const enter = (i: number) => FadeInDown.duration(360).delay(50 * Math.min(i, 8));
 
-/** Level ring: the aura gradient filling towards the next level. */
-function LevelRing({ p, n }: { p: number; n: number }) {
-  const r = 32;
-  const c = 2 * Math.PI * r;
-  return (
-    <View style={styles.ring}>
-      <Svg viewBox="0 0 74 74" width={74} height={74}>
-        <Defs>
-          <SvgGradient id="lv" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={AURA[0]} />
-            <Stop offset="0.55" stopColor={AURA[1]} />
-            <Stop offset="1" stopColor={AURA[2]} />
-          </SvgGradient>
-        </Defs>
-        <Circle cx={37} cy={37} r={r} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={5} />
-        <Circle
-          cx={37}
-          cy={37}
-          r={r}
-          fill="none"
-          stroke="url(#lv)"
-          strokeWidth={5}
-          strokeLinecap="round"
-          strokeDasharray={`${(c * Math.max(0.02, p)).toFixed(1)} ${c.toFixed(1)}`}
-          transform="rotate(-90 37 37)"
-        />
-      </Svg>
-      <View style={[StyleSheet.absoluteFill, styles.center]}>
-        <Text style={styles.ringNum}>{n}</Text>
-      </View>
-    </View>
-  );
-}
-
 const OUTFIT_NAMES: Record<LuneOutfit, string> = {
-  none: 'Just Lune',
-  bow: 'Pink bow',
-  headband: 'Spa headband',
-  flowers: 'Flower crown',
+  none: tr('Just Lune'),
+  bow: tr('Pink bow'),
+  leaf: tr('Little sprout'),
+  headband: tr('Spa headband'),
+  flowers: tr('Flower crown'),
   sunnies: 'Sunglasses',
-  scarf: 'Aura scarf',
-  crown: 'Golden crown',
+  scarf: tr('Aura scarf'),
+  halo: tr('Golden halo'),
+  crown: tr('Celestial crown'),
 };
 const ORB_NAMES: Record<OrbTheme, string> = {
   aura: 'Aura',
@@ -72,50 +43,39 @@ const ORB_NAMES: Record<OrbTheme, string> = {
   pearl: 'Pearl',
 };
 
-/** Every level, what it takes and what it unlocks. The road keeps going after Celestial. */
-function LevelRoad({ r }: { r: Rewards }) {
+/** Every tier with its emblem, the XP it starts at and what it unlocks. The top keeps counting. */
+function RankRoad({ r }: { r: Rewards }) {
+  const cur = rankOf(r.level.n);
   return (
     <Card>
-      <T variant="h2">Level road</T>
-      <T variant="sub">Every step earns XP. Each level unlocks something for Lune or your orb.</T>
-      <View style={{ marginTop: 10 }}>
-        {LEVELS.map((name, i) => {
-          const n = i + 1;
-          const got = r.level.n >= n;
-          const cur = r.level.n === n;
-          const u = UNLOCKS.find((x) => x.level === n);
+      <T variant="h2">{tr('Ranks')}</T>
+      <T variant="sub">
+        {tr('Seven tiers of three divisions, then Celestial. Your rank shows on your avatar, so friends see it at a glance.')}
+      </T>
+      <View style={{ marginTop: 10, gap: 4 }}>
+        {TIERS.map((tier, i) => {
+          const first = i * 3 + 1;
+          const last = tier.id === 'celestial' ? TOP_LEVEL : first + 2;
+          const here = cur.tier.id === tier.id;
+          const got = r.level.n >= first;
+          const unlocks = UNLOCKS.filter((u) => u.level >= first && u.level <= last).map((u) => u.name);
           return (
-            <View key={name} style={[styles.road, cur && styles.roadCur]}>
-              <View style={[styles.roadDot, got && styles.roadDotOn]}>
-                {got ? (
-                  <LinearGradient
-                    colors={AURA}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                ) : null}
-                <Text style={[styles.roadNum, got && { color: '#FFFFFF' }]}>{n}</Text>
-              </View>
+            <View key={tier.id} style={[styles.road, here && styles.roadCur, !got && { opacity: 0.55 }]}>
+              <RankBadge level={tier.id === 'celestial' ? TOP_LEVEL : first + 2} size={40} />
               <View style={{ flex: 1 }}>
-                <Text style={[styles.roadName, !got && { color: colors.muted }]}>
-                  {name}
-                  {cur ? <Text style={styles.roadYou}> · you are here</Text> : null}
+                <Text style={[styles.roadName, { color: got ? tier.ink : colors.muted }]}>
+                  {tr(tier.name)}
+                  {tier.id === 'celestial' ? '' : tr(' I · II · III')}
+                  {here ? <Text style={styles.roadYou}>{tr(' · you: {name}', { name: cur.name })}</Text> : null}
                 </Text>
                 <Text style={styles.roadSub}>
-                  {levelStart(n).toLocaleString('en-GB')} XP
-                  {u ? ` · unlocks ${u.name}` : n === 1 ? ' · where everyone starts' : ''}
+                  {tr('from {toLocaleString} XP {v}', { toLocaleString: levelStart(tier.id === 'celestial' ? TOP_LEVEL : first).toLocaleString(locale()), v: unlocks.length ? tr(' · unlocks {unlocks}', { unlocks: unlocks.join(', ') }) : '' })}
                 </Text>
               </View>
-              {u ? (
-                <Icon name={got ? 'lock.open.fill' : 'lock.fill'} size={13} color={got ? colors.sage : colors.dim} />
-              ) : null}
             </View>
           );
         })}
-        <Text style={styles.beyond}>
-          After Celestial the road keeps going: Celestial 2, 3, 4… every 3,600 XP or so.
-        </Text>
+        <Text style={styles.beyond}>{tr('After Celestial it keeps counting: Celestial 2, 3, 4…')}</Text>
       </View>
     </Card>
   );
@@ -134,8 +94,8 @@ function Wardrobe({ r }: { r: Rewards }) {
   };
   return (
     <Card>
-      <T variant="h2">Lune’s wardrobe</T>
-      <T variant="sub">Unlocked by levels. Tap one to wear it.</T>
+      <T variant="h2">{tr('Lune’s wardrobe')}</T>
+      <T variant="sub">{tr('What Lune wears on your avatar. New pieces unlock as you rank up.')}</T>
       <View style={styles.wear}>
         {outfits.map((o) => {
           const ok = r.level.n >= need(o);
@@ -147,18 +107,18 @@ function Wardrobe({ r }: { r: Rewards }) {
               onPress={() => set({ outfit: o })}
               accessibilityRole="button"
               accessibilityState={{ selected: on, disabled: !ok }}
-              accessibilityLabel={ok ? OUTFIT_NAMES[o] : `${OUTFIT_NAMES[o]}, unlocks at level ${need(o)}`}
+              accessibilityLabel={ok ? OUTFIT_NAMES[o] : tr('{v}, unlocks at {name}', { v: OUTFIT_NAMES[o], name: rankOf(need(o)).name })}
               style={[styles.wearItem, on && styles.wearOn]}>
               {ok ? <Lune size={56} still outfit={o} /> : <Icon name="lock.fill" size={18} color={colors.dim} />}
               <Text style={[styles.wearName, !ok && { color: colors.dim }]} numberOfLines={1}>
-                {ok ? OUTFIT_NAMES[o] : `Level ${need(o)}`}
+                {ok ? OUTFIT_NAMES[o] : rankOf(need(o)).name}
               </Text>
             </Pressable>
           );
         })}
       </View>
       <T variant="h2" style={{ marginTop: 14 }}>
-        Orb colours
+        {tr('Orb colours')}
       </T>
       <View style={styles.orbs}>
         {orbs.map((o) => {
@@ -172,7 +132,7 @@ function Wardrobe({ r }: { r: Rewards }) {
               onPress={() => set({ orb: o })}
               accessibilityRole="button"
               accessibilityState={{ selected: on, disabled: !ok }}
-              accessibilityLabel={ok ? `${ORB_NAMES[o]} orb` : `${ORB_NAMES[o]} orb, unlocks at level ${need(o)}`}
+              accessibilityLabel={ok ? `${ORB_NAMES[o]} orb` : tr('{v} orb, unlocks at {name}', { v: ORB_NAMES[o], name: rankOf(need(o)).name })}
               style={styles.orbItem}>
               <View style={[styles.orb, on && styles.orbOn]}>
                 <LinearGradient
@@ -183,7 +143,7 @@ function Wardrobe({ r }: { r: Rewards }) {
                 />
                 {ok ? null : <Icon name="lock.fill" size={14} color="#FFFFFF" />}
               </View>
-              <Text style={[styles.wearName, !ok && { color: colors.dim }]}>{ok ? ORB_NAMES[o] : `Lv ${need(o)}`}</Text>
+              <Text style={[styles.wearName, !ok && { color: colors.dim }]}>{ok ? ORB_NAMES[o] : rankOf(need(o)).name}</Text>
             </Pressable>
           );
         })}
@@ -198,14 +158,14 @@ function Records({ r }: { r: Rewards }) {
   const items: [string, string][] = [
     [String(rec.bestStreak), 'best streak'],
     [String(rec.perfectDays), 'perfect days'],
-    [rec.bestWeek.toLocaleString('en-GB'), 'best week XP'],
-    [rec.steps.toLocaleString('en-GB'), 'steps done'],
+    [rec.bestWeek.toLocaleString(locale()), tr('best week XP')],
+    [rec.steps.toLocaleString(locale()), 'steps done'],
     [`${rec.litres}`, 'litres of water'],
     [String(rec.daysLogged), 'days logged'],
   ];
   return (
     <Card>
-      <T variant="h2">Your records</T>
+      <T variant="h2">{tr('Your records')}</T>
       <View style={styles.recs}>
         {items.map(([v, l]) => (
           <View key={l} style={styles.rec}>
@@ -218,11 +178,20 @@ function Records({ r }: { r: Rewards }) {
   );
 }
 
-/** Level, today's quests, the league against your own past weeks, and every badge. */
+type Section = 'badges' | 'wardrobe' | 'ranks' | 'records';
+
+/**
+ * Your rank up top, then the league against your own past weeks, and badges, wardrobe, ranks and
+ * records as tabs, so the page stays short.
+ */
 export function RewardsView({ r }: { r: Rewards }) {
   const { columns } = useLayout();
-  const outfit = useStore()?.config.look?.outfit;
-  const next = LEVELS[r.level.n] ?? `${r.level.name} ${r.level.n - LEVELS.length + 2}`;
+  const s = useStore();
+  const outfit = s?.config.look?.outfit;
+  const [section, setSection] = useState<Section>('badges');
+  const rank = rankOf(r.level.n);
+  const onDark = rank.tier.id === 'celestial';
+  const next = rankOf(r.level.n + 1);
   const toNext = r.level.to - r.total;
   const got = r.badges.filter((b) => b.got).length;
   const you = r.league.find((w) => w.you)!;
@@ -232,106 +201,130 @@ export function RewardsView({ r }: { r: Rewards }) {
   return (
     <View style={{ gap: 14 }}>
       <Animated.View entering={enter(0)} style={styles.level}>
-        <LevelRing p={r.level.p} n={r.level.n} />
+        {/* The card wears your tier's colours; Celestial is the one dark tier, so its text turns white. */}
+        <LinearGradient colors={rank.tier.bg} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Avatar id={outfit} level={r.level.n} size={84} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.levelName}>
-            Level {r.level.n} · {r.level.name}
-          </Text>
-          <Text style={styles.levelSub}>
-            {r.total.toLocaleString('en-GB')} XP · {toNext} to {next}
+          <Text style={[styles.rankLabel, onDark && { color: 'rgba(255,255,255,0.7)' }]}>{tr('Your rank')}</Text>
+          <Text style={[styles.levelName, { color: onDark ? rank.tier.ring[0] : rank.tier.ink }]}>{tr(rank.name)}</Text>
+          <Text style={[styles.levelSub, onDark && { color: 'rgba(255,255,255,0.8)' }]}>
+            {tr('{toLocaleString} XP · {toLocaleString2} to {name}', { toLocaleString: r.total.toLocaleString(locale()), toLocaleString2: toNext.toLocaleString(locale()), name: next.name })}
           </Text>
           <View style={styles.levelBar}>
             <GoalBar p={r.level.p} height={6} />
           </View>
         </View>
-        <Lune mood="happy" size={62} still outfit={outfit} />
       </Animated.View>
 
-      <Columns max={2}>
-        <Animated.View entering={enter(1)}>
-          <QuestsCard day={r.today} />
-        </Animated.View>
-        <Animated.View entering={enter(2)}>
+      <Animated.View entering={enter(1)}>
+        <Pressable onPress={() => router.push('/friends')} accessibilityRole="button" style={styles.friends}>
+          <View style={styles.friendsIc}>
+            <Icon name="person.2.fill" size={18} color="#FFFFFF" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.friendsTitle}>{tr('Friends leaderboard')}</Text>
+            <Text style={styles.friendsSub}>{tr('Who finished their rituals today, and everyone’s rank')}</Text>
+          </View>
+          <Icon name="chevron.right" size={13} color={colors.dim} />
+        </Pressable>
+      </Animated.View>
+
+      <Animated.View entering={enter(2)}>
+        <Card>
+          <T variant="h2">{tr('Glow league')}</T>
+          <T variant="sub">
+            {you.rank === 1
+              ? tr('This week is your best of the last five. Keep it there.')
+              : above
+                ? tr('{v} XP to pass {label}.', { v: above.xp - you.xp + 1, label: above.label.toLowerCase() })
+                : tr('You against your own past weeks.')}
+          </T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.league}>
+            {r.league.map((w) => (
+              <View
+                key={w.week}
+                style={[styles.lrow, w.you && styles.lrowYou]}
+                accessible
+                accessibilityLabel={`${w.rank}. ${w.label}, ${w.xp} XP`}>
+                <View style={[styles.rank, w.you && styles.rankYou]}>
+                  {w.you ? (
+                    <LinearGradient colors={AURA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+                  ) : null}
+                  <Text style={[styles.rankText, w.you && { color: '#FFFFFF' }]}>{w.rank}</Text>
+                </View>
+                <Text style={[styles.lname, w.you && { color: colors.onInk }]}>{tr(w.label)}</Text>
+                <Text style={[styles.lxp, w.you && { color: colors.onInk }]}>{tr('{xp} XP', { xp: w.xp })}</Text>
+              </View>
+            ))}
+          </ScrollView>
+        </Card>
+      </Animated.View>
+
+      <Animated.View entering={enter(3)} style={{ gap: 12 }}>
+        <Seg<Section>
+          options={[
+            ['badges', tr('Badges {got}/{length}', { got, length: r.badges.length })],
+            ['wardrobe', tr('Wardrobe')],
+            ['ranks', tr('Ranks')],
+            ['records', tr('Records')],
+          ]}
+          value={section}
+          onChange={setSection}
+          label={tr('Rewards')}
+        />
+        {section === 'badges' ? (
           <Card>
-            <T variant="h2">Glow league</T>
-            <T variant="sub">
-              {you.rank === 1
-                ? 'This week is your best of the last five. Keep it there.'
-                : above
-                  ? `${above.xp - you.xp + 1} XP to pass ${above.label.toLowerCase()}.`
-                  : 'You against your own past weeks.'}
-            </T>
-            <View style={styles.league}>
-              {r.league.map((w) => (
+            <View style={styles.grid}>
+              {r.badges.map((b) => (
                 <View
-                  key={w.week}
-                  style={[styles.lrow, w.you && styles.lrowYou]}
+                  key={b.id}
+                  style={[styles.badge, { width: `${100 / perRow}%` }]}
                   accessible
-                  accessibilityLabel={`${w.rank}. ${w.label}, ${w.xp} XP`}>
-                  <View style={[styles.rank, w.you && styles.rankYou]}>
-                    {w.you ? (
-                      <LinearGradient
-                        colors={AURA}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={StyleSheet.absoluteFill}
-                      />
-                    ) : null}
-                    <Text style={[styles.rankText, w.you && { color: '#FFFFFF' }]}>{w.rank}</Text>
-                  </View>
-                  <Text style={[styles.lname, w.you && { color: colors.onInk }]}>{w.label}</Text>
-                  <Text style={[styles.lxp, w.you && { color: colors.onInk }]}>{w.xp} XP</Text>
+                  accessibilityLabel={`${b.name}: ${b.desc}. ${b.got ? tr('Earned') : `${b.have} of ${b.need}`}`}>
+                  <Medal badge={b} />
+                  <Text style={[styles.bname, !b.got && { color: colors.muted }]} numberOfLines={1}>
+                    {tr(b.name)}
+                  </Text>
+                  <Text style={styles.bdesc} numberOfLines={2}>
+                    {b.got ? b.desc : `${b.have}/${b.need}`}
+                  </Text>
                 </View>
               ))}
             </View>
           </Card>
-        </Animated.View>
-      </Columns>
-
-      <Animated.View entering={enter(3)}>
-        <Card>
-          <View style={styles.bhead}>
-            <T variant="h2">Badges</T>
-            <T variant="label">
-              {got} of {r.badges.length}
-            </T>
-          </View>
-          <View style={styles.grid}>
-            {r.badges.map((b) => (
-              <View
-                key={b.id}
-                style={[styles.badge, { width: `${100 / perRow}%` }]}
-                accessible
-                accessibilityLabel={`${b.name}: ${b.desc}. ${b.got ? 'Earned' : `${b.have} of ${b.need}`}`}>
-                <Medal badge={b} />
-                <Text style={[styles.bname, !b.got && { color: colors.muted }]} numberOfLines={1}>
-                  {b.name}
-                </Text>
-                <Text style={styles.bdesc} numberOfLines={2}>
-                  {b.got ? b.desc : `${b.have}/${b.need}`}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </Card>
-      </Animated.View>
-
-      <Columns max={2}>
-        <Animated.View entering={enter(4)}>
+        ) : section === 'wardrobe' ? (
           <Wardrobe r={r} />
-        </Animated.View>
-        <Animated.View entering={enter(5)}>
+        ) : section === 'ranks' ? (
+          <RankRoad r={r} />
+        ) : (
           <Records r={r} />
-        </Animated.View>
-      </Columns>
-      <Animated.View entering={enter(6)}>
-        <LevelRoad r={r} />
+        )}
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  friends: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+  },
+  friendsIc: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.rose,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  friendsTitle: { ...font.semibold, fontSize: 16.5, color: colors.text },
+  friendsSub: { ...font.regular, fontSize: 13, color: colors.muted, marginTop: 1 },
+  avatars: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  avItem: { width: 74, alignItems: 'center', paddingVertical: 8, borderRadius: 20, gap: 4 },
   road: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -386,14 +379,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderCurve: 'continuous',
     backgroundColor: colors.ink,
+    overflow: 'hidden',
   },
-  ring: { width: 74, height: 74 },
-  ringNum: { ...font.light, fontSize: 28, color: colors.onInk },
-  levelName: { ...font.semibold, fontSize: 18, color: colors.onInk },
-  levelSub: { ...font.regular, fontSize: 13, color: colors.dim, marginTop: 2 },
+  rankLabel: { ...font.semibold, fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(18,18,20,0.55)' },
+  levelName: { ...font.bold, fontSize: 26, letterSpacing: -0.6, color: colors.onInk },
+  levelSub: { ...font.medium, fontSize: 13, color: 'rgba(18,18,20,0.7)', marginTop: 2 },
   levelBar: { flexDirection: 'row', marginTop: 10 },
-  league: { marginTop: 10, gap: 2 },
-  lrow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 22 },
+  league: { marginTop: 10, gap: 8 },
+  lrow: { alignItems: 'flex-start', gap: 6, padding: 12, borderRadius: 22, backgroundColor: colors.fill, minWidth: 104 },
   lrowYou: { backgroundColor: colors.ink },
   rank: {
     width: 28,
@@ -406,7 +399,7 @@ const styles = StyleSheet.create({
   },
   rankYou: { backgroundColor: 'transparent' },
   rankText: { ...font.bold, fontSize: 13, color: colors.text },
-  lname: { ...font.medium, fontSize: 15, color: colors.text, flex: 1 },
+  lname: { ...font.medium, fontSize: 13.5, color: colors.text },
   lxp: { ...font.mono, fontSize: 14, color: colors.muted },
   bhead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8, marginHorizontal: -4 },

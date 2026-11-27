@@ -3,19 +3,26 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
+import { ProductMatches } from '@/components/shelf/ProductMatches';
+import { ProductSearch } from '@/components/shelf/ProductSearch';
+import { ClashNote } from '@/components/ClashNote';
+import { clashesFor } from '@/logic/clash';
+import { slug } from '@/logic/shelf';
+import { saveProductPhotoFromUrl } from '@/shelf/photos';
 import { SheetDone } from '@/components/SheetDone';
 import { Button, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import type { StepRule } from '@/db/types';
 import { colors, font, minTouch, radius, SLOTS } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const RULES: [StepRule, string][] = [
-  ['every', 'Every day'],
-  ['shampoo', 'Wash days'],
-  ['noshampoo', 'No-wash days'],
-  ['exfoliate', 'Exfoliation days'],
-  ['noexfoliate', 'Non-exfoliation days'],
-  ['optional', 'Only if needed'],
+  ['every', tr('Every day')],
+  ['shampoo', tr('Wash days')],
+  ['noshampoo', tr('No-wash days')],
+  ['exfoliate', tr('Exfoliation days')],
+  ['noexfoliate', tr('Non-exfoliation days')],
+  ['optional', tr('Only if needed')],
 ];
 
 /** Edit one step. Every change saves straight away; old days keep what they were. */
@@ -24,6 +31,8 @@ export default function StepEditor() {
   const s = useStore();
   const step = s?.steps.find((x) => x.id === id);
   const [name, setName] = useState(step?.name ?? '');
+  const [product, setProduct] = useState(step?.product ?? '');
+  const [typing, setTyping] = useState(false);
 
   if (!s || !step) return <View style={styles.screen} />;
   const c = s.config;
@@ -34,15 +43,17 @@ export default function StepEditor() {
   const close = () => router.back();
 
   return (
-    <View style={styles.screen}>
-      <Stack.Title>{`${SLOTS.find((z) => z.id === step.slot)?.name} · step ${pos + 1}`}</Stack.Title>
+    <View style={styles.screen} collapsable={false}>
+      <Stack.Title>{tr('{v} · step {v2}', { v: SLOTS.find((z) => z.id === step.slot)?.name, v2: pos + 1 })}</Stack.Title>
       <SheetDone onPress={close} />
       <ScrollView
         style={styles.screen}
         contentContainerStyle={styles.body}
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive">
-        <Field label="Step">
+        <Field label={tr('Step')}>
           <TextInput
             value={name}
             autoFocus={isNew === '1'}
@@ -57,15 +68,20 @@ export default function StepEditor() {
               }
             }}
             style={styles.input}
-            placeholder="What you do"
+            placeholder={tr('What you do')}
             placeholderTextColor={colors.dim}
             returnKeyType="done"
-            accessibilityLabel="Step name"
+            accessibilityLabel={tr('Step name')}
           />
+          {!name.trim() ? (
+            <T variant="sub" style={{ color: colors.gold }}>
+              {tr('A step needs a name. It stays “{name}” until you type one.', { name: step.name })}
+            </T>
+          ) : null}
         </Field>
 
         {step.type === 'water' ? (
-          <Field label="Daily goal">
+          <Field label={tr('Daily goal')}>
             <View style={styles.chips}>
               {[2000, 2500, 3000, 3500, 4000].map((g) => (
                 <Chip
@@ -79,32 +95,73 @@ export default function StepEditor() {
           </Field>
         ) : (
           <>
-            <Field label="Product">
+            <Field label={tr('Product')}>
               <TextInput
-                defaultValue={step.product}
-                onChangeText={(v) => s.updateStep(step.id, { product: v.trim() })}
+                value={product}
+                onChangeText={(v) => {
+                  setProduct(v);
+                  s.updateStep(step.id, { product: v.trim() });
+                }}
+                onFocus={() => setTyping(true)}
+                onBlur={() => setTyping(false)}
                 style={styles.input}
-                placeholder="Brand and name"
+                placeholder={tr('Brand and name')}
                 placeholderTextColor={colors.dim}
                 returnKeyType="done"
-                accessibilityLabel="Product"
+                autoCorrect={false}
+                spellCheck={false}
+                autoCapitalize="words"
+                accessibilityLabel={tr('Product')}
               />
+              {/* Pick a bottle already on the shelf (with its photo), so both steps share one product. */}
+              {typing ? (
+                <ProductMatches
+                  query={product}
+                  title={tr('Your products')}
+                  action={tr('Use this')}
+                  hideExact
+                  onPick={(x) => {
+                    setProduct(x.p.name);
+                    s.updateStep(step.id, { product: x.p.name });
+                  }}
+                />
+              ) : null}
+              {/* Not on the shelf yet: find the exact bottle, with its photo and size. */}
+              {typing && !s.steps.some((x) => x.id !== step.id && x.product === product.trim()) ? (
+                <ProductSearch
+                  query={product}
+                  onPick={(p) => {
+                    setProduct(p.name);
+                    s.updateStep(step.id, { product: p.name });
+                    setTyping(false);
+                    // Keep its photo, cut out like a shop's product photo (unless one is already set).
+                    const id = slug(p.name);
+                    if (p.imageLarge && !s.shelf[id]?.photo)
+                      void saveProductPhotoFromUrl(id, p.imageLarge).then(
+                        (out) => out && s.saveShelf(id, { photo: out.name, photoCut: out.cut }),
+                      );
+                  }}
+                />
+              ) : null}
             </Field>
-            <Field label="How / where / how much">
+            <ClashNote
+              clashes={clashesFor(step, s.steps, { skipId: step.id, exfoliateFollowsWash: !c.exfoliateMode })}
+            />
+            <Field label={tr('How / where / how much')}>
               <TextInput
                 defaultValue={step.note}
                 onChangeText={(v) => s.updateStep(step.id, { note: v })}
                 style={[styles.input, styles.multi]}
-                placeholder="Pea-sized, face and neck."
+                placeholder={tr('Optional: how much, where, or how long')}
                 placeholderTextColor={colors.dim}
                 multiline
-                accessibilityLabel="How to do it"
+                accessibilityLabel={tr('How to do it')}
               />
             </Field>
           </>
         )}
 
-        <Field label="When">
+        <Field label={tr('When')}>
           <View style={styles.chips}>
             {rules.map(([r, label]) => (
               <Chip key={r} label={label} on={step.on === r} onPress={() => s.updateStep(step.id, { on: r })} />
@@ -112,12 +169,12 @@ export default function StepEditor() {
           </View>
           {step.on === 'optional' ? (
             <T variant="sub" style={{ marginTop: 6 }}>
-              Listed under “Only if needed” on Today. Never counted.
+              {tr('Listed under “Only if needed” on Today. Never counted.')}
             </T>
           ) : null}
         </Field>
 
-        <Field label="Routine">
+        <Field label={tr('Routine')}>
           <View style={styles.seg}>
             {SLOTS.map((z) => {
               const on = step.slot === z.id;
@@ -128,7 +185,7 @@ export default function StepEditor() {
                   accessibilityState={{ checked: on }}
                   onPress={() => s.updateStep(step.id, { slot: z.id })}
                   style={[styles.segBtn, on && { backgroundColor: colors.text }]}>
-                  <Text style={[styles.segText, on && { color: colors.bg }]}>{z.name}</Text>
+                  <Text style={[styles.segText, on && { color: colors.bg }]}>{tr(z.name)}</Text>
                 </Pressable>
               );
             })}
@@ -137,20 +194,20 @@ export default function StepEditor() {
 
         <View style={styles.switchRow}>
           <View style={{ flex: 1 }}>
-            <T>Keep on travel days</T>
-            <T variant="sub">Essential. On a travel day only these count.</T>
+            <T>{tr('Keep on essentials days')}</T>
+            <T variant="sub">{tr('On an essentials day (travel, sick, busy) only these count.')}</T>
           </View>
           <Switch
             value={!!step.essential}
             onValueChange={(v) => s.updateStep(step.id, { essential: v || undefined })}
             trackColor={{ true: colors.sage, false: colors.card2 }}
-            accessibilityLabel="Keep on travel days"
+            accessibilityLabel={tr('Keep on essentials days')}
           />
         </View>
 
         <View style={styles.actions}>
           <Button
-            label="Up"
+            label={tr('Up')}
             icon="arrow.up"
             kind="line"
             small
@@ -161,7 +218,7 @@ export default function StepEditor() {
             }}
           />
           <Button
-            label="Down"
+            label={tr('Down')}
             icon="arrow.down"
             kind="line"
             small
@@ -172,7 +229,7 @@ export default function StepEditor() {
             }}
           />
           <Button
-            label="Duplicate"
+            label={tr('Duplicate')}
             kind="line"
             small
             onPress={() => {
@@ -180,7 +237,7 @@ export default function StepEditor() {
               if (nid) router.setParams({ id: nid, isNew: undefined });
             }}
           />
-          <Button label={step.paused ? 'Resume' : 'Pause'} kind="line" small onPress={() => s.togglePause(step.id)} />
+          <Button label={step.paused ? tr('Resume') : tr('Pause')} kind="line" small onPress={() => s.togglePause(step.id)} />
         </View>
 
         {step.type !== 'water' ? (
@@ -191,12 +248,12 @@ export default function StepEditor() {
               s.removeStep(step.id);
             }}
             style={({ pressed }) => [styles.remove, pressed && { opacity: 0.7 }]}>
-            <Text style={styles.removeText}>Remove step</Text>
+            <Text style={styles.removeText}>{tr('Remove step')}</Text>
           </Pressable>
         ) : null}
 
         <T variant="sub" style={{ textAlign: 'center', marginTop: 4 }}>
-          Changes apply from today. Days already logged keep their own list.
+          {tr('Changes save as you type and apply from today. Days already logged keep their own list.')}
         </T>
       </ScrollView>
     </View>
@@ -206,7 +263,7 @@ export default function StepEditor() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: 8 }}>
-      <T variant="label">{label}</T>
+      <T variant="label">{tr(label)}</T>
       {children}
     </View>
   );
@@ -222,7 +279,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
         onPress();
       }}
       style={[styles.chip, on && { backgroundColor: colors.sage, borderColor: colors.sage }]}>
-      <Text style={[styles.chipText, on && { color: colors.sageInk }]}>{label}</Text>
+      <Text style={[styles.chipText, on && { color: colors.sageInk }]}>{tr(label)}</Text>
     </Pressable>
   );
 }
@@ -253,7 +310,7 @@ const styles = StyleSheet.create({
   multi: { minHeight: 76, textAlignVertical: 'top' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    minHeight: 38,
+    minHeight: 44,
     paddingHorizontal: 14,
     justifyContent: 'center',
     borderRadius: radius.pill,

@@ -16,6 +16,7 @@ import { useStore } from '@/data/store';
 import type { DayStep } from '@/logic/scoring';
 import { XP } from '@/logic/rewards';
 import { colors, DEW, font, minTouch } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 type Props = {
   k: string;
@@ -53,7 +54,7 @@ export function StepRow({ k, step, doneAt, tz, skipped, optional, future, accent
 
   const time =
     typeof doneAt === 'number'
-      ? new Date(doneAt).toLocaleTimeString('en-GB', {
+      ? new Date(doneAt).toLocaleTimeString(locale(), {
           hour: '2-digit',
           minute: '2-digit',
           ...(tz ? { timeZone: tz } : {}),
@@ -77,7 +78,7 @@ export function StepRow({ k, step, doneAt, tz, skipped, optional, future, accent
         disabled={future}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: done, disabled: future }}
-        accessibilityLabel={`${step.name}${step.product ? `, ${step.product}` : ''}${skipped ? ', skipped' : ''}`}
+        accessibilityLabel={`${step.name}${step.product ? `, ${step.product}` : ''}${step.note ? `. ${step.note}` : ''}${skipped ? tr(', skipped') : ''}`}
         style={({ pressed }) => [styles.step, pressed && { backgroundColor: colors.fill }]}>
         <Animated.View
           style={[
@@ -91,33 +92,39 @@ export function StepRow({ k, step, doneAt, tz, skipped, optional, future, accent
             <LinearGradient colors={DEW} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.ckFill} />
             <Icon name="checkmark" size={14} color="#FFFFFF" />
           </Animated.View>
-          <Animated.Text style={[styles.xp, xp]} pointerEvents="none">
-            +{XP.step}
-          </Animated.Text>
+          {!s.config.calm ? (
+            <Animated.Text style={[styles.xp, xp]} pointerEvents="none">
+              +{XP.step}
+            </Animated.Text>
+          ) : null}
         </Animated.View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.name, done && { color: colors.muted }, skipped && styles.struck]}>{step.name}</Text>
+          <Text style={[styles.name, done && { color: colors.muted }, skipped && styles.struck]}>{tr(step.name)}</Text>
           {step.product ? (
             <Text style={styles.product}>
               {step.product}
-              {lowPct != null ? <Text style={{ color: colors.gold }}> · {lowPct}% left</Text> : null}
+              {lowPct != null ? <Text style={{ color: colors.gold }}>{tr(' · {lowPct}% left', { lowPct })}</Text> : null}
             </Text>
           ) : null}
-          {step.note && !done && !skipped ? <Text style={styles.note}>{step.note}</Text> : null}
+          {step.note && !done && !skipped ? (
+            <Text style={styles.note} numberOfLines={1}>
+              {tr(step.note)}
+            </Text>
+          ) : null}
         </View>
         <Text style={styles.time}>{skipped ? 'skipped' : time}</Text>
       </Pressable>
       {!future && !done && !optional ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${skipped ? 'Bring back' : 'Skip'} ${step.name} for this day`}
+          accessibilityLabel={tr('{v} {name} for this day', { v: skipped ? 'Bring back' : 'Skip', name: step.name })}
           onPress={() => {
             Haptics.selectionAsync();
             if (skipped) s.unskip(k, step.id);
             else s.skip(k, step.id);
           }}
           style={({ pressed }) => [styles.skip, pressed && { opacity: 0.6 }]}>
-          <Text style={styles.skipText}>{skipped ? 'Undo' : 'Skip'}</Text>
+          <Text style={styles.skipText}>{skipped ? tr('Undo') : tr('Skip')}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -131,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 11,
+    paddingVertical: 8,
     paddingHorizontal: 6,
     borderRadius: 18,
     minHeight: minTouch + 6,
@@ -140,8 +147,8 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: colors.line2,
+    borderWidth: 2,
+    borderColor: colors.dim,
     alignItems: 'center',
     justifyContent: 'center',
   },

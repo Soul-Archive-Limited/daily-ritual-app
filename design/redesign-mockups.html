@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daily Ritual redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Urbanist:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --pearl: #f1f1f4;
+    --ink: #121214;
+    --mist: #8c8c96;
+    --line: rgba(18, 18, 20, 0.07);
+    --glass: rgba(255, 255, 255, 0.72);
+    --apricot: #ff9f6b;
+    --rose: #f06fa5;
+    --orchid: #9b7bf2;
+    --indigo: #6d6af2;
+    --aqua: #3fb8d6;
+    --dew: #46b37a;
+    --dew-hi: #8be3ae;
+    --aura: linear-gradient(135deg, #ffb27a 0%, #f06fa5 55%, #9b7bf2 100%);
+    --r: 34px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e4e4e8;
+    color: var(--ink);
+    font-family: Urbanist, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .intro { max-width: 1180px; margin: 0 auto; padding: 56px 24px 8px; }
+  .intro h1 { font-weight: 200; font-size: 56px; letter-spacing: -0.03em; margin: 0; line-height: 1; }
+  .intro h1 b { font-weight: 700; }
+  .intro p { color: #5c5c66; font-size: 18px; max-width: 760px; line-height: 1.5; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  .tok { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px; }
+  .tok i { width: 22px; height: 22px; border-radius: 50%; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; max-width: 1400px; margin: 0 auto; padding: 40px 24px; }
+  .shot { display: grid; gap: 14px; justify-items: center; }
+  .cap { font-size: 14px; color: #5c5c66; max-width: 330px; text-align: center; line-height: 1.45; }
+  .cap b { color: var(--ink); font-weight: 600; }
+
+  /* phone */
+  .phone {
+    width: 390px; height: 844px; border-radius: 56px; padding: 12px; background: #0c0c0e;
+    box-shadow: 0 40px 80px -30px rgba(20, 20, 40, 0.45);
+  }
+  .scr {
+    position: relative; width: 100%; height: 100%; border-radius: 45px; overflow: hidden;
+    background: var(--pearl);
+    background-image: radial-gradient(rgba(18,18,20,0.07) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+  .status { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; font-weight: 600; font-size: 15px; }
+  .status .pill { width: 120px; height: 34px; background: #0c0c0e; border-radius: 20px; }
+  .pad { padding: 0 22px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .logo { font-family: 'Instrument Serif', serif; font-size: 26px; font-style: italic; letter-spacing: -0.02em; }
+  .ibtn { width: 46px; height: 46px; border-radius: 50%; background: var(--glass); backdrop-filter: blur(14px); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.9), 0 6px 18px -8px rgba(0,0,0,0.18); }
+  .ibtn svg { width: 19px; height: 19px; stroke: var(--ink); stroke-width: 1.4; fill: none; }
+  .icons { display: flex; gap: 8px; }
+  .eyebrow { font-weight: 300; font-size: 14px; color: var(--mist); margin-top: 18px; }
+  .h-thin { font-weight: 200; font-size: 44px; letter-spacing: -0.035em; line-height: 0.98; margin: 6px 0 0; }
+  .h-bold { font-weight: 700; font-size: 44px; letter-spacing: -0.035em; line-height: 1; margin: 0; }
+  .chips { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px -8px rgba(0,0,0,0.15); }
+  .chip.dark { background: var(--ink); color: #fff; }
+  .spark { width: 14px; height: 14px; }
+
+  /* aura orb (signature) */
+  .aura-wrap { position: relative; height: 178px; margin-top: 8px; display: grid; place-items: center; }
+  .aura {
+    position: absolute; width: 168px; height: 168px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, #ffd8b8 0%, transparent 46%),
+      radial-gradient(circle at 70% 35%, #f9a4c8 0%, transparent 50%),
+      radial-gradient(circle at 50% 78%, #b9a6ff 0%, transparent 55%),
+      #f7c3d8;
+    filter: blur(10px); opacity: 0.95;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  .aura-ring { position: absolute; width: 188px; height: 188px; }
+  .aura-num { position: relative; text-align: center; }
+  .aura-num b { font-weight: 200; font-size: 54px; letter-spacing: -0.04em; line-height: 1; }
+  .aura-num sup { font-size: 18px; font-weight: 400; color: rgba(18,18,20,0.6); }
+  .aura-num span { display: block; font-size: 12px; font-weight: 500; color: rgba(18,18,20,0.6); letter-spacing: 0.04em; text-transform: uppercase; }
+  @keyframes breathe { 50% { transform: scale(1.06); filter: blur(13px); } }
+
+  /* ritual cards (ref 1 stack) */
+  .sect { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 10px; }
+  .sect h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .sect a { font-size: 13px; color: var(--mist); }
+  .stack { display: flex; gap: 12px; overflow: hidden; margin-right: -22px; }
+  .card {
+    flex: none; width: 236px; border-radius: var(--r); background: #fff; padding: 18px;
+    box-shadow: 0 18px 40px -26px rgba(20,20,40,0.35);
+  }
+  .card .head { display: flex; align-items: center; gap: 10px; }
+  .card .head .ic { width: 40px; height: 40px; border-radius: 50%; background: #f3f3f6; display: grid; place-items: center; font-size: 18px; }
+  .card .head b { font-weight: 500; font-size: 15px; line-height: 1.15; }
+  .card .meta { margin-top: 26px; font-weight: 300; font-size: 13px; color: var(--mist); }
+  .card .big { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 2px; }
+  .card .num { font-weight: 200; font-size: 50px; letter-spacing: -0.04em; line-height: 1; }
+  .card .num small { font-size: 18px; color: var(--mist); font-weight: 400; }
+  .card.night { background: linear-gradient(160deg, #8a8cf7 0%, #5f5ff0 100%); color: #fff; }
+  .card.health { background: linear-gradient(160deg, #cfe0d4 0%, #a9c7b4 100%); }
+  .card.night .head .ic { background: rgba(255,255,255,0.2); }
+  .card.night .meta, .card.night .num small { color: rgba(255,255,255,0.75); }
+  .done-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px;
+    color: #fff; font-weight: 600; font-size: 13px;
+    background: linear-gradient(180deg, var(--dew-hi) -40%, var(--dew) 70%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 8px 18px -8px rgba(70,179,122,0.7);
+  }
+  .ghost-pill { display: inline-flex; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45); }
+
+  /* up next + slide control */
+  .next { margin-top: 14px; background: #fff; border-radius: var(--r); padding: 16px 16px 14px; box-shadow: 0 18px 40px -26px rgba(20,20,40,0.35); }
+  .next .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mist); font-weight: 500; }
+  .next h4 { margin: 4px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .next p { margin: 2px 0 0; color: var(--mist); font-size: 14px; }
+  .slide {
+    position: relative; height: 62px; border-radius: 999px; margin-top: 14px; overflow: hidden;
+    background: var(--aura); display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 600; letter-spacing: 0.01em;
+  }
+  .slide .knob {
+    position: absolute; left: 5px; top: 5px; width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(180deg, var(--dew-hi) -40%, var(--dew) 75%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 18px -6px rgba(30,90,60,0.6);
+    display: grid; place-items: center;
+  }
+  .slide .chev { opacity: 0.85; margin-left: 30px; }
+  .knob svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2; fill: none; }
+
+  /* quest list */
+  .quest { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .quest:first-child { border-top: 0; }
+  .ring { width: 30px; height: 30px; flex: none; }
+  .quest .xp { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--rose); }
+
+  /* dock */
+  .dock {
+    position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,0.8); backdrop-filter: blur(18px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.9), 0 16px 36px -16px rgba(20,20,40,0.35);
+  }
+  .dock span { width: 52px; height: 46px; border-radius: 999px; display: grid; place-items: center; }
+  .dock span.on { background: var(--ink); }
+  .dock svg { width: 21px; height: 21px; stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .dock .on svg { stroke: #fff; }
+
+  /* onboarding */
+  .ob-art { position: absolute; inset: 0; }
+  .ob-art::before {
+    content: ''; position: absolute; inset: -10%;
+    background:
+      radial-gradient(40% 35% at 25% 30%, #ffc49a 0%, transparent 70%),
+      radial-gradient(45% 40% at 78% 38%, #f48bbd 0%, transparent 70%),
+      radial-gradient(55% 45% at 50% 82%, #a995fb 0%, transparent 70%),
+      #f6d7e2;
+    filter: blur(28px);
+  }
+  .grain::after {
+    content: ''; position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .ob { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 26px 44px; }
+  .serif { font-family: 'Instrument Serif', serif; font-weight: 400; }
+  .ob .word { font-size: 104px; line-height: 0.82; letter-spacing: -0.03em; color: #fff; }
+  .ob .word i { display: block; }
+  .ob p { color: rgba(255,255,255,0.92); font-size: 18px; line-height: 1.4; margin: 18px 0 26px; font-weight: 400; }
+  .dots { display: flex; gap: 6px; margin-bottom: 18px; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.55); }
+  .dots i.on { width: 22px; background: #fff; }
+  .slide.glass { background: rgba(255,255,255,0.24); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5); }
+
+  .q-title { font-weight: 200; font-size: 38px; letter-spacing: -0.035em; line-height: 1.02; margin: 22px 0 6px; }
+  .q-title b { font-weight: 700; }
+  .opt { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 26px; padding: 16px; margin-top: 10px; box-shadow: 0 14px 32px -24px rgba(20,20,40,0.4); }
+  .opt .sw { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+  .opt b { font-weight: 600; font-size: 16px; display: block; }
+  .opt small { color: var(--mist); font-size: 13px; }
+  .opt.on { box-shadow: inset 0 0 0 2px var(--ink), 0 14px 32px -24px rgba(20,20,40,0.4); }
+  .opt .tick { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); }
+  .opt.on .tick { background: var(--ink); border: 0; display: grid; place-items: center; }
+  .progress-top { display: flex; gap: 6px; margin-top: 10px; }
+  .progress-top i { flex: 1; height: 4px; border-radius: 2px; background: rgba(18,18,20,0.1); }
+  .progress-top i.on { background: var(--ink); }
+  .btn { display: flex; align-items: center; justify-content: center; height: 58px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; font-size: 16px; }
+
+  /* tutorial coach mark */
+  .scrim { position: absolute; inset: 0; background: rgba(12,12,16,0.55); }
+  .spot { position: absolute; border-radius: 30px; box-shadow: 0 0 0 9999px rgba(12,12,16,0.55); }
+  .tip {
+    position: absolute; left: 22px; right: 22px; background: #fff; border-radius: 26px; padding: 16px 18px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.5);
+  }
+  .tip b { display: block; font-size: 17px; }
+  .tip p { margin: 4px 0 12px; color: #55555f; font-size: 14px; line-height: 1.4; }
+  .tip .row2 { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mist); }
+  .tip .row2 span:last-child { color: var(--ink); font-weight: 600; }
+
+  /* steps list */
+  .steps { background: #fff; border-radius: var(--r); padding: 6px 16px; margin-top: 14px; box-shadow: 0 18px 40px -26px rgba(20,20,40,0.35); }
+  .step { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; }
+  .chk { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(18,18,20,0.14); flex: none; display: grid; place-items: center; }
+  .chk.on { border: 0; background: linear-gradient(180deg, var(--dew-hi) -40%, var(--dew) 75%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+  .chk svg { width: 15px; height: 15px; stroke: #fff; stroke-width: 2.2; fill: none; }
+  .step b { font-weight: 600; font-size: 16px; display: block; }
+  .step small { color: var(--mist); font-size: 13px; }
+  .step.done b { color: var(--mist); }
+  .step .xp { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--mist); }
+
+  /* celebration */
+  .celebrate { position: absolute; inset: 0; background: var(--aura); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30px; }
+  .celebrate .flame { width: 150px; height: 150px; border-radius: 50%; background: rgba(255,255,255,0.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45), 0 0 80px rgba(255,255,255,0.35); display: grid; place-items: center; backdrop-filter: blur(10px); }
+  .celebrate .flame b { font-weight: 200; font-size: 64px; letter-spacing: -0.04em; line-height: 1; }
+  .celebrate .flame span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85; }
+  .celebrate h2 { font-weight: 200; font-size: 40px; letter-spacing: -0.035em; margin: 28px 0 0; line-height: 1.02; }
+  .celebrate h2 b { font-weight: 700; display: block; }
+  .celebrate p { opacity: 0.9; font-size: 16px; margin: 12px 0 0; }
+  .rewards { display: flex; gap: 10px; margin-top: 26px; }
+  .reward { background: rgba(255,255,255,0.2); border-radius: 22px; padding: 12px 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4); backdrop-filter: blur(12px); min-width: 98px; }
+  .reward b { font-size: 24px; font-weight: 300; display: block; }
+  .reward span { font-size: 12px; opacity: 0.85; }
+  .week { display: flex; gap: 8px; margin-top: 26px; }
+  .week i { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.22); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 600; }
+  .week i.on { background: #fff; color: var(--rose); }
+  .cbtn { position: absolute; left: 26px; right: 26px; bottom: 40px; height: 58px; border-radius: 999px; background: #fff; color: var(--ink); display: grid; place-items: center; font-weight: 600; }
+  .confetti i { position: absolute; width: 8px; height: 14px; border-radius: 3px; background: #fff; opacity: 0.7; }
+
+  /* progress */
+  .level { margin-top: 14px; background: var(--ink); color: #fff; border-radius: var(--r); padding: 18px; display: flex; gap: 16px; align-items: center; }
+  .level .lv { width: 74px; height: 74px; position: relative; flex: none; }
+  .level b { font-weight: 600; font-size: 18px; display: block; }
+  .level small { color: rgba(255,255,255,0.6); font-size: 13px; }
+  .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.15); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--aura); border-radius: 3px; }
+  .cal { background: #fff; border-radius: var(--r); padding: 16px; margin-top: 12px; box-shadow: 0 18px 40px -26px rgba(20,20,40,0.35); }
+  .cal .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+  .cal .g i { aspect-ratio: 1; border-radius: 50%; background: #f1f1f4; display: grid; place-items: center; font-style: normal; font-size: 12px; color: var(--mist); }
+  .cal .g i.on { background: var(--aura); color: #fff; font-weight: 600; }
+  .cal .g i.sh { background: #e8e6ff; color: var(--indigo); }
+  .chart { background: #fff; border-radius: var(--r); padding: 16px; margin-top: 12px; box-shadow: 0 18px 40px -26px rgba(20,20,40,0.35); }
+  .badges { display: flex; gap: 10px; margin-top: 12px; }
+  .badge { flex: 1; background: #fff; border-radius: 24px; padding: 12px 8px; text-align: center; font-size: 12px; box-shadow: 0 14px 30px -24px rgba(20,20,40,0.4); }
+  .badge .md { width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 6px; display: grid; place-items: center; font-size: 20px; }
+
+  /* skin */
+  .face { position: relative; height: 300px; border-radius: var(--r); overflow: hidden; margin-top: 14px; background: linear-gradient(180deg, #f7dfe7, #ead8f3); }
+  .face svg { position: absolute; inset: 0; margin: auto; width: 230px; height: 280px; }
+  .scorepill { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 999px; padding: 4px 4px 4px 16px; margin-top: 8px; font-size: 14px; box-shadow: 0 10px 24px -20px rgba(20,20,40,0.4); }
+  .scorepill .v { position: relative; width: 150px; height: 34px; border-radius: 999px; background: #f3f3f6; overflow: hidden; }
+  .scorepill .v i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #fcd2e3, var(--rose)); }
+  .scorepill .v span { position: absolute; right: 12px; top: 8px; font-weight: 600; font-size: 13px; }
+
+  /* web */
+  .web { width: 1180px; max-width: calc(100vw - 48px); border-radius: 22px; overflow: hidden; background: var(--pearl); box-shadow: 0 40px 80px -30px rgba(20,20,40,0.35); }
+  .web .bar2 { height: 40px; background: #e6e6ea; display: flex; align-items: center; gap: 7px; padding: 0 16px; }
+  .web .bar2 i { width: 12px; height: 12px; border-radius: 50%; background: #cfcfd6; }
+  .wnav { display: flex; align-items: center; justify-content: space-between; padding: 22px 48px; }
+  .wnav nav { display: flex; gap: 26px; font-size: 15px; color: #55555f; }
+  .whero { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; padding: 30px 48px 60px; align-items: center; }
+  .whero h1 { font-weight: 200; font-size: 88px; letter-spacing: -0.045em; line-height: 0.92; margin: 0; }
+  .whero h1 b { font-weight: 700; }
+  .whero h1 em { font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.02em; }
+  .whero p { font-size: 19px; color: #55555f; max-width: 460px; line-height: 1.5; margin: 22px 0 28px; }
+  .wbtns { display: flex; gap: 10px; }
+  .wbtns span { height: 54px; padding: 0 24px; border-radius: 999px; display: inline-flex; align-items: center; font-weight: 600; }
+  .wbtns .a { background: var(--ink); color: #fff; }
+  .wbtns .b { background: #fff; }
+  .wart { position: relative; height: 520px; border-radius: 40px; overflow: hidden; }
+  .wart .ob-art::before { filter: blur(34px); }
+  .wart .card { position: absolute; }
+  .wfeat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 48px 56px; }
+  .wfeat div { background: #fff; border-radius: 30px; padding: 24px; }
+  .wfeat b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .wfeat p { color: #6b6b75; margin: 8px 0 0; line-height: 1.5; }
+
+  .greet-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+  .greet-row .h-thin, .greet-row .h-bold { font-size: 36px; white-space: nowrap; }
+  .mini-aura { position: relative; width: 86px; height: 86px; display: grid; place-items: center; flex: none; }
+  .mini-aura .aura { animation: breathe 6s ease-in-out infinite; }
+  .mini-aura b { position: relative; font-weight: 300; font-size: 22px; letter-spacing: -0.03em; }
+  .mini-aura sup { font-size: 10px; }
+  .goal { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; font-weight: 600; }
+  .gbar { flex: 1; height: 8px; border-radius: 4px; background: rgba(17,20,18,.08); overflow: hidden; }
+  .gbar i { display: block; height: 100%; background: var(--aura); border-radius: 4px; }
+  .dewy-tip { position: absolute; width: 58px; height: 64px; right: 14px; top: -46px; }
+  .dewy-big { width: 150px; height: 168px; animation: hop 1.6s ease-in-out infinite; }
+  @keyframes hop { 50% { transform: translateY(-10px); } }
+  .streak-num b { font-weight: 200; font-size: 58px; letter-spacing: -0.04em; line-height: 1; display: block; margin-top: 4px; }
+  .streak-num span { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.9; }
+  .dewgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .dewgrid div { background: #fff; border-radius: 28px; padding: 14px 10px 12px; text-align: center; font-size: 13px; color: var(--mist); box-shadow: 0 14px 30px -24px rgba(17,20,18,.4); }
+  .dewgrid svg { width: 86px; height: 96px; display: block; margin: 0 auto 4px; }
+  .bubble { display: flex; gap: 12px; align-items: center; background: var(--ink); color: #fff; border-radius: 26px; padding: 12px 14px; margin-top: 14px; }
+  .bubble svg { width: 48px; height: 54px; flex: none; }
+  .bubble b { display: block; font-size: 15px; }
+  .bubble span { font-size: 13px; color: rgba(255,255,255,.7); }
+  .league { background: #fff; border-radius: var(--r); padding: 6px; margin-top: 16px; box-shadow: 0 18px 40px -26px rgba(17,20,18,.35); }
+  .lrow { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 24px; font-size: 15px; }
+  .lrow b { font-weight: 500; flex: 1; }
+  .lrow span:last-child { font-variant-numeric: tabular-nums; color: var(--mist); }
+  .lrow .rk { width: 28px; height: 28px; border-radius: 50%; background: #eef1ee; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .lrow.you { background: var(--ink); color: #fff; }
+  .lrow.you .rk { background: var(--aura); color: #fff; }
+  .lrow.you span:last-child { color: #fff; }
+  .bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .bgrid .b { background: #fff; border-radius: 24px; padding: 12px 6px; text-align: center; font-size: 12px; color: var(--mist); box-shadow: 0 14px 30px -24px rgba(17,20,18,.4); }
+  .bgrid .b.on { color: var(--ink); font-weight: 500; }
+  .bgrid i { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; font-style: normal; font-size: 20px; font-weight: 700; color: #fff; background: #e6ebe7; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  .bgrid .b:not(.on) i { color: #b3beb7; }
+</style>
+</head>
+<body>
+<section class="intro">
+  <h1>Daily <b>Ritual</b>, redesigned</h1>
+  <p>Light and airy, like your references: pearl backgrounds, huge thin-and-bold type, big soft cards, frosted glass and glossy green “done” pills. The one signature is the <b>aura</b>, a soft glow that fills as you complete your day, and turns into the full-screen reward when you finish a ritual. Rewards work like Duolingo’s: a glow streak, daily quests, levels and badges, never punishment.</p>
+  <div class="tokens">
+    <span class="tok"><i style="background:#f1f1f4;box-shadow:inset 0 0 0 1px #ddd"></i>Pearl #F1F1F4</span>
+    <span class="tok"><i style="background:#121214"></i>Ink #121214</span>
+    <span class="tok"><i style="background:linear-gradient(135deg,#ffb27a,#f06fa5,#9b7bf2)"></i>Aura gradient</span>
+    <span class="tok"><i style="background:#46b37a"></i>Dew (done) #46B37A</span>
+    <span class="tok"><i style="background:#ff9f6b"></i>Morning</span>
+    <span class="tok"><i style="background:#6d6af2"></i>Night</span>
+    <span class="tok"><i style="background:#3fb8d6"></i>Health</span>
+    <span class="tok" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:16px">Instrument Serif</span>
+    <span class="tok" style="font-weight:200">Urbanist <b style="font-weight:700">Thin + Bold</b></span>
+  </div>
+</section>
+
+<!-- ROW 1: onboarding -->
+<div class="row">
+  <div class="shot">
+    <div class="phone"><div class="scr grain">
+      <div class="ob-art"></div>
+      <div class="status" style="position:relative;color:#fff"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="ob">
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+        <div class="word serif"><i>Your</i><i>glow,</i><i>daily.</i></div>
+        <p>A calm skin, hair and body ritual that fits your day, wherever you are.</p>
+        <div class="slide glass"><span class="knob"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="chev">Slide to begin ›››</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Welcome.</b> Full-bleed living aura with grain, editorial serif, and one slide to begin. Three short slides, swipeable.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="progress-top"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="q-title">How does your skin <b>usually feel?</b></div>
+        <div style="color:var(--mist);font-size:15px">We use this to build your starting ritual. You can change everything later.</div>
+        <div class="opt"><span class="sw" style="background:linear-gradient(135deg,#fde2c9,#ffc39b)"></span><span><b>Dry or tight</b><small>Flaky patches, needs comfort</small></span><span class="tick"></span></div>
+        <div class="opt on"><span class="sw" style="background:linear-gradient(135deg,#e4e0ff,#b9adff)"></span><span><b>Combination</b><small>Shiny T-zone, normal cheeks</small></span><span class="tick"><svg viewBox="0 0 24 24" width="13" height="13" stroke="#fff" stroke-width="2.6" fill="none"><path d="M5 12l5 5 9-10"/></svg></span></div>
+        <div class="opt"><span class="sw" style="background:linear-gradient(135deg,#d8f3e6,#96dcb9)"></span><span><b>Oily</b><small>Shine by midday, breakouts</small></span><span class="tick"></span></div>
+        <div class="opt"><span class="sw" style="background:linear-gradient(135deg,#fde0ec,#f7a9c9)"></span><span><b>Sensitive</b><small>Redness, stings easily</small></span><span class="tick"></span></div>
+      </div>
+      <div class="pad" style="position:absolute;left:0;right:0;bottom:40px"><div class="btn">Continue</div></div>
+    </div></div>
+    <div class="cap"><b>Personal setup.</b> Five quick taps: skin type, goals, wash days, routine size, reminders. Progress dashes on top.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="eyebrow">Built for combination skin · glow goal</div>
+        <div class="h-thin">Your ritual</div>
+        <div class="h-bold">is ready.</div>
+        <div style="height:18px"></div>
+        <div class="stack">
+          <div class="card"><div class="head"><span class="ic">☀︎</span><b>Morning<br/>ritual</b></div><div class="meta">Every day · about 6 min</div><div class="big"><span class="num">6<small> steps</small></span></div></div>
+          <div class="card night"><div class="head"><span class="ic">☾</span><b>Night<br/>ritual</b></div><div class="meta">Every day · about 9 min</div><div class="big"><span class="num">8<small> steps</small></span></div></div>
+        </div>
+        <div class="steps" style="margin-top:16px">
+          <div class="step"><span class="chk on"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Daily reminders</b><small>08:30 and 22:30, your local time</small></span></div>
+          <div class="step"><span class="chk on"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Sun and UV where you are</b><small>From your location</small></span></div>
+        </div>
+      </div>
+      <div class="pad" style="position:absolute;left:0;right:0;bottom:40px"><div class="slide"><span class="knob"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="chev">Start my first day ›››</span></div></div>
+    </div></div>
+    <div class="cap"><b>The reveal.</b> Their plan as two cards, permissions already explained, then a slide into the guided first day.</div>
+  </div>
+</div>
+
+<!-- ROW 2: today + tutorial + routine -->
+<div class="row">
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="top"><span class="logo">dr</span><span class="icons"><span class="ibtn"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20h4"/></svg></span><span class="ibtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg></span></span></div>
+        <div class="eyebrow">Today is Sunday, 25 October</div>
+        <div class="h-thin">Good evening,</div>
+        <div class="h-bold">Devil.</div>
+        <div class="chips"><span class="chip dark">🔥 13-day glow</span><span class="chip">◆ 140 / 200 XP today</span></div>
+        <div class="aura-wrap">
+          <div class="aura"></div>
+          <svg class="aura-ring" viewBox="0 0 188 188"><circle cx="94" cy="94" r="90" fill="none" stroke="rgba(18,18,20,0.08)" stroke-width="2"/><circle cx="94" cy="94" r="90" fill="none" stroke="#121214" stroke-width="2" stroke-linecap="round" stroke-dasharray="350 566" transform="rotate(-90 94 94)"/></svg>
+          <div class="aura-num"><b>62</b><sup>%</sup><span>Today’s glow</span></div>
+        </div>
+        <div class="next" style="margin-top:4px"><div class="lbl">Up next · Night</div><h4>Face wash</h4><p>CeraVe Hydrating Cleanser · in the shower</p>
+          <div class="slide"><span class="knob"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="chev">Slide to mark done ›››</span></div></div>
+        <div class="sect"><h3>Rituals</h3><a>3 today</a></div>
+        <div class="stack">
+          <div class="card night"><div class="head"><span class="ic">☾</span><b>Night</b></div><div class="meta">Wash night · 4 left</div><div class="big"><span class="num">3<small>/7</small></span><span class="ghost-pill">Open</span></div></div>
+          <div class="card"><div class="head"><span class="ic">☀︎</span><b>Morning</b></div><div class="meta">Finished at 09:52</div><div class="big"><span class="num">9<small>/9</small></span><span class="done-pill">✓ Done</span></div></div>
+        </div>
+      </div>
+      <div class="dock"><span class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5"/><path d="M8 20h8"/></svg></span><span><svg viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="3"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span></div>
+    </div></div>
+    <div class="cap"><b>Today.</b> Greeting in thin + bold, the breathing aura shows the day’s glow, then “Up next” with slide-to-done. Ritual cards follow as you scroll.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="top"><span class="ibtn"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="chip">Wash night</span></div>
+        <div class="eyebrow">Night ritual · 3 of 7</div>
+        <div class="h-thin">Wind</div>
+        <div class="h-bold">down.</div>
+        <div class="steps">
+          <div class="step done"><span class="chk on"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Brush teeth</b><small>Marvis · 22:41</small></span><span class="xp">+10</span></div>
+          <div class="step done"><span class="chk on"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Shower</b><small>Bar soap · 22:48</small></span><span class="xp">+10</span></div>
+          <div class="step done"><span class="chk on"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><b>Shampoo</b><small>L’Oréal Scalp Advanced</small></span><span class="xp">+10</span></div>
+          <div class="step"><span class="chk"></span><span><b>Face wash</b><small>CeraVe Hydrating · 10% left</small></span><span class="xp">+10</span></div>
+          <div class="step"><span class="chk"></span><span><b>Face exfoliant</b><small>Paula’s Choice 8% AHA</small></span><span class="xp">+10</span></div>
+          <div class="step"><span class="chk"></span><span><b>Face cream</b><small>Bioderma Atoderm</small></span><span class="xp">+10</span></div>
+        </div>
+      </div>
+      <div class="pad" style="position:absolute;left:0;right:0;bottom:40px"><div class="slide"><span class="knob"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="chev">Slide when all done ›››</span></div></div>
+    </div></div>
+    <div class="cap"><b>A ritual.</b> One clean list, tap the circle to tick (glossy green + light haptic). The slide finishes the ritual and fires the reward.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="top"><span class="logo">dr</span><span class="icons"><span class="ibtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg></span></span></div>
+        <div class="eyebrow">Today is Sunday, 25 October</div>
+        <div class="h-thin">Good morning,</div>
+        <div class="h-bold">Devil.</div>
+        <div style="height:16px"></div>
+        <div class="next"><div class="lbl">Up next · Morning</div><h4>Face sunscreen</h4><p>Beauty of Joseon SPF 50+ · two finger-lengths</p>
+          <div class="slide"><span class="knob"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span class="chev">Slide to mark done ›››</span></div></div>
+      </div>
+      <div class="spot" style="left:22px;right:22px;top:268px;height:178px"></div>
+      <div class="tip" style="top:478px"><b>Your next step lives here</b><p>Slide to mark it done. The next one appears on its own, so you never have to scroll to find your place.</p><div class="row2"><span>2 of 4</span><span>Try it</span></div></div>
+    </div></div>
+    <div class="cap"><b>Interactive tutorial.</b> On the first day, four spotlights: up next, tick a step, water, your streak. The user actually does each one; it moves on when they do.</div>
+  </div>
+</div>
+
+<!-- ROW 3: reward + progress + skin -->
+<div class="row">
+  <div class="shot">
+    <div class="phone"><div class="scr grain">
+      <div class="celebrate">
+        <div class="confetti"><i style="left:60px;top:120px;transform:rotate(20deg)"></i><i style="left:300px;top:150px;transform:rotate(-30deg)"></i><i style="left:120px;top:220px;transform:rotate(60deg)"></i><i style="left:270px;top:240px;transform:rotate(10deg)"></i><i style="left:40px;top:330px;transform:rotate(-50deg)"></i><i style="left:330px;top:330px;transform:rotate(40deg)"></i></div>
+        <div class="flame"><div><b>13</b><span>day glow</span></div></div>
+        <h2>Night ritual<b>complete.</b></h2>
+        <p>Your streak is safe until tomorrow night.</p>
+        <div class="rewards"><div class="reward"><b>+70</b><span>glow points</span></div><div class="reward"><b>2/3</b><span>daily quests</span></div></div>
+        <div class="week"><i class="on">M</i><i class="on">T</i><i class="on">W</i><i class="on">T</i><i class="on">F</i><i class="on">S</i><i class="on">S</i></div>
+      </div>
+      <div class="cbtn">Continue</div>
+    </div></div>
+    <div class="cap"><b>The reward.</b> After the slide: the aura takes over, streak counts up, points and quests tick, the week fills in. Haptic success. About two seconds, tap to skip.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="eyebrow">Progress · October</div>
+        <div class="h-thin">Keep the</div>
+        <div class="h-bold">glow going.</div>
+        <div class="level">
+          <div class="lv"><svg viewBox="0 0 74 74" width="74" height="74"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset=".55" stop-color="#f06fa5"/><stop offset="1" stop-color="#9b7bf2"/></linearGradient></defs><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle cx="37" cy="37" r="32" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="140 201" transform="rotate(-90 37 37)"/><text x="37" y="43" text-anchor="middle" fill="#fff" font-size="18" font-family="Urbanist" font-weight="300">4</text></svg></div>
+          <div style="flex:1"><b>Bloom · level 4</b><small>260 points to Radiant</small><div class="bar"><i style="width:70%"></i></div></div>
+        </div>
+        <div class="cal"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">Glow streak</b><span style="color:var(--mist);font-size:13px">🛡 1 shield</span></div>
+          <div class="g"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>
+            <i class="on">5</i><i class="on">6</i><i class="on">7</i><i class="sh">8</i><i class="on">9</i><i class="on">10</i><i class="on">11</i>
+            <i class="on">12</i><i class="on">13</i><i class="on">14</i><i class="on">15</i><i class="on">16</i><i class="on">17</i><i class="on">18</i>
+            <i class="on">19</i><i class="on">20</i><i class="on">21</i><i class="on">22</i><i class="on">23</i><i class="on">24</i><i>25</i></div></div>
+        <div class="badges"><div class="badge"><div class="md" style="background:#fff1e6">☀︎</div>SPF week</div><div class="badge"><div class="md" style="background:#e8f7ff">💧</div>Hydrated</div><div class="badge"><div class="md" style="background:#f1edff">☾</div>Night owl</div></div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Progress.</b> Level with a name (Dew → Bud → Bloom → Radiant → Luminous), the streak calendar with shields, a few badges. Trends and month stay one tap deeper.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="eyebrow">Skin · check-in every 3 days</div>
+        <div class="h-thin">How’s your</div>
+        <div class="h-bold">skin today?</div>
+        <div class="face">
+          <svg viewBox="0 0 230 280" fill="none" stroke="rgba(18,18,20,.35)" stroke-width="1.2"><ellipse cx="115" cy="140" rx="82" ry="108"/><path d="M115 32v216M40 120h150M58 190c18 20 96 20 114 0" stroke-dasharray="3 5"/><g fill="#fff" stroke="none"><circle cx="78" cy="100" r="3"/><circle cx="152" cy="100" r="3"/><circle cx="115" cy="150" r="3"/><circle cx="90" cy="190" r="3"/><circle cx="140" cy="190" r="3"/><circle cx="115" cy="60" r="3"/></g></svg>
+          <div style="position:absolute;left:14px;top:14px" class="chip">Last: 3 days ago</div>
+        </div>
+        <div class="scorepill"><span>Clarity</span><span class="v"><i style="width:78%"></i><span>4 / 5</span></span></div>
+        <div class="scorepill"><span>Hydration</span><span class="v"><i style="width:62%"></i><span>3 / 5</span></span></div>
+        <div class="scorepill"><span>Calm</span><span class="v"><i style="width:86%"></i><span>4 / 5</span></span></div>
+        <div style="height:12px"></div><div class="btn">Start check-in · +30</div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Skin.</b> Line-art face guide instead of stock faces, scores as soft pills like your second reference, one clear button. Check-ins earn points too.</div>
+  </div>
+</div>
+
+
+<!-- ROW 5: rewards -->
+<div class="row">
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="eyebrow">This week</div>
+        <div class="h-thin">Glow</div><div class="h-bold">league.</div>
+        <div class="league">
+          <div class="lrow you"><span class="rk">1</span><b>This week</b><span>1,120 XP</span></div>
+          <div class="lrow"><span class="rk">2</span><b>Best week (Oct 12)</b><span>1,040 XP</span></div>
+          <div class="lrow"><span class="rk">3</span><b>Last week</b><span>860 XP</span></div>
+          <div class="lrow"><span class="rk">4</span><b>4-week average</b><span>790 XP</span></div>
+        </div>
+        <div class="sect"><h3>Daily quests</h3><a>resets at midnight</a></div>
+        <div class="steps" style="margin-top:0">
+          <div class="quest"><svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#e3e8e4" stroke-width="4"/><circle cx="15" cy="15" r="12" fill="none" stroke="#49b37c" stroke-width="4" stroke-dasharray="76 76" transform="rotate(-90 15 15)"/></svg>Finish your morning ritual<span class="xp">+30</span></div>
+          <div class="quest"><svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#e3e8e4" stroke-width="4"/><circle cx="15" cy="15" r="12" fill="none" stroke="#f29abe" stroke-width="4" stroke-dasharray="45 76" transform="rotate(-90 15 15)"/></svg>Drink 2 L before 6 pm<span class="xp">+20</span></div>
+          <div class="quest"><svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#e3e8e4" stroke-width="4"/></svg>Reapply SPF once<span class="xp">+20</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>League and quests.</b> You race your own past weeks (no strangers, no pressure), and three fresh quests a day give a reason to open the app.</div>
+  </div>
+
+  <div class="shot">
+    <div class="phone"><div class="scr">
+      <div class="status"><span>9:41</span><span class="pill"></span><span>●●●</span></div>
+      <div class="pad">
+        <div class="eyebrow">Badges · 9 of 24</div>
+        <div class="h-thin">Your</div><div class="h-bold">collection.</div>
+        <div class="bgrid">
+          <div class="b on"><i style="background:linear-gradient(135deg,#ffd9bf,#ffb27a)">☀︎</i>Early bird</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#e2ddff,#ad9ff0)">☾</i>Night owl</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#d6f1ff,#7fc8ee)">💧</i>Hydrated</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#fff0c9,#f2c14e)">🛡</i>SPF week</div>
+          <div class="b on"><i style="background:var(--aura)">7</i>7-day glow</div>
+          <div class="b on"><i style="background:var(--aura)">14</i>14-day glow</div>
+          <div class="b"><i>30</i>30-day glow</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#fde0ec,#f29abe)">◐</i>First check-in</div>
+          <div class="b"><i>✦</i>Perfect week</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#d9eadf,#7fa48e)">▮</i>Shelf keeper</div>
+          <div class="b on"><i style="background:linear-gradient(135deg,#dfe7ff,#8ea7f0)">✈︎</i>Jet-set glow</div>
+          <div class="b"><i>↺</i>Comeback</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Badges.</b> 24 to collect: streak milestones, early bird, night owl, SPF, hydration, check-ins, travel, perfect week, comeback. Each unlock gets its own little moment.</div>
+  </div>
+</div>
+
+<!-- ROW 4: website -->
+<div class="row">
+  <div class="shot">
+    <div class="web">
+      <div class="bar2"><i></i><i></i><i></i></div>
+      <div class="wnav"><span class="logo">Daily Ritual</span><nav><span>How it works</span><span>Privacy</span><span>Support</span><span style="color:var(--ink);font-weight:600">Sign in</span></nav></div>
+      <div class="whero">
+        <div>
+          <h1>Your <em>glow,</em><br/><b>every day.</b></h1>
+          <p>A calm skin, hair and health ritual for iPhone and iPad. Tick your steps, keep your glow streak, and see your skin change over time. Free, private, open source.</p>
+          <div class="wbtns"><span class="a">Get it on the App Store</span><span class="b">Open the web app</span></div>
+        </div>
+        <div class="wart grain">
+          <div class="ob-art"></div>
+          <div class="card" style="left:40px;top:70px;width:250px"><div class="head"><span class="ic">☀︎</span><b>Morning</b></div><div class="meta">Finished at 09:52</div><div class="big"><span class="num">9<small>/9</small></span><span class="done-pill">✓ Done</span></div></div>
+          <div class="card night" style="left:150px;top:270px;width:250px"><div class="head"><span class="ic">☾</span><b>Night</b></div><div class="meta">Wash night · 4 left</div><div class="big"><span class="num">3<small>/7</small></span><span class="ghost-pill">Open</span></div></div>
+        </div>
+      </div>
+      <div class="wfeat">
+        <div><b>Rituals, not reminders</b><p>Morning, night and health, in your order with your products. Tick, slide, done.</p></div>
+        <div><b>A streak worth keeping</b><p>Daily quests, glow points and levels. Shields cover the odd missed day.</p></div>
+        <div><b>Private by design</b><p>Works without an account. Photos never leave your phone. AI runs on-device.</p></div>
+      </div>
+    </div>
+    <div class="cap" style="max-width:760px"><b>Website and web app.</b> Same pearl, type and cards. The signed-in web app uses the Today layout above, with the aura and ritual cards side by side on wide screens.</div>
+  </div>
+</div>
+</body>
+</html>

@@ -7,8 +7,9 @@ import { parseKey } from '@/logic/dates';
 import { ANGLES, METRICS, WORD, type Angle, type Checkin } from '@/skin/model';
 import { checkinPhotoUri } from '@/skin/photos';
 import { colors, font, radius, onPhoto } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
-const fmt = (k: string) => parseKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const fmt = (k: string) => parseKey(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 
 /** Side-by-side photos of 2–3 check-ins at one angle, with a score-change table. */
 export function Compare({ checkins }: { checkins: Checkin[] }) {
@@ -28,18 +29,18 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
   return (
     <Card style={{ gap: 12 }}>
       <View>
-        <T variant="h2">Compare</T>
-        <T variant="sub">Pick 2 or 3 check-ins</T>
+        <T variant="h2">{tr('Compare')}</T>
+        <T variant="sub">{tr('Pick 2 or 3 check-ins')}</T>
       </View>
       <View style={styles.row}>
         <Button
-          label="Latest vs previous"
+          label={tr('Latest vs previous')}
           kind="line"
           small
           onPress={() => setPick([checkins[1].id, checkins[0].id])}
         />
         <Button
-          label="First vs latest"
+          label={tr('First vs latest')}
           kind="line"
           small
           onPress={() => setPick([checkins[checkins.length - 1].id, checkins[0].id])}
@@ -53,7 +54,7 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
             accessibilityState={{ checked: angle === a }}
             onPress={() => setAngle(a)}
             style={[styles.segBtn, angle === a && { backgroundColor: colors.text }]}>
-            <Text style={[styles.segText, angle === a && { color: colors.bg }]}>{label}</Text>
+            <Text style={[styles.segText, angle === a && { color: colors.bg }]}>{tr(label)}</Text>
           </Pressable>
         ))}
       </View>
@@ -86,11 +87,11 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
                   accessibilityLabel={`${angle} photo, ${fmt(c.date)}`}
                 />
               ) : (
-                <Text style={styles.none}>no {angle} photo</Text>
+                <Text style={styles.none}>{tr('no {angle} photo', { angle })}</Text>
               )}
               <View style={styles.dt}>
                 <Text style={styles.dtText}>
-                  {i === 0 ? 'Before · ' : ''}
+                  {i === 0 ? tr('Before · ') : ''}
                   {fmt(c.date)}
                 </Text>
               </View>
@@ -100,19 +101,18 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
       </View>
 
       <T variant="sub" style={{ fontSize: 12.5 }}>
-        Light, angle and camera change how skin looks more than a few days of routine do. Trust the trend over many
-        check-ins, not one pair.
+        {tr('Light, angle and camera change how skin looks more than a few days of routine do. Trust the trend over many check-ins, not one pair.')}
       </T>
 
       <View style={styles.table}>
         <View style={styles.tr}>
-          <Text style={[styles.th, { flex: 1.2 }]}>Score</Text>
+          <Text style={[styles.th, { flex: 1.2 }]}>{tr('Score')}</Text>
           {chosen.map((c) => (
             <Text key={c.id} style={styles.th}>
               {fmt(c.date)}
             </Text>
           ))}
-          <Text style={[styles.th, { flex: 1.2 }]}>Change</Text>
+          <Text style={[styles.th, { flex: 1.2 }]}>{tr('Change')}</Text>
         </View>
         {METRICS.map(([m, label]) => {
           const a = first.scores[m];
@@ -120,7 +120,7 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
           const d = a && b ? b - a : null;
           return (
             <View key={m} style={styles.tr}>
-              <Text style={[styles.td, { flex: 1.2, color: colors.text }]}>{label}</Text>
+              <Text style={[styles.td, { flex: 1.2, color: colors.text }]}>{tr(label)}</Text>
               {chosen.map((c) => (
                 <Text key={c.id} style={styles.td}>
                   {c.scores[m] ? `${c.scores[m]} · ${WORD[c.scores[m]]}` : '–'}
@@ -133,7 +133,7 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
                   d != null && d > 0 && { color: colors.sage },
                   d != null && d < 0 && { color: colors.empty },
                 ]}>
-                {d == null ? '–' : d > 0 ? `+${d} better` : d < 0 ? `${d} worse` : 'same'}
+                {d == null ? '–' : d > 0 ? tr('+{d} better', { d }) : d < 0 ? `${d} worse` : 'same'}
               </Text>
             </View>
           );
@@ -143,7 +143,7 @@ export function Compare({ checkins }: { checkins: Checkin[] }) {
         <View style={styles.grid}>
           {chosen.map((c) => (
             <T key={c.id} variant="sub" style={{ flex: 1, fontSize: 12.5 }}>
-              {c.note}
+              {tr(c.note)}
             </T>
           ))}
         </View>

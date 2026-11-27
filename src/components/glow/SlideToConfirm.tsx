@@ -22,17 +22,18 @@ import Animated, {
 
 import { Icon } from '@/components/bits';
 import { AURA, DEW, font } from '@/theme/tokens';
+import { isRTL, tr } from '@/i18n';
 
 type SV = SharedValue<number>;
 
 /** Drag the knob; past 82% of the track it confirms, otherwise it springs back. */
-function makeResponder(x: SV, max: SV, latest: RefObject<() => void>) {
+function makeResponder(x: SV, max: SV, latest: RefObject<() => void>, dir: number) {
   const back = () => x.set(withSpring(0, { damping: 16, stiffness: 220 }));
   return PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
     onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_, g) => x.set(Math.max(0, Math.min(max.get(), g.dx))),
+    onPanResponderMove: (_, g) => x.set(Math.max(0, Math.min(max.get(), dir * g.dx))),
     onPanResponderRelease: () => {
       const m = max.get();
       if (m > 0 && x.get() > m * 0.82) {
@@ -83,11 +84,13 @@ export function SlideToConfirm({
   });
 
   // PanResponder rather than a gesture-handler gesture: it claims horizontal drags inside the page's ScrollView.
+  // Right to left the knob starts on the right and slides leftwards.
+  const dir = isRTL() ? -1 : 1;
   // makeResponder only reads `latest` inside touch handlers, never during render.
   // eslint-disable-next-line react-hooks/refs
-  const [pan] = useState(() => makeResponder(x, max, latest));
+  const [pan] = useState(() => makeResponder(x, max, latest, dir));
 
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: dir * x.value }] }));
   const text = useAnimatedStyle(() => ({
     opacity: max.value ? interpolate(x.value, [0, max.value * 0.6], [1, 0], 'clamp') : 1,
   }));
@@ -103,7 +106,7 @@ export function SlideToConfirm({
       accessible
       accessibilityRole="button"
       accessibilityLabel={label.replace(/^Slide to /, '')}
-      accessibilityHint="Double-tap to confirm"
+      accessibilityHint={tr('Double-tap to confirm')}
       accessibilityActions={[{ name: 'activate', label: label.replace(/^Slide to /, '') }]}
       onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && latest.current()}>
       {glass ? null : (
@@ -111,7 +114,7 @@ export function SlideToConfirm({
       )}
       <Animated.View style={[styles.labelWrap, text]} pointerEvents="none">
         <Text style={styles.label}>
-          {label} <Text style={styles.chev}>›››</Text>
+          {tr(label)} <Text style={styles.chev}>›››</Text>
         </Text>
       </Animated.View>
       <Animated.View style={[styles.knob, knob]} hitSlop={10} {...pan.panHandlers}>

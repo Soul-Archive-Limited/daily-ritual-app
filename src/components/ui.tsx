@@ -1,6 +1,6 @@
 import { Host, Picker, Text as SwiftText } from '@expo/ui/swift-ui';
 import { pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
-import { SymbolView, type SFSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -14,6 +14,9 @@ import {
 } from 'react-native';
 
 import { colors, font, onPhoto, radius, space } from '@/theme/tokens';
+
+import { Icon } from './bits';
+import { tr } from '@/i18n';
 
 type Variant = 'body' | 'label' | 'sub' | 'h2' | 'title' | 'display' | 'thin' | 'big' | 'mono' | 'eyebrow';
 
@@ -119,16 +122,8 @@ export function Button({
         },
         style,
       ]}>
-      {icon ? (
-        <SymbolView
-          name={icon}
-          size={small ? 13 : 15}
-          tintColor={fg}
-          weight="semibold"
-          style={{ width: small ? 13 : 15, height: small ? 13 : 15 }}
-        />
-      ) : null}
-      <Text style={[styles.btnText, small && { fontSize: 13.5 }, { color: fg }]}>{label}</Text>
+      {icon ? <Icon name={icon} size={small ? 13 : 15} color={fg} /> : null}
+      <Text style={[styles.btnText, small && { fontSize: 13.5 }, { color: fg }]}>{tr(label)}</Text>
     </Pressable>
   );
 }
@@ -152,7 +147,7 @@ export function Seg<V extends string | number>({
       <Picker<V> label={label} selection={value} onSelectionChange={onChange} modifiers={[pickerStyle('segmented')]}>
         {options.map(([v, text]) => (
           <SwiftText key={String(v)} modifiers={[tag(v)]}>
-            {text}
+            {tr(text)}
           </SwiftText>
         ))}
       </Picker>

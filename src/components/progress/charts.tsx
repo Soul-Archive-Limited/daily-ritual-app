@@ -13,9 +13,10 @@ import { mono, nearest } from '@/components/charts/mono';
 import { parseKey } from '@/logic/dates';
 import { pct } from '@/logic/progress';
 import { colors, font, usePalette } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 export const fmtDay = (k: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
-  parseKey(k).toLocaleDateString('en-GB', o);
+  parseKey(k).toLocaleDateString(locale(), o);
 
 /** Width from layout + touch-to-read the nearest x. The reading clears shortly after the finger lifts. */
 export function useReader() {
@@ -87,13 +88,21 @@ export function TrendChart({
   const showLabel = (i: number) => i === n - 1 || (i % step === 0 && n - 1 - i >= step * 0.6);
   const xs = keys.map((_, i) => X(i));
   const latest = avg7[n - 1];
+  // For VoiceOver: the last seven days as words, since the dots can't be read.
+  const recent = keys
+    .map((k, i) => [k, vals[i]] as const)
+    .slice(-7)
+    .map(([k, v]) => `${parseKey(k).toLocaleDateString(locale(), { weekday: 'short' })} ${v == null ? tr('not logged') : `${pct(v)}%`}`)
+    .join(', ');
 
   return (
     <View
       onLayout={onLayout}
       style={{ height: H, marginTop: 10 }}
       {...bind(xs)}
-      accessibilityLabel={`Seven-day average of steps done${latest != null ? `, now ${pct(latest)}%` : ''}`}>
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={tr('Seven-day average of steps done{v}. Last seven days: {recent}.', { v: latest != null ? `, now ${pct(latest)}%` : '', recent })}>
       {w ? (
         <Svg width={w} height={H}>
           <Defs>
@@ -142,7 +151,7 @@ export function TrendChart({
                 textAnchor={n < 2 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}
                 fontSize={10}
                 fill={colors.dim}>
-                {k === today ? 'Today' : fmtDay(k)}
+                {k === today ? tr('Today') : fmtDay(k)}
               </SvgText>
             ) : null,
           )}
@@ -151,8 +160,8 @@ export function TrendChart({
       {sel != null ? (
         <Tip x={xs[sel]} y={Y(avg7[sel] ?? 0)} w={w}>
           <Text style={tipStyles.title}>{fmtDay(keys[sel], { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
-          <Text style={tipStyles.text}>That day: {vals[sel] == null ? '–' : `${pct(vals[sel]!)}%`}</Text>
-          <Text style={tipStyles.text}>7-day average: {avg7[sel] == null ? '–' : `${pct(avg7[sel]!)}%`}</Text>
+          <Text style={tipStyles.text}>{tr('That day: {v}', { v: vals[sel] == null ? '–' : `${pct(vals[sel]!)}%` })}</Text>
+          <Text style={tipStyles.text}>{tr('7-day average: {v}', { v: avg7[sel] == null ? '–' : `${pct(avg7[sel]!)}%` })}</Text>
         </Tip>
       ) : null}
     </View>

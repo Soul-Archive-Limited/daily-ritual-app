@@ -17,14 +17,17 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/bits';
+import { playPerfectDay } from '@/components/sound';
 import { Medal } from '@/components/glow/Medal';
 import { Lune } from '@/components/Lune';
 import { useRewards } from '@/data/useRewards';
 import { useStore } from '@/data/store';
 import { addDays, parseKey, todayKey } from '@/logic/dates';
-import { LEVELS, UNLOCKS } from '@/logic/rewards';
+import { rankOf, UNLOCKS } from '@/logic/rewards';
+import { Avatar } from '@/components/Avatar';
 import { streakCalc } from '@/logic/scoring';
 import { AURA, font, SLOTS } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const PIECES = ['#FFFFFF', '#FFE3C9', '#FFD1E6', '#E2D9FF', '#FFFFFF', '#C9F2DA'];
 
@@ -66,12 +69,19 @@ export default function Celebrate() {
   const t = todayKey();
   const streak = useMemo(() => (s ? streakCalc(s.config, s.steps, s.days, t) : null), [s, t]);
 
+  const playChime = kind === 'ritual' && !!r && r.today.info.total > 0 && r.today.info.p >= 1 && s?.config.sounds !== false;
+  useEffect(() => {
+    if (playChime) void playPerfectDay();
+  }, [playChime]);
+
   if (!r || !streak) return null;
   const today = r.today;
   const perfect = kind === 'ritual' && today.info.total > 0 && today.info.p >= 1;
   const slotName = SLOTS.find((x) => x.id === slot)?.name ?? 'Ritual';
   const badge = kind === 'badge' ? r.badges.find((b) => b.id === id) : undefined;
-  const nextLevel = LEVELS[r.level.n] ?? `${r.level.name} +1`;
+  const rank = rankOf(r.level.n);
+  const nextLevel = rankOf(r.level.n + 1).name;
+  const newTier = r.level.n === 1 || rankOf(r.level.n - 1).tier.id !== rank.tier.id;
 
   // This week, Monday to Sunday: a filled dot for every day that counted.
   const mon = addDays(t, -((parseKey(t).getDay() + 6) % 7));
@@ -85,23 +95,24 @@ export default function Celebrate() {
   const [thin, bold, line] =
     kind === 'level'
       ? [
-          `Level ${r.level.n}`,
-          `${r.level.name}.`,
+          newTier ? tr('New rank') : tr('Ranked up'),
+          `${rank.name}.`,
           (() => {
             const u = UNLOCKS.find((x) => x.level === r.level.n);
-            return u
-              ? `You unlocked the ${u.name}${u.kind === 'outfit' ? ' for Lune' : ''}. Find it in Rewards.`
-              : `Your glow grew. Next up: ${nextLevel}.`;
+            const extra = u ? tr('Unlocked: {name}. ', { name: u.name }) : '';
+            return newTier
+              ? tr('{extra}Your avatar now wears the {name} frame, so friends can see it.', { extra, name: rank.tier.name })
+              : tr('{extra}Next up: {nextLevel}.', { extra, nextLevel });
           })(),
         ]
       : kind === 'badge' && badge
-        ? ['New badge', `${badge.name}.`, badge.desc]
+        ? [tr('New badge'), `${badge.name}.`, badge.desc]
         : perfect
-          ? ['Perfect', 'day.', 'Every step, done. Lune is doing a happy dance.']
+          ? ['Perfect', 'day.', tr('Every step, done. Lune is doing a happy dance.')]
           : [
               `${slotName} ritual`,
               'done.',
-              streak.todayGood ? 'Today counts for your streak.' : 'Nicely done. Keep the glow going.',
+              streak.todayGood ? tr('Today counts for your streak.') : tr('Nicely done. Keep the glow going.'),
             ];
 
   return (
@@ -111,17 +122,19 @@ export default function Celebrate() {
 
       <View style={[styles.body, { paddingTop: insets.top + 24 }]}>
         <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(12)}>
-          {badge ? (
+          {kind === 'level' ? (
+            <Avatar id={s?.config.look?.outfit} level={r.level.n} size={150} />
+          ) : badge ? (
             <Medal badge={badge} size={132} />
           ) : (
-            <Lune mood="cheer" size={170} label="Lune is celebrating" outfit={s?.config.look?.outfit} />
+            <Lune mood="cheer" size={170} label={tr('Lune is celebrating')} outfit={s?.config.look?.outfit} />
           )}
         </Animated.View>
 
         {kind === 'ritual' && streak.cur > 0 ? (
           <Animated.View entering={reduce ? undefined : FadeIn.delay(200)} style={styles.flame}>
             <CountUp value={streak.cur} style={styles.flameNum} />
-            <Text style={styles.flameLabel}>day glow</Text>
+            <Text style={styles.flameLabel}>{tr('day glow')}</Text>
           </Animated.View>
         ) : null}
 
@@ -136,18 +149,29 @@ export default function Celebrate() {
         </Animated.View>
 
         <Animated.View entering={reduce ? undefined : FadeInDown.delay(380).duration(380)} style={styles.rewards}>
+          {s?.config.calm ? (
+            <View style={styles.reward}>
+              <Text style={styles.rNum}>
+                {today.info.n}/{today.info.total}
+              </Text>
+              <Text style={styles.rLabel}>{tr('steps today')}</Text>
+            </View>
+          ) : (
+            <>
           <View style={styles.reward}>
             <Text style={styles.rNum}>+{today.total}</Text>
-            <Text style={styles.rLabel}>XP today</Text>
+            <Text style={styles.rLabel}>{tr('XP today')}</Text>
           </View>
           <View style={styles.reward}>
             <Text style={styles.rNum}>{quests}/3</Text>
-            <Text style={styles.rLabel}>quests</Text>
+            <Text style={styles.rLabel}>{tr('quests')}</Text>
           </View>
           <View style={styles.reward}>
             <Text style={styles.rNum}>{r.level.n}</Text>
-            <Text style={styles.rLabel}>{r.level.name}</Text>
+            <Text style={styles.rLabel}>{tr(r.level.name)}</Text>
           </View>
+            </>
+          )}
         </Animated.View>
 
         <Animated.View entering={reduce ? undefined : FadeIn.delay(480)} style={styles.week}>
@@ -164,7 +188,7 @@ export default function Celebrate() {
           onPress={() => router.back()}
           accessibilityRole="button"
           style={({ pressed }) => [styles.btn, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
-          <Text style={styles.btnText}>Continue</Text>
+          <Text style={styles.btnText}>{tr('Continue')}</Text>
         </Pressable>
       </View>
     </View>

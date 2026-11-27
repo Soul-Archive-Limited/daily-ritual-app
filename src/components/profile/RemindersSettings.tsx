@@ -4,11 +4,13 @@ import * as Notifications from 'expo-notifications';
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Switch, View } from 'react-native';
 
-import { Button, Card, T } from '@/components/ui';
+import { Button, T } from '@/components/ui';
 import { useStore } from '@/data/store';
+import type { NudgeKind } from '@/db/types';
 import { parseTime } from '@/notifications/plan';
 import { askForNotifications, notificationsAllowed } from '@/notifications/schedule';
 import { colors } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -33,28 +35,28 @@ export function RemindersSettings() {
   }, [on, s.config.reminders, s.days]);
 
   const toggle = async (next: boolean) => {
-    if (!next) return s.updateConfig({ notify: { on: false } });
+    if (!next) return s.updateConfig({ notify: { ...s.config.notify, on: false } });
     const ok = await askForNotifications();
     setAllowed(ok);
-    s.updateConfig({ notify: { on: ok } });
-    if (!ok) s.showToast('Notifications are blocked. Allow them in iPhone Settings.');
+    s.updateConfig({ notify: { ...s.config.notify, on: ok } });
+    if (!ok) s.showToast(tr('Notifications are blocked. Allow them in iPhone Settings.'));
   };
 
   const setTime = (slot: 'am' | 'pm', d: Date) =>
     s.updateConfig({ reminders: { ...s.config.reminders, [slot]: `${pad(d.getHours())}:${pad(d.getMinutes())}` } });
 
   return (
-    <Card>
+    <View>
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
-          <T variant="h2">Reminders</T>
-          <T variant="sub">Only sent if that routine isn’t finished. Local time wherever you are.</T>
+          <T>{tr('Morning and night reminders')}</T>
+          <T variant="sub">{tr('Only sent if that routine isn’t finished. Local time wherever you are.')}</T>
         </View>
         <Switch
           value={on}
           onValueChange={toggle}
           trackColor={{ true: colors.sage, false: colors.card2 }}
-          accessibilityLabel="Reminders"
+          accessibilityLabel={tr('Reminders')}
         />
       </View>
 
@@ -63,10 +65,10 @@ export function RemindersSettings() {
           {(['am', 'pm'] as const).map((slot) => (
             <View key={slot} style={styles.time}>
               <View style={[styles.dot, { backgroundColor: slot === 'am' ? colors.morning : colors.night }]} />
-              <T style={{ flex: 1 }}>{slot === 'am' ? 'Morning' : 'Night'}</T>
+              <T style={{ flex: 1 }}>{slot === 'am' ? tr('Morning') : tr('Night')}</T>
               <Host matchContents>
                 <DatePicker
-                  title={slot === 'am' ? 'Morning reminder' : 'Night reminder'}
+                  title={slot === 'am' ? tr('Morning reminder') : tr('Night reminder')}
                   displayedComponents={['hourAndMinute']}
                   selection={toDate(s.config.reminders[slot])}
                   onDateChange={(d) => setTime(slot, d)}
@@ -82,32 +84,68 @@ export function RemindersSettings() {
         <View style={styles.time}>
           <View style={[styles.dot, { backgroundColor: colors.morning }]} />
           <View style={{ flex: 1 }}>
-            <T>Reapply SPF nudge</T>
-            <T variant="sub">During strong sun, 2 h after you tick sunscreen.</T>
+            <T>{tr('Reapply SPF nudge')}</T>
+            <T variant="sub">{tr('During strong sun, 2 h after you tick sunscreen.')}</T>
           </View>
           <Switch
             value={!!s.config.spfNudge}
             onValueChange={(v) => s.updateConfig({ spfNudge: v })}
             trackColor={{ true: colors.sage, false: colors.card2 }}
-            accessibilityLabel="Reapply SPF nudge"
+            accessibilityLabel={tr('Reapply SPF nudge')}
           />
+        </View>
+      ) : null}
+
+      {on ? (
+        <View style={styles.kinds}>
+          <T variant="label">{tr('Which reminders')}</T>
+          {KINDS.map(([kind, title, sub]) => (
+            <View key={kind} style={styles.time}>
+              <View style={{ flex: 1 }}>
+                <T>{tr(title)}</T>
+                <T variant="sub">{tr(sub)}</T>
+              </View>
+              <Switch
+                value={!s.config.notify?.off?.[kind]}
+                onValueChange={(v) =>
+                  s.updateConfig({
+                    notify: { ...s.config.notify!, off: { ...s.config.notify?.off, [kind]: !v || undefined } },
+                  })
+                }
+                trackColor={{ true: colors.sage, false: colors.card2 }}
+                accessibilityLabel={title}
+              />
+            </View>
+          ))}
+          <View style={styles.time}>
+            <View style={{ flex: 1 }}>
+              <T>{tr('Hide details on the Lock Screen')}</T>
+              <T variant="sub">{tr('Reminders say “a step is still open” instead of naming steps or products.')}</T>
+            </View>
+            <Switch
+              value={!!s.config.notify?.discreet}
+              onValueChange={(v) => s.updateConfig({ notify: { ...s.config.notify!, discreet: v || undefined } })}
+              trackColor={{ true: colors.sage, false: colors.card2 }}
+              accessibilityLabel={tr('Hide details on the Lock Screen')}
+            />
+          </View>
         </View>
       ) : null}
 
       {__DEV__ && on ? (
         <View style={styles.blocked}>
           <T variant="mono">
-            {queued.length} queued · {queued.slice(0, 3).join(', ')}
+            {tr('{length} queued · {slice}', { length: queued.length, slice: queued.slice(0, 3).join(', ') })}
           </T>
           <Button
-            label="Test: night reminder in 5 s"
+            label={tr('Test: night reminder in 5 s')}
             kind="line"
             small
             onPress={() =>
               Notifications.scheduleNotificationAsync({
                 content: {
-                  title: 'Night routine',
-                  body: 'Test reminder. Tap to open Night.',
+                  title: tr('Night routine'),
+                  body: tr('Test reminder. Tap to open Night.'),
                   data: { kind: 'routine', slot: 'pm', date: '' },
                 },
                 trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5 },
@@ -120,16 +158,25 @@ export function RemindersSettings() {
       {on && allowed === false ? (
         <View style={styles.blocked}>
           <T variant="sub" style={{ color: colors.gold }}>
-            Notifications are blocked for Daily Ritual, so nothing will arrive.
+            {tr('Notifications are blocked for Daily Ritual, so nothing will arrive.')}
           </T>
-          <Button label="Open iPhone Settings" kind="line" small onPress={() => Linking.openSettings()} />
+          <Button label={tr('Open iPhone Settings')} kind="line" small onPress={() => Linking.openSettings()} />
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
+const KINDS: [NudgeKind, string, string][] = [
+  ['routine', tr('Morning and night'), tr('At the times above, only if that routine isn’t done.')],
+  ['missed', tr('Forgot a step?'), tr('One nudge about 40 min after your last tick, while it’s still that routine’s time.')],
+  ['streak', tr('Streak saver'), tr('At 21:00 if today doesn’t count yet.')],
+  ['checkin', tr('Skin check-in due'), tr('At the morning time on the day it’s due.')],
+  ['restock', tr('Restock soon'), tr('Once per bottle when it’s running low.')],
+];
+
 const styles = StyleSheet.create({
+  kinds: { marginTop: 18, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   times: { marginTop: 14, borderTopWidth: 1, borderTopColor: colors.line },
   time: {

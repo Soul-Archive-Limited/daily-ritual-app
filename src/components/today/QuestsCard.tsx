@@ -6,6 +6,7 @@ import { QuestRing } from '@/components/glow/QuestRing';
 import { Card, T } from '@/components/ui';
 import type { DayXP } from '@/logic/rewards';
 import { colors, font } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** Today's XP towards the daily goal, and the three daily quests. */
 export function QuestsCard({ day }: { day: DayXP }) {
@@ -15,15 +16,15 @@ export function QuestsCard({ day }: { day: DayXP }) {
       <Pressable
         onPress={() => router.navigate('/progress')}
         accessibilityRole="button"
-        accessibilityLabel={`Daily goal: ${day.total} of ${day.goal} XP. See rewards`}>
+        accessibilityLabel={tr('Daily goal: {total} of {goal} XP. See rewards', { total: day.total, goal: day.goal })}>
         <View style={styles.top}>
-          <T variant="h2">Daily quests</T>
+          <T variant="h2">{tr('Daily quests')}</T>
           <Text style={styles.count}>{done}/3</Text>
         </View>
         <View style={styles.goal}>
           <Text style={styles.xp}>
             {day.total}
-            <Text style={styles.xpOf}> / {day.goal} XP</Text>
+            <Text style={styles.xpOf}>{tr(' / {goal} XP', { goal: day.goal })}</Text>
           </Text>
           <GoalBar p={day.total / day.goal} />
         </View>
@@ -33,10 +34,10 @@ export function QuestsCard({ day }: { day: DayXP }) {
           key={q.id}
           style={[styles.quest, i > 0 && styles.sep]}
           accessible
-          accessibilityLabel={`${q.title}, ${q.done ? 'done' : `${Math.round(q.p * 100)}%`}, ${q.xp} XP`}>
+          accessibilityLabel={tr('{title}, {v}, {xp} XP', { title: q.title, v: q.done ? 'done' : `${Math.round(q.p * 100)}%`, xp: q.xp })}>
           <QuestRing p={q.p} />
-          <Text style={[styles.qt, q.done && { color: colors.muted }]}>{q.title}</Text>
-          <Text style={[styles.qx, q.done && { color: colors.sage }]}>+{q.xp} XP</Text>
+          <Text style={[styles.qt, q.done && { color: colors.muted }]}>{tr(q.title)}</Text>
+          <Text style={[styles.qx, q.done && { color: colors.sage }]}>{tr('+{xp} XP', { xp: q.xp })}</Text>
         </View>
       ))}
     </Card>

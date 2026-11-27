@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Daily Ritual",
+    "NSCameraUsageDescription": "يستخدم Daily Ritual الكاميرا لصور فحص البشرة وصور المنتجات وقراءة باركود المنتجات. تبقى الصور على هذا الهاتف.",
+    "NSPhotoLibraryUsageDescription": "يتيح لك Daily Ritual اختيار صورة منتج أو صورة للبشرة من مكتبتك. تبقى الصور على هذا الهاتف.",
+    "NSLocationWhenInUseUsageDescription": "يستخدم Daily Ritual موقعك لعرض المدينة وشروق الشمس وغروبها ومؤشر الأشعة فوق البنفسجية اليوم حيث أنت.",
+    "NSMicrophoneUsageDescription": "لتتمكن من قول روتينك وأسماء منتجاتك بدلًا من كتابتها.",
+    "NSSpeechRecognitionUsageDescription": "يحوّل ما تقوله إلى نص، لتخبر Daily Ritual بروتينك بصوتك.",
+    "NSFaceIDUsageDescription": "يستخدم Daily Ritual بصمة الوجه لفتح التطبيق عند تشغيل القفل.",
+    "NSHealthShareUsageDescription": "يحفظ Daily Ritual في تطبيق الصحة فقط ولا يقرأ بياناتك الصحية.",
+    "NSHealthUpdateUsageDescription": "يحفظ Daily Ritual الماء الذي تسجّله في تطبيق الصحة عند تفعيله من الملف الشخصي."
+  }
+}

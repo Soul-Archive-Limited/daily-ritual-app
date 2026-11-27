@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Step } from '@/db/types';
-import { addDays, parseKey, todayKey } from '@/logic/dates';
+import { parseKey, todayKey } from '@/logic/dates';
 import { bmiOf, infoCache, overview, pct, rangeKeys } from '@/logic/progress';
-import { greeting } from '@/logic/dates';
-import { rewardsFor, LEVELS } from '@/logic/rewards';
-import { currentSlot, dayInfo, frac, MILES, motive, nextUp, streakCalc } from '@/logic/scoring';
-import { products, shelfState, STATUS_LABEL } from '@/logic/shelf';
+import { goalViews, nextCheck } from '@/logic/goals';
+import { quickCheckDue, quickReply, WORD, type Checkin } from '@/skin/model';
+import { routineClashes } from '@/logic/clash';
+import { readIngredients } from '@/logic/ingredients';
+import { compareReads, READ_KEYS, readSummary } from '@/skin/read';
+import { SEASON_LABEL, seasonAt, seasonTips } from '@/logic/season';
+import { buyLink, shoppingText } from '@/logic/shopping';
+import { rankOf, rewardsFor } from '@/logic/rewards';
+import { MILES, streakCalc } from '@/logic/scoring';
+import { matchProducts, products, shelfState, STATUS_LABEL } from '@/logic/shelf';
+import { Packshot } from './Packshot';
+import { AppBar, TodayDash, type Section } from './Dash';
+import { ritualPhoto, stepPhotoUrl } from './photos';
 
-import { APPLE_SERVICES_ID, GOOGLE_WEB_CLIENT_ID } from './config';
+import { APPLE_SERVICES_ID, GOOGLE_WEB_CLIENT_ID, EMAIL_SIGNIN } from './config';
 import { useData } from './data';
-import { healthTint, Icon, Lune, Medal, Orb, QuestRing, WaterBody, type LuneMood } from './glow';
+import { useDark } from './ThemeToggle';
+import { Lune, Medal } from './glow';
 
 const SLOTS = [
   { id: 'am', name: 'Morning', color: 'var(--morning)' },
@@ -27,88 +37,82 @@ const RULE: Record<Step['on'], string> = {
   optional: 'Only if needed',
 };
 
-type Tab = 'today' | 'rewards' | 'progress' | 'routine' | 'shelf' | 'body';
-const TABS: [Tab, string][] = [
-  ['today', 'Today'],
-  ['rewards', 'Rewards'],
-  ['progress', 'Progress'],
-  ['routine', 'Routine'],
-  ['shelf', 'Shelf'],
-  ['body', 'Body'],
-];
+type GlowTab = 'progress' | 'rewards' | 'body';
 
 export function WebApp() {
   const s = useData();
-  const [tab, setTab] = useState<Tab>('today');
+  const [section, setSection] = useState<Section>('today');
+  const [glow, setGlow] = useState<GlowTab>('progress');
   if (s.checking) return <div className="wrap app muted">Loading…</div>;
   if (!s.user) return <SignIn />;
   const c = s.data.config;
+  // Same order as the app's Glow tab: progress, then rewards (hidden in Calm mode) and body (when on).
+  const glowTabs = (
+    [
+      ['progress', 'Progress'],
+      ['rewards', 'Rewards'],
+      ['body', 'Body'],
+    ] as [GlowTab, string][]
+  ).filter(([t]) => (t !== 'rewards' || !c?.calm) && (t !== 'body' || c?.body !== false));
+  const g = glowTabs.some(([t]) => t === glow) ? glow : 'progress';
+  const initial = (c?.name || s.user.email || '?').trim().charAt(0).toUpperCase();
   return (
-    <div className="wrap app">
-      <div className="row between app-head" style={{ alignItems: 'flex-end' }}>
-        <div>
-          <div className="label">
-            {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+    <div className="app2">
+      <AppBar
+        on={section}
+        onPick={setSection}
+        right={
+          <button className="avatar-btn" onClick={s.signOut} title={s.demo ? 'Leave the demo' : `Sign out${s.user.email ? ` (${s.user.email})` : ''}`}>
+            <span className="avatar">{initial}</span>
+            <span className="avatar-label">{s.demo ? 'Leave demo' : 'Sign out'}</span>
+          </button>
+        }
+      />
+      <div className="app2-body">
+        {s.demo ? <div className="notice">This is a demo with sample data. Changes stay in this tab. Get the app to start your own ritual.</div> : null}
+        {s.error ? <div className="notice">{s.error}</div> : null}
+        {!c && !s.loading ? (
+          <div className="card" style={{ marginTop: 18 }}>
+            <h2>Nothing synced yet</h2>
+            <p className="muted" style={{ marginTop: 6 }}>
+              Open Daily Ritual on your iPhone or iPad, go to Profile › Account and sync, and sign in with this same
+              account. Your routine and log appear here a moment later.
+            </p>
           </div>
-          <h1>
-            {greeting()},<b>{c?.name ? `${c.name}.` : 'there.'}</b>
-          </h1>
-        </div>
-        <button className="btn ghost small" onClick={s.signOut} title={s.user.email ?? undefined}>
-          {s.demo ? 'Leave the demo' : 'Sign out'}
-        </button>
-      </div>
-      {s.demo ? (
-        <div className="notice" style={{ marginTop: 14 }}>
-          This is a demo with sample data. Changes stay in this tab. Get the app to start your own ritual.
-        </div>
-      ) : null}
-      {s.error ? (
-        <div className="notice" style={{ marginTop: 12 }}>
-          {s.error}
-        </div>
-      ) : null}
-      {!c && !s.loading ? (
-        <div className="card" style={{ marginTop: 18 }}>
-          <h2>Nothing synced yet</h2>
-          <p className="muted" style={{ marginTop: 6 }}>
-            Open Daily Ritual on your iPhone or iPad, go to Profile › Account and sync, and sign in with this same
-            account. Your routine and log appear here a moment later.
-          </p>
-        </div>
-      ) : c ? (
-        <>
-          <div className="tabs" role="tablist">
-            {TABS.map(([t, label]) => (
-              <button
-                key={t}
-                role="tab"
-                aria-selected={tab === t}
-                className={tab === t ? 'on' : ''}
-                onClick={() => setTab(t)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          {tab === 'today' ? (
-            <Today />
-          ) : tab === 'rewards' ? (
-            <Rewards />
-          ) : tab === 'progress' ? (
-            <Progress />
-          ) : tab === 'routine' ? (
-            <Routine />
-          ) : tab === 'shelf' ? (
-            <Shelf />
+        ) : c ? (
+          section === 'today' ? (
+            <TodayDash quickSkin={c.startedAt < todayKey() ? <QuickSkin /> : null} />
           ) : (
-            <Body />
-          )}
-        </>
-      ) : (
-        <p className="muted" style={{ marginTop: 18 }}>
-          Loading your data…
-        </p>
-      )}
+            <div className="page">
+              <h1 className="page-title">{section === 'routines' ? 'Routines' : section === 'shelf' ? 'Shelf' : 'Your glow'}</h1>
+              {section === 'glow' && glowTabs.length > 1 ? (
+                <div className="seg" role="tablist">
+                  {glowTabs.map(([t, label]) => (
+                    <button key={t} role="tab" aria-selected={g === t} className={g === t ? 'on' : ''} onClick={() => setGlow(t)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              {section === 'routines' ? (
+                <Routine />
+              ) : section === 'shelf' ? (
+                <Shelf />
+              ) : g === 'rewards' ? (
+                <Rewards />
+              ) : g === 'body' ? (
+                <Body />
+              ) : (
+                <Progress />
+              )}
+            </div>
+          )
+        ) : (
+          <p className="muted" style={{ marginTop: 18 }}>
+            Loading your data…
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -139,11 +143,67 @@ function loadScript(src: string) {
   });
 }
 
+const EMAIL_ERRORS: Record<string, string> = {
+  invalid_email: 'That doesn’t look like an email address.',
+  wait: 'A code was just sent. Check your inbox (and spam), or try again in a moment.',
+  email_unavailable: 'Email sign-in isn’t available right now. Use Apple or Google.',
+  invalid_code: 'That code didn’t work. Check it, or send a new one.',
+};
+
+/** Email address → 6-digit code by email → signed in. */
+function EmailCode() {
+  const s = useData();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setErr(null);
+    try {
+      await fn();
+    } catch (e) {
+      setErr(EMAIL_ERRORS[(e as Error).message] ?? 'Something went wrong. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form
+      className="stack"
+      style={{ width: 280, gap: 8 }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!sent) run(async () => { await s.sendCode(email.trim()); setSent(true); });
+        else run(() => s.signInWithCode(email.trim(), code.trim()));
+      }}>
+      {!sent ? (
+        <input className="field" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address" required />
+      ) : (
+        <>
+          <p className="label">We sent a 6-digit code to {email.trim()}. It works for 10 minutes.</p>
+          <input className="field" inputMode="numeric" autoComplete="one-time-code" placeholder="123456" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} aria-label="Code from the email" required />
+        </>
+      )}
+      <button className="btn line" type="submit" disabled={busy || (sent ? code.length !== 6 : !email.includes('@'))}>
+        {busy ? 'One moment…' : sent ? 'Sign in' : 'Sign in with email'}
+      </button>
+      {sent ? (
+        <button type="button" className="btn ghost small" onClick={() => { setSent(false); setCode(''); }}>
+          Use another email or send a new code
+        </button>
+      ) : null}
+      {err ? <p role="alert" style={{ color: 'var(--empty)' }}>{err}</p> : null}
+    </form>
+  );
+}
+
 function SignIn() {
   const s = useData();
   const google = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState<string | null>(null);
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = useDark();
 
   useEffect(() => {
     loadScript('https://accounts.google.com/gsi/client')
@@ -203,6 +263,7 @@ function SignIn() {
           Sign in with Apple
         </button>
         <div ref={google} />
+        {EMAIL_SIGNIN ? <EmailCode /> : null}
         {err ? <p style={{ color: 'var(--empty)' }}>{err}</p> : null}
         <p className="label">Skin photos never leave your phone, so they don’t show here.</p>
       </div>
@@ -211,236 +272,55 @@ function SignIn() {
 }
 
 /** How Lune feels about today (same rules as the app). */
-function moodFor(p: number, streakCur: number, todayGood: boolean): LuneMood {
-  const h = new Date().getHours();
-  if (p >= 1) return 'cheer';
-  if (streakCur > 0 && !todayGood && h >= 18) return 'worried';
-  return 'happy';
-}
-
-function Today() {
+/** Once a week, one tap: how does your skin feel? Saved as the overall skin score, same as the app. */
+function QuickSkin() {
   const s = useData();
-  const { config, steps, days, checkins } = s.data;
   const t = todayKey();
-  const [k, setK] = useState(t);
-  const [open, setOpen] = useState<'am' | 'pm' | 'health'>(currentSlot());
-  const info = useMemo(() => dayInfo(k, config!, steps, days[k], t), [k, config, steps, days, t]);
-  const streak = useMemo(() => streakCalc(config!, steps, days, t), [config, steps, days, t]);
-  const r = useMemo(
-    () =>
-      rewardsFor(
-        config!,
-        steps,
-        days,
-        checkins.map((x) => x.date),
-        t,
-      ),
-    [config, steps, days, checkins, t],
-  );
-  const dx = r.byDay[k] ?? r.today;
-  const water = steps.find((x) => x.type === 'water');
-  const isToday = k === t;
-  const label = parseKey(k).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const m = motive(isToday, parseKey(k).toLocaleDateString('en-GB', { weekday: 'long' }), info, streak);
-  const nu = isToday ? nextUp(info) : null;
-  const list = info.exp.filter((x) => x.slot === open && x.type !== 'water');
-
+  const [said, setSaid] = useState<string | null>(null);
+  const [skipped, setSkipped] = useState(() => {
+    try {
+      return localStorage.getItem('quickSkip');
+    } catch {
+      return null;
+    }
+  });
+  const list = s.data.checkins as unknown as Checkin[];
+  if (!said && !quickCheckDue(list, t, skipped ?? s.data.config?.quickSkip)) return null;
+  const answer = (n: number) => {
+    setSaid(quickReply(list, n, t));
+    s.quickSkin(n);
+  };
   return (
-    <div className="today">
-      <div className="stack">
-        <div className="row">
-          <button
-            className="btn ghost small"
-            aria-label="Previous day"
-            onClick={() => setK(addDays(k, -1))}
-            disabled={k <= config!.startedAt}>
-            ‹
-          </button>
-          <strong style={{ fontWeight: 500 }}>{isToday ? 'Today' : label}</strong>
-          <button
-            className="btn ghost small"
-            aria-label="Next day"
-            onClick={() => setK(addDays(k, 1))}
-            disabled={k >= t}>
-            ›
-          </button>
-        </div>
-        <div className="row">
-          {streak.cur ? (
-            <span className="chip ink">
-              <Icon name="flame" size={13} /> {streak.cur}-day glow
-            </span>
-          ) : null}
-          <span className="chip">
-            <Icon name="sparkles" size={13} /> {dx.total} / {dx.goal} XP
-          </span>
-          {info.flags.shampoo ? <span className="chip">Wash day</span> : null}
-          {info.flags.travel ? <span className="chip">Travel day</span> : null}
-        </div>
-        <Orb p={info.p} label={isToday ? 'Today’s glow' : 'That day'} />
-        <div className="lune-says">
-          <Lune mood={moodFor(info.p, streak.cur, streak.todayGood)} size={54} id="says" />
-          <div>
-            <div className="who">LUNE</div>
-            <div>
-              {m.before}
-              {m.em ? <b>{m.em}</b> : null}
-              {m.after ?? ''}
-            </div>
-          </div>
-        </div>
-        {nu ? (
-          <div className="card">
-            <div className="eyebrow">Up next · {SLOTS.find((x) => x.id === nu.slot)!.name}</div>
-            <h3 style={{ fontSize: 24, marginTop: 4 }}>{nu.step.name}</h3>
-            {nu.step.product ? <p className="muted">{nu.step.product}</p> : null}
-            <button
-              className="btn"
-              style={{ marginTop: 14, width: '100%', background: 'var(--aura)', color: '#fff' }}
-              onClick={() => s.tick(k, nu.step.id)}>
-              Mark done
-            </button>
-          </div>
-        ) : null}
-        {info.total ? (
-          <div className="card">
-            <div className="row between">
-              <h3>Daily quests</h3>
-              <span className="label">{dx.quests.filter((q) => q.done).length}/3</span>
-            </div>
-            <div className="row" style={{ margin: '10px 0 4px', flexWrap: 'nowrap' }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>
-                {dx.total}
-                <span className="muted" style={{ fontWeight: 500 }}>
-                  {' '}
-                  / {dx.goal} XP
-                </span>
-              </span>
-              <span className="goal">
-                <i style={{ width: `${Math.min(100, (dx.total / dx.goal) * 100)}%` }} />
-              </span>
-            </div>
-            {dx.quests.map((q) => (
-              <div key={q.id} className={`quest ${q.done ? 'done' : ''}`}>
-                <QuestRing p={q.p} />
-                <span className="t">{q.title}</span>
-                <span className="xp">+{q.xp} XP</span>
-              </div>
+    <div className="card">
+      <h2>How does your skin feel?</h2>
+      <p className="muted" style={{ marginTop: 4 }}>
+        {said ? 'Saved to your skin scores.' : 'One tap, once a week.'}
+      </p>
+      {said ? (
+        <p style={{ marginTop: 10 }}>{said}</p>
+      ) : (
+        <>
+          <div className="quick-skin" role="group" aria-label="How your skin feels, 1 to 5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} className="btn ghost" onClick={() => answer(n)} aria-label={`${WORD[n]}, ${n} of 5`}>
+                <b>{n}</b>
+                <span>{WORD[n]}</span>
+              </button>
             ))}
           </div>
-        ) : null}
-      </div>
-
-      <div className="stack">
-        <div className="rituals" role="tablist">
-          {SLOTS.map((sl) => {
-            const z = info.slot[sl.id];
-            const full = z.n > 0 && z.d === z.n;
-            return (
-              <button
-                key={sl.id}
-                role="tab"
-                aria-selected={open === sl.id}
-                className={`ritual ${sl.id === 'pm' ? 'night' : ''} ${open === sl.id ? 'on' : ''}`}
-                onClick={() => setOpen(sl.id)}>
-                <div className="head">
-                  <span className="ic" style={{ color: sl.id === 'pm' ? '#fff' : sl.color }}>
-                    <Icon name={sl.id === 'am' ? 'sun' : sl.id === 'pm' ? 'moon' : 'drop'} />
-                  </span>
-                  {sl.name}
-                </div>
-                <div className="k">{!z.n ? 'Nothing today' : full ? 'All done' : `${z.n - z.d} still to do`}</div>
-                <div className="row between" style={{ alignItems: 'flex-end', flexWrap: 'nowrap' }}>
-                  <div className="n">
-                    {z.d}
-                    <small>/{z.n}</small>
-                  </div>
-                  {full ? (
-                    <span className="qdone" style={{ width: 30, height: 30 }}>
-                      <Icon name="check" size={14} />
-                    </span>
-                  ) : null}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="card">
-          <ul className="steps">
-            {list.map((st) => {
-              const done = !!info.done[st.id];
-              return (
-                <li
-                  key={st.id}
-                  className={`step ${done ? 'done' : ''}`}
-                  role="checkbox"
-                  aria-checked={done}
-                  tabIndex={0}
-                  onClick={() => s.tick(k, st.id)}
-                  onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && (e.preventDefault(), s.tick(k, st.id))}>
-                  <span className="check">{done ? <Icon name="check" size={15} /> : null}</span>
-                  <span>
-                    <div className="name">{st.name}</div>
-                    {st.product || st.note ? (
-                      <div className="sub">{[st.product, st.note].filter(Boolean).join(' · ')}</div>
-                    ) : null}
-                  </span>
-                </li>
-              );
-            })}
-            {!list.length ? (
-              <li className="muted" style={{ padding: 12 }}>
-                Nothing in this ritual today.
-              </li>
-            ) : null}
-          </ul>
-        </div>
-
-        {water && info.exp.some((x) => x.type === 'water') ? (
-          <div className="card row" style={{ gap: 22, alignItems: 'center', flexWrap: 'nowrap' }}>
-            <WaterBody
-              p={frac(water, days[k])}
-              health={info.slot.health.n ? info.slot.health.f / info.slot.health.n : 0}
-              onTap={() => s.setWater(k, info.water + 250)}
-            />
-            <div style={{ flex: 1 }}>
-              <div className="eyebrow">Water</div>
-              <div style={{ marginTop: 6 }}>
-                <span className="big">{(info.water / 1000).toFixed(1)}</span>
-                <span className="unit"> of {((water.goal || 3000) / 1000).toFixed(1)} L</span>
-              </div>
-              <span className="chip" style={{ marginTop: 8 }}>
-                <span
-                  className="dot"
-                  style={{ background: healthTint(info.slot.health.n ? info.slot.health.f / info.slot.health.n : 0).b }}
-                />
-                {healthTint(info.slot.health.n ? info.slot.health.f / info.slot.health.n : 0).word} · Health{' '}
-                {pct(info.slot.health.n ? info.slot.health.f / info.slot.health.n : 0)}%
-              </span>
-              <div className="row" style={{ marginTop: 12 }}>
-                {[200, 500, 1000].map((ml) => (
-                  <button key={ml} className="btn ghost small" onClick={() => s.setWater(k, info.water + ml)}>
-                    +{ml >= 1000 ? '1 L' : `${ml} ml`}
-                  </button>
-                ))}
-                <button
-                  className="btn ghost small"
-                  onClick={() => s.setWater(k, info.water - 200)}
-                  disabled={!info.water}>
-                  −200
-                </button>
-              </div>
-              <p className="label" style={{ marginTop: 8 }}>
-                Tap the body for a glass.
-              </p>
-            </div>
-          </div>
-        ) : null}
-        {info.skipped.length ? (
-          <p className="label">Skipped this day: {info.skipped.map((x) => x.name).join(', ')}</p>
-        ) : null}
-      </div>
+          <button
+            className="btn ghost small"
+            style={{ marginTop: 10 }}
+            onClick={() => {
+              try {
+                localStorage.setItem('quickSkip', t);
+              } catch {}
+              setSkipped(t);
+            }}>
+            Not this week
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -461,19 +341,25 @@ function Rewards() {
   );
   const R = 32;
   const C = 2 * Math.PI * R;
-  const next = LEVELS[r.level.n] ?? `${r.level.name} +1`;
+  const rank = rankOf(r.level.n);
+  const next = rankOf(r.level.n + 1).name;
+  const onDark = rank.tier.id === 'celestial';
   const you = r.league.find((w) => w.you)!;
   const above = r.league.find((w) => w.rank === you.rank - 1);
   return (
     <div className="stack">
-      <div className="dark-card level">
+      <div
+        className="dark-card level"
+        style={{
+          background: `linear-gradient(135deg, ${rank.tier.bg[0]}, ${rank.tier.bg[1]})`,
+          color: onDark ? '#FFFFFF' : '#121214',
+        }}>
         <div className="lv">
           <svg viewBox="0 0 74 74" width={74} height={74}>
             <defs>
               <linearGradient id="lvg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#FFB27A" />
-                <stop offset="0.55" stopColor="#F06FA5" />
-                <stop offset="1" stopColor="#9B7BF2" />
+                <stop offset="0" stopColor={rank.tier.ring[0]} />
+                <stop offset="1" stopColor={rank.tier.ring[1]} />
               </linearGradient>
             </defs>
             <circle cx={37} cy={37} r={R} fill="none" stroke="rgba(128,128,128,0.25)" strokeWidth={5} />
@@ -492,10 +378,9 @@ function Rewards() {
           <b>{r.level.n}</b>
         </div>
         <div style={{ flex: 1 }}>
-          <h3 style={{ fontSize: 22 }}>
-            Level {r.level.n} · {r.level.name}
-          </h3>
-          <p className="muted">
+          <p style={{ fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', opacity: 0.6, margin: 0 }}>Your rank</p>
+          <h3 style={{ fontSize: 26, color: onDark ? rank.tier.ring[0] : rank.tier.ink }}>{rank.name}</h3>
+          <p style={{ opacity: 0.75 }}>
             {r.total.toLocaleString('en-GB')} XP · {r.level.to - r.total} to {next}
           </p>
           <div className="goal" style={{ marginTop: 10, maxWidth: 360 }}>
@@ -619,6 +504,7 @@ function Progress() {
           );
         })}
       </div>
+      <SkinReadCard />
       {o.logged >= 7 && o.top.length ? (
         <div className="card">
           <h2 style={{ fontSize: 20 }}>What you keep missing</h2>
@@ -638,6 +524,90 @@ function Progress() {
   );
 }
 
+/** Goals and how they're going (answered and changed in the app, every four weeks). */
+function Goals() {
+  const { steps, config } = useData().data;
+  const goals = config!.goals ?? [];
+  if (!goals.length) return null;
+  const views = goalViews(goals, config!.goalLog ?? {}, steps, todayKey());
+  const date = (k: string) => parseKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return (
+    <div className="card">
+      <div className="head">
+        <h2>Your goals</h2>
+      </div>
+      <ul className="steps">
+        {views.map((v) => (
+          <li key={v.goal} className="step" style={{ cursor: 'default' }}>
+            <span>
+              <div className="name">
+                {v.state.reached ? '✓ ' : ''}
+                {v.label}
+              </div>
+              <div className="sub">
+                {v.state.reached
+                  ? `Reached ${date(v.state.reached)}`
+                  : [
+                      v.weeks ? `Week ${v.weeks + 1}` : 'New',
+                      v.step
+                        ? `working on it: ${v.step.name}${v.step.product && v.step.product !== v.step.name ? ` (${v.step.product})` : ''}`
+                        : 'nothing in the routine for it yet',
+                      v.state.trend ? `last check: ${v.state.trend}` : '',
+                      v.due ? 'check-in due in the app' : `next check ${date(nextCheck(v.state))}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+              </div>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="label" style={{ marginTop: 8 }}>Change goals and answer check-ins in the app. General care tips, not medical advice.</p>
+    </div>
+  );
+}
+
+/** Ingredient clashes and this season's tweaks (changes are made in the app). */
+function RoutineNotes() {
+  const { steps, config } = useData().data;
+  const clashes = routineClashes(steps, !config!.exfoliateMode);
+  const season = seasonAt(new Date().getMonth(), null, Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const tips = seasonTips(season, steps, { budget: config!.budget, skin: config!.skinType });
+  if (!clashes.length && !tips.length) return null;
+  return (
+    <div className="card">
+      {clashes.length ? (
+        <>
+          <h2>Worth a look</h2>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+            {clashes.map((c) => (
+              <li key={`${c.a.id}-${c.b.id}`} style={{ marginTop: 6 }}>
+                <b style={{ color: 'var(--gold)' }}>
+                  {c.a.name} and {c.b.name}:
+                </b>{' '}
+                {c.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {tips.length ? (
+        <>
+          <h2 style={clashes.length ? { marginTop: 16 } : undefined}>{SEASON_LABEL[season]}</h2>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+            {tips.map((t) => (
+              <li key={t.text} style={{ marginTop: 6 }}>
+                {t.text}
+                {t.swap ? <span className="muted"> {t.swap.label} in the app.</span> : null}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function Routine() {
   const { steps, config } = useData().data;
   const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -646,12 +616,33 @@ function Routine() {
       <p className="muted">
         Wash days: {config!.shampooDays.map((d) => wd[d]).join(', ') || 'none'}. Edit your routine in the app.
       </p>
+      <Goals />
+      <RoutineNotes />
       <div className="grid">
-        {SLOTS.map((sl) => (
+        {[
+          ...SLOTS,
+          // Extra routines (makeup, nails…) after the daily three, with the days they happen.
+          ...(config!.routines ?? []).map((r) => ({
+            id: r.id as string,
+            name: r.name,
+            days:
+              (r.days.length && r.days.length < 7 ? r.days.map((d) => wd[d]).join(', ') : 'Every day') +
+              (r.every === 2 ? ', every 2 weeks' : r.every === 4 ? ', every 4 weeks' : ''),
+          })),
+        ].map((sl) => (
           <div key={sl.id} className="card">
             <div className="head">
-              <span className="dot" style={{ background: sl.color }} />
+              <img
+                src={
+                  sl.id.startsWith('r_')
+                    ? stepPhotoUrl(steps.find((x) => x.slot === sl.id) ?? { id: sl.id, name: '', slot: sl.id }, todayKey())
+                    : ritualPhoto(sl.id as 'am' | 'pm' | 'health')
+                }
+                alt=""
+                className="routine-cover"
+              />
               <h2>{sl.name}</h2>
+              {'days' in sl ? <span className="label">{sl.days}</span> : null}
             </div>
             <ul className="steps">
               {steps
@@ -661,6 +652,7 @@ function Routine() {
                     <span className="label" style={{ width: 20 }}>
                       {i + 1}
                     </span>
+                    <img src={stepPhotoUrl(x, todayKey(), steps)} alt="" className="routine-thumb" />
                     <span>
                       <div className="name">{x.name}</div>
                       <div className="sub">
@@ -685,21 +677,52 @@ function Routine() {
 
 function Shelf() {
   const { steps, shelf, config, days } = useData().data;
-  const items = useMemo(
+  const [q, setQ] = useState('');
+  const all = useMemo(
     () =>
       products(steps, shelf)
         .map((p) => ({ p, st: shelfState(p, shelf[p.id], config!, days) }))
         .sort((a, b) => (a.st.left ?? 999) - (b.st.left ?? 999)),
     [steps, shelf, config, days],
   );
+  // Same typo-forgiving search as the app ("cervae" still finds CeraVe).
+  const items = q.trim().length >= 2 ? matchProducts(all, q, 50) : all;
   const color = (f: number | null) =>
     f == null ? 'var(--dim)' : f <= 0.15 ? 'var(--empty)' : f <= 0.35 ? 'var(--gold)' : 'var(--sage)';
+  const low = all.filter((x) => x.st.status === 'low' || x.st.status === 'empty');
   return (
+    <div className="stack">
+    {low.length ? <ShoppingList items={low} /> : null}
     <div className="card">
       <h2 style={{ fontSize: 20 }}>What’s running low first</h2>
+      <input
+        className="field"
+        type="search"
+        placeholder="Find a product"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        aria-label="Find a product"
+        autoCorrect="off"
+        spellCheck={false}
+        style={{ marginTop: 10, width: '100%' }}
+      />
+      {q.trim() && !items.length && all.length ? (
+        <p className="muted" style={{ marginTop: 8 }}>Nothing on your shelf matches “{q.trim()}”.</p>
+      ) : null}
+      {!all.length ? (
+        <p className="muted" style={{ marginTop: 8 }}>
+          No products yet. Add a product to a step in the iPhone app and it shows up here, with how full it is.
+        </p>
+      ) : null}
+      <p className="label" style={{ marginTop: 8 }}>
+        Estimates from how often your routine uses each bottle. Correct them in the app with “How full is it really?”.
+      </p>
       <ul className="steps">
         {items.map(({ p, st }) => (
-          <li key={p.id} className="step" style={{ cursor: 'default' }}>
+          <li key={p.id} className="step" style={{ cursor: 'default', gap: 14 }}>
+            <span className="packshot">
+              <Packshot name={p.name} size={46} />
+            </span>
             <span style={{ flex: 1 }}>
               <div className="name">{p.name}</div>
               <div className="sub">
@@ -709,11 +732,123 @@ function Shelf() {
               <div className="meter" style={{ maxWidth: 260 }}>
                 <i style={{ width: `${pct(st.frac ?? 0)}%`, background: color(st.frac) }} />
               </div>
+              {shelf[p.id]?.ingredients ? <Ingredients text={shelf[p.id]!.ingredients!} name={p.name} steps={steps} self={p.steps} /> : null}
             </span>
             <strong style={{ color: color(st.frac) }}>{st.frac == null ? '–' : `${pct(st.frac)}%`}</strong>
           </li>
         ))}
       </ul>
+    </div>
+    </div>
+  );
+}
+
+/** "What's in it" for a product whose ingredient list was looked up in the app. */
+function Ingredients({ text, name, steps, self }: { text: string; name: string; steps: Step[]; self: Step[] }) {
+  const r = readIngredients(text, steps, self, name);
+  return (
+    <details className="ingredients">
+      <summary>What’s in it{r.found.length ? `: ${r.found.map((f) => f.name).join(', ')}` : ''}</summary>
+      {r.found.map((f) => (
+        <p key={f.id} className="sub">
+          <strong>{f.name}</strong> · {f.does}
+        </p>
+      ))}
+      {r.flags.map((f) => (
+        <p key={f} className="sub" style={{ color: 'var(--gold)' }}>
+          {f}
+        </p>
+      ))}
+      {r.fit.map((f) => (
+        <p key={f} className="sub">
+          {f}
+        </p>
+      ))}
+    </details>
+  );
+}
+
+/** The phone's latest skin read (measured in the app from a check-in photo), with the change since the one before. */
+function SkinReadCard() {
+  const { checkins } = useData().data;
+  const reads = (checkins as unknown as Checkin[]).filter((c) => c.read);
+  if (!reads.length) return null;
+  const now = reads[0].read!;
+  const prev = reads[1]?.read;
+  const ch = compareReads(prev, now);
+  return (
+    <div className="card">
+      <h2 style={{ fontSize: 20 }}>Skin read</h2>
+      <p className="label">
+        From the {parseKey(reads[0].date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} photo, measured on
+        the iPhone
+      </p>
+      {READ_KEYS.map(({ key, name }) => {
+        const c = ch.find((x) => x.key === key)!;
+        return (
+          <div key={key} style={{ marginTop: 10 }}>
+            <div className="head" style={{ marginBottom: 4 }}>
+              <span style={{ flex: 1 }}>{name}</span>
+              {c.better !== null ? (
+                <span style={{ color: c.better ? 'var(--sage)' : 'var(--gold)', marginRight: 8 }}>
+                  {c.to > c.from ? '+' : '−'}
+                  {Math.abs(c.to - c.from)}
+                </span>
+              ) : null}
+              <strong>{now[key]}</strong>
+            </div>
+            <div className="meter">
+              <i style={{ width: `${now[key]}%`, background: 'var(--skin)' }} />
+            </div>
+          </div>
+        );
+      })}
+      <p className="muted" style={{ marginTop: 12 }}>
+        {now.note || readSummary(now, prev)}
+      </p>
+    </div>
+  );
+}
+
+/** What to buy soon, with a shopping search for each and the whole list to share or copy. */
+function ShoppingList({ items }: { items: { p: { id: string; name: string }; st: { status: string; left: number | null; r?: { buy?: string } } }[] }) {
+  const [copied, setCopied] = useState(false);
+  const text = shoppingText(items.map((x) => ({ name: x.p.name, left: x.st.left, finished: x.st.status === 'empty' })));
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+      }
+    } catch {
+      // Closed the share sheet: nothing to do.
+    }
+  };
+  return (
+    <div className="card">
+      <h2 style={{ fontSize: 20 }}>Shopping list</h2>
+      <p className="muted" style={{ marginTop: 4 }}>
+        {items.length} running low. “Find” searches shops near you.
+      </p>
+      <ul className="steps">
+        {items.map(({ p, st }) => (
+          <li key={p.id} className="step" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1 }}>
+              <div className="name">{p.name}</div>
+              <div className="sub" style={st.status === 'empty' ? { color: 'var(--empty)' } : undefined}>
+                {st.status === 'empty' ? 'Probably finished' : `About ${st.left} days left`}
+              </div>
+            </span>
+            <a className="btn small" href={buyLink(p.name, st.r)} target="_blank" rel="noopener noreferrer sponsored">
+              Find
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button className="btn ghost small" style={{ marginTop: 10 }} onClick={share}>
+        {copied ? 'Copied' : 'Share list'}
+      </button>
     </div>
   );
 }
@@ -722,6 +857,7 @@ function Body() {
   const s = useData();
   const { weighins, config } = s.data;
   const [kg, setKg] = useState('');
+  const [err, setErr] = useState<string | null>(null);
   const last = weighins[weighins.length - 1];
   const bmi = last ? bmiOf(last.kg, config!.heightCm) : null;
   const log = () => {
@@ -729,7 +865,8 @@ function Body() {
     if (v >= 30 && v <= 250) {
       s.logWeight(v);
       setKg('');
-    }
+      setErr(null);
+    } else setErr('Enter your weight in kilograms, between 30 and 250 (for example 72.4).');
   };
   return (
     <div className="stack">
@@ -751,14 +888,24 @@ function Body() {
             inputMode="decimal"
             placeholder="kg"
             value={kg}
-            onChange={(e) => setKg(e.target.value)}
+            onChange={(e) => {
+              setKg(e.target.value);
+              setErr(null);
+            }}
             onKeyDown={(e) => e.key === 'Enter' && log()}
             aria-label="Weight in kilograms"
+            aria-invalid={!!err}
+            aria-describedby={err ? 'kg-err' : undefined}
           />
           <button className="btn small" onClick={log} disabled={!kg}>
             Log weight
           </button>
         </div>
+        {err ? (
+          <p id="kg-err" role="alert" style={{ marginTop: 8, color: 'var(--empty)', fontWeight: 600 }}>
+            {err}
+          </p>
+        ) : null}
         <p className="label" style={{ marginTop: 12 }}>
           BMI is a rough screen from height and weight only. It doesn’t see muscle.
         </p>

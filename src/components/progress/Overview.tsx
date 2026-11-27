@@ -1,19 +1,21 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type ColorValue } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { aiErrorText, useOnDeviceAI, weeklyReview } from '@/ai/coach';
 import { buildContext } from '@/ai/context';
 import { Bar, CountUp, Icon, IconTile } from '@/components/bits';
 import { Columns } from '@/components/Columns';
+import { BeforeAfter } from '@/components/skin/BeforeAfter';
 import { fmtDay, Spark, TrendChart } from '@/components/progress/charts';
 import { Button, Card, Pill, Seg, T } from '@/components/ui';
 import { SLOT_ICONS } from '@/components/today/SlotSection';
 import { useStore } from '@/data/store';
 import { useShelf } from '@/data/useShelf';
 import type { Review } from '@/db/types';
-import { parseKey, todayKey, WD } from '@/logic/dates';
+import { addDays, parseKey, todayKey, WD } from '@/logic/dates';
 import {
   overview,
   pct,
@@ -29,7 +31,8 @@ import {
   weekStart,
 } from '@/logic/progress';
 import { MILES, type Streak } from '@/logic/scoring';
-import { colors, font, minTouch, radius, SLOTS, type SlotId, usePalette } from '@/theme/tokens';
+import { AURA, colors, font, minTouch, radius, SLOTS, type SlotId, usePalette } from '@/theme/tokens';
+import { locale, tn, tr } from '@/i18n';
 
 const enter = (i: number) => FadeInDown.duration(360).delay(40 * Math.min(i, 8));
 
@@ -37,6 +40,62 @@ const enter = (i: number) => FadeInDown.duration(360).delay(40 * Math.min(i, 8))
 export function openDay(setFocus: (f: { day: string; at: number }) => void, k: string) {
   setFocus({ day: k, at: Date.now() });
   router.navigate('/');
+}
+
+/** "Rituals done each week": the last four weeks as bars, this week last. */
+function WeekBars({ info, today, startedAt }: { info: InfoFn; today: string; startedAt: string }) {
+  const mon = addDays(today, -((parseKey(today).getDay() + 6) % 7));
+  const weeks = [3, 2, 1, 0].map((back) => {
+    const start = addDays(mon, -7 * back);
+    const days = Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter((d) => d <= today && d >= startedAt);
+    const p = days.length ? days.reduce((a, d) => a + info(d).p, 0) / days.length : null;
+    return { start, p, now: back === 0 };
+  });
+  if (weeks.every((w) => w.p == null)) return null;
+  return (
+    <Card style={{ gap: 14 }}>
+      <View style={styles.barsHead}>
+        <Text style={styles.barsTitle}>{tr('Rituals done each week')}</Text>
+        <Text style={styles.barsSub}>{parseKey(today).toLocaleDateString(locale(), { month: 'long' })}</Text>
+      </View>
+      <View
+        style={styles.bars}
+        accessible
+        accessibilityLabel={weeks.map((w) => (w.p == null ? '–' : `${pct(w.p)}%`)).join(', ')}>
+        {weeks.map((w, i) => (
+          <View key={w.start} style={styles.barCol}>
+            <Text style={styles.barPct}>{w.p == null ? '' : `${pct(w.p)}%`}</Text>
+            <View style={styles.barTrack}>
+              <GrowBarV p={w.p ?? 0} on={w.now} />
+            </View>
+            <Text style={[styles.barLabel, w.now && { color: colors.text }]}>
+              {w.now ? tr('Now') : tr('W{n}', { n: i + 1 })}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </Card>
+  );
+}
+
+/** A vertical bar that grows up when it appears; this week in the aura gradient. */
+function GrowBarV({ p, on }: { p: number; on: boolean }) {
+  const reduce = useReducedMotion();
+  const h = useSharedValue(reduce ? p : 0);
+  useEffect(() => {
+    h.set(reduce ? p : withTiming(p, { duration: 380 }));
+  }, [p, reduce, h]);
+  const st = useAnimatedStyle(() => ({ height: `${Math.max(0.04, h.get()) * 100}%` }));
+  return (
+    <Animated.View style={[styles.barFill, st]}>
+      <LinearGradient
+        colors={on ? AURA : ['#D9D5E0', '#C9C4D2']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 0, y: 0 }}
+        style={StyleSheet.absoluteFill}
+      />
+    </Animated.View>
+  );
 }
 
 export function OverviewView({ info, today, streak }: { info: InfoFn; today: string; streak: Streak }) {
@@ -50,22 +109,41 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
 
   return (
     <View style={{ gap: 14 }}>
-      <Animated.View entering={enter(0)} style={{ gap: 12 }}>
-        <Text style={styles.h1}>
-          Overview{' '}
-          <Text style={{ color: colors.muted }}>
-            · last {keys.length} {keys.length === 1 ? 'day' : 'days'}
-          </Text>
-        </Text>
-        <Seg options={RANGES} value={range} onChange={setRange} label="Range" />
+      <Animated.View entering={enter(0)}>
+        <Seg options={RANGES} value={range} onChange={setRange} label={tr('Range')} />
+      </Animated.View>
+
+      {/* Three numbers first, the answers below explain them. */}
+      <Animated.View entering={enter(1)} style={styles.stats}>
+        {(
+          [
+            [pct(o.avg), '%', tr('Done')],
+            [streak.cur, '', tr('Streak')],
+            [o.perfect, '', tr('Perfect days')],
+          ] as const
+        ).map(([v, unit, label]) => (
+          <View key={label} style={styles.stat} accessible accessibilityLabel={`${label}: ${v}${unit}`}>
+            <CountUp value={v} suffix={unit} style={styles.statNum} />
+            <Text style={styles.statLabel} numberOfLines={1}>
+              {label}
+            </Text>
+          </View>
+        ))}
+      </Animated.View>
+
+      {/* Your own first and latest front photos, side by side (only once there are two). */}
+      <BeforeAfter checkins={s.checkins} />
+
+      <Animated.View entering={enter(2)}>
+        <WeekBars info={info} today={today} startedAt={s.config.startedAt} />
       </Animated.View>
 
       <Columns>
         <Animated.View entering={enter(1)}>
           <Card style={[styles.q, { flex: 1 }]}>
-            <Text style={styles.qLabel}>Am I more consistent?</Text>
+            <Text style={styles.qLabel}>{tr('Am I more consistent?')}</Text>
             <Text style={styles.answer}>
-              {pct(o.avg)}% of steps done
+              {tr('{pct}% of steps done', { pct: pct(o.avg) })}
               {o.delta ? (
                 <Text style={{ color: o.delta > 0 ? colors.sage : colors.gold }}>
                   {' '}
@@ -75,36 +153,35 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
             </Text>
             <T variant="sub">
               {o.delta == null
-                ? 'Not enough earlier history to compare yet.'
+                ? tr('Not enough earlier history to compare yet.')
                 : o.delta > 0
-                  ? `Up from ${pct(o.prevAvg!)}% the ${keys.length} days before.`
+                  ? tr('Up from {pct}% the {length} days before.', { pct: pct(o.prevAvg!), length: keys.length })
                   : o.delta < 0
-                    ? `Down from ${pct(o.prevAvg!)}% the ${keys.length} days before.`
-                    : 'Same as the period before.'}{' '}
-              {o.perfect} perfect {o.perfect === 1 ? 'day' : 'days'}. Streak {streak.cur} (best {streak.best}).
+                    ? tr('Down from {pct}% the {length} days before.', { pct: pct(o.prevAvg!), length: keys.length })
+                    : tr('Same as the period before.')}{' '}
+              {tn(o.perfect, '{n} perfect day. Streak {cur} (best {best}).', '{n} perfect days. Streak {cur} (best {best}).', { cur: streak.cur, best: streak.best })}
             </T>
           </Card>
         </Animated.View>
 
         <Animated.View entering={enter(2)}>
           <Card style={[styles.q, { flex: 1 }]}>
-            <Text style={styles.qLabel}>What do I keep missing?</Text>
+            <Text style={styles.qLabel}>{tr('What do I keep missing?')}</Text>
             {enough && o.top.length ? (
               <View style={{ gap: 6, marginTop: 4 }}>
                 {o.top.map((m) => (
                   <View key={m.step.id} style={styles.li}>
                     <View style={[styles.kdot, { backgroundColor: SLOTS.find((x) => x.id === m.step.slot)?.color }]} />
                     <T variant="sub" style={{ flex: 1 }}>
-                      <Text style={{ color: colors.text, ...font.semibold }}>{m.step.name}</Text>{' '}
-                      {m.step.type === 'water' ? 'under goal' : 'missed'} {m.n} of {m.of}
-                      {m.mostly != null ? `, mostly ${WEEKDAYS_PLURAL[m.mostly]}` : ''}
+                      <Text style={{ color: colors.text, ...font.semibold }}>{tr(m.step.name)}</Text>{' '}
+                      {tr('{v} {n} of {of}{v2}', { v: m.step.type === 'water' ? tr('under goal') : 'missed', n: m.n, of: m.of, v2: m.mostly != null ? tr(', mostly {v}', { v: WEEKDAYS_PLURAL[m.mostly] }) : '' })}
                     </T>
                   </View>
                 ))}
               </View>
             ) : (
               <T variant="sub" style={{ marginTop: 4 }}>
-                {enough ? 'Nothing stands out. Steady.' : `Patterns show after 7 logged days (${o.logged} so far).`}
+                {enough ? tr('Nothing stands out. Steady.') : tr('Patterns show after 7 logged days ({logged} so far).', { logged: o.logged })}
               </T>
             )}
           </Card>
@@ -112,22 +189,22 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
 
         <Animated.View entering={enter(3)}>
           <Card style={[styles.q, { flex: 1 }]}>
-            <Text style={styles.qLabel}>What should I change?</Text>
+            <Text style={styles.qLabel}>{tr('What should I change?')}</Text>
             {review?.focus ? (
               <>
                 <Text style={[styles.answer, { fontSize: 18, lineHeight: 24 }]}>{review.focus}</Text>
-                <T variant="sub">From the weekly review of {fmtDay(review.week)}.</T>
+                <T variant="sub">{tr('From the weekly review of {fmtDay}.', { fmtDay: fmtDay(review.week) })}</T>
               </>
             ) : enough && o.top[0] ? (
               <>
                 <Text style={[styles.answer, { fontSize: 18, lineHeight: 24 }]}>
-                  Make “{o.top[0].step.name}” easier
+                  {tr('Make “{name}” easier', { name: o.top[0].step.name })}
                 </Text>
-                <T variant="sub">Put it where you’ll see it, or move it next to a step you never skip.</T>
+                <T variant="sub">{tr('Put it where you’ll see it, or move it next to a step you never skip.')}</T>
               </>
             ) : (
               <T variant="sub" style={{ marginTop: 4 }}>
-                A focus shows here once there’s a week of logs or a weekly review.
+                {tr('A focus shows here once there’s a week of logs or a weekly review.')}
               </T>
             )}
           </Card>
@@ -141,8 +218,8 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
 
         <Animated.View entering={enter(5)} style={{ flex: 1 }}>
           <Card style={{ flex: 1 }}>
-            <T variant="h2">Trend</T>
-            <T variant="sub">Line = 7-day average · dots = single days</T>
+            <T variant="h2">{tr('Trend')}</T>
+            <T variant="sub">{tr('Line = 7-day average · dots = single days')}</T>
             <TrendChart keys={keys} vals={o.vals} avg7={o.avg7} today={today} />
           </Card>
         </Animated.View>
@@ -161,7 +238,7 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
                 <View style={styles.head}>
                   <IconTile name={SLOT_ICONS[z.id]} color={sl.color} />
                   <T variant="h2" style={{ flex: 1 }}>
-                    {sl.name}
+                    {tr(sl.name)}
                   </T>
                   <Text style={styles.mid}>
                     <CountUp value={pct(z.p)} />
@@ -176,7 +253,7 @@ export function OverviewView({ info, today, streak }: { info: InfoFn; today: str
                       {z.missedMost[1]}×)
                     </>
                   ) : (
-                    'Nothing missed'
+                    tr('Nothing missed')
                   )}
                 </T>
               </Card>
@@ -197,32 +274,32 @@ function StreakCard({ sk }: { sk: Streak }) {
   const prev = [0, ...MILES].filter((m) => m <= sk.cur).pop() ?? 0;
   const risk = !sk.todayGood && sk.cur > 0 && new Date().getHours() >= 18;
   const note = sk.todayGood
-    ? 'Today counts. Streak is safe until tomorrow.'
+    ? tr('Today counts. Streak is safe until tomorrow.')
     : sk.cur > 0 && sk.shields > 0
-      ? 'Miss today and a shield saves the streak.'
+      ? tr('Miss today and a shield saves the streak.')
       : sk.cur > 0
-        ? 'Get today to 80% or it resets to 0. Your best is kept.'
+        ? tr('Get today to 80% or it resets to 0. Your best is kept.')
         : sk.lost
-          ? `Your ${sk.lost.len}-day run ended ${fmtDay(sk.lost.k)}. Today can be day 1.`
-          : 'Reach 80% today to start a streak.';
+          ? tr('Your {len}-day run ended {fmtDay}. Today can be day 1.', { len: sk.lost.len, fmtDay: fmtDay(sk.lost.k) })
+          : tr('Reach 80% today to start a streak.');
   return (
     <Card style={{ flex: 1 }}>
       <View style={styles.head}>
         <IconTile name="flame" color={colors.sage} />
         <T variant="h2" style={{ flex: 1 }}>
-          Streak
+          {tr('Streak')}
         </T>
-        {risk ? <Pill tone="warn">At risk</Pill> : sk.todayGood ? <Pill tone="on">Counted</Pill> : null}
+        {risk ? <Pill tone="warn">{tr('At risk')}</Pill> : sk.todayGood ? <Pill tone="on">{tr('Counted')}</Pill> : null}
       </View>
       <View style={[styles.head, { alignItems: 'flex-end', marginTop: 14 }]}>
         <Text style={[styles.big, { flex: 1 }]}>
           <CountUp value={sk.cur} />
-          <Text style={styles.unit}> {sk.cur === 1 ? 'day' : 'days'}</Text>
+          <Text style={styles.unit}> {tn(sk.cur, 'day', 'days')}</Text>
         </Text>
         <View
           style={styles.shields}
           accessible
-          accessibilityLabel={`${sk.shields} of 2 shields. Every 7 days in a row earns one; it saves the streak on a missed day.`}>
+          accessibilityLabel={tr('{shields} of 2 shields. Every 7 days in a row earns one; it saves the streak on a missed day.', { shields: sk.shields })}>
           {[0, 1].map((j) => (
             <Icon
               key={j}
@@ -238,10 +315,10 @@ function StreakCard({ sk }: { sk: Streak }) {
       </View>
       <View style={[styles.head, { justifyContent: 'space-between', marginTop: 6 }]}>
         <T variant="sub" style={{ fontSize: 12 }}>
-          {next - sk.cur} to {next} days
+          {tn(next - sk.cur, '{n} more day to a {next}-day streak', '{n} more days to a {next}-day streak', { next })}
         </T>
         <T variant="sub" style={{ fontSize: 12 }}>
-          Best {sk.best}
+          {tr('Best {best}', { best: sk.best })}
         </T>
       </View>
       <T variant="sub" style={{ marginTop: 10 }}>
@@ -266,7 +343,7 @@ function ReviewCard({ reviews }: { reviews: Review[] }) {
     try {
       const ctx = buildContext({ ...s, shelf, sun: s.sun });
       await s.saveReview(await weeklyReview(ctx, week));
-      s.showToast('Weekly review saved');
+      s.showToast(tr('Weekly review saved'));
     } catch (e) {
       const msg = aiErrorText(e);
       if (msg) s.showToast(msg);
@@ -282,11 +359,11 @@ function ReviewCard({ reviews }: { reviews: Review[] }) {
       <View style={styles.head}>
         <IconTile name="sparkles" color={colors.sage} />
         <T variant="h2" style={{ flex: 1 }}>
-          Weekly review
+          {tr('Weekly review')}
         </T>
         {ai ? (
           <Button
-            label={busy ? 'Writing…' : thisWeek ? 'Rewrite' : 'Write'}
+            label={busy ? tr('Writing…') : thisWeek ? tr('Rewrite') : tr('Write')}
             kind={thisWeek ? 'line' : 'primary'}
             small
             disabled={busy}
@@ -296,30 +373,29 @@ function ReviewCard({ reviews }: { reviews: Review[] }) {
       </View>
       {!r ? (
         <T variant="sub" style={{ marginTop: 14 }}>
-          Apple Intelligence reads your week on this phone and writes a short review: what went well, what slipped and
-          one thing to focus on. Nothing leaves your device.
+          {tr('Apple Intelligence reads your week on this phone and writes a short review: what went well, what slipped and one thing to focus on. Nothing leaves your device.')}
         </T>
       ) : (
         <>
           <T variant="sub" style={{ fontSize: 12, marginTop: 12 }}>
-            Week of {fmtDay(r.week)}
+            {tr('Week of {fmtDay}', { fmtDay: fmtDay(r.week) })}
           </T>
           <Text style={styles.rvHead}>{r.headline}</Text>
-          {r.wins.length ? <List title="Went well" color={colors.sage} items={r.wins} /> : null}
-          {r.slips.length ? <List title="Slipped" color={colors.gold} items={r.slips} /> : null}
+          {r.wins.length ? <List title={tr('Went well')} color={colors.sage} items={r.wins} /> : null}
+          {r.slips.length ? <List title={tr('Slipped')} color={colors.gold} items={r.slips} /> : null}
           {r.skin ? (
             <T variant="sub" style={{ marginTop: 10 }}>
-              <Text style={{ color: colors.text, ...font.semibold }}>Skin:</Text> {r.skin}
+              <Text style={{ color: colors.text, ...font.semibold }}>{tr('Skin:')}</Text> {r.skin}
             </T>
           ) : null}
           {r.body ? (
             <T variant="sub" style={{ marginTop: 6 }}>
-              <Text style={{ color: colors.text, ...font.semibold }}>Body:</Text> {r.body}
+              <Text style={{ color: colors.text, ...font.semibold }}>{tr('Body:')}</Text> {tr(r.body)}
             </T>
           ) : null}
           {r.focus ? (
             <View style={styles.focus}>
-              <T variant="label">Focus next week</T>
+              <T variant="label">{tr('Focus next week')}</T>
               <Text style={styles.focusText}>{r.focus}</Text>
             </View>
           ) : null}
@@ -327,7 +403,7 @@ function ReviewCard({ reviews }: { reviews: Review[] }) {
             <>
               <Pressable onPress={() => setMore((v) => !v)} accessibilityRole="button" style={styles.moreBtn}>
                 <T variant="label" style={{ color: colors.text }}>
-                  Earlier reviews ({reviews.length - 1})
+                  {tr('Earlier reviews ({v})', { v: reviews.length - 1 })}
                 </T>
                 <Icon name={more ? 'chevron.up' : 'chevron.down'} size={12} color={colors.muted} />
               </Pressable>
@@ -350,7 +426,7 @@ function ReviewCard({ reviews }: { reviews: Review[] }) {
 function List({ title, color, items }: { title: string; color: ColorValue; items: string[] }) {
   return (
     <View style={{ marginTop: 12, gap: 4 }}>
-      <Text style={[styles.qLabel, { color }]}>{title}</Text>
+      <Text style={[styles.qLabel, { color }]}>{tr(title)}</Text>
       {items.map((x) => (
         <View key={x} style={styles.li}>
           <View style={[styles.kdot, { backgroundColor: colors.dim }]} />
@@ -375,7 +451,7 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityState={{ expanded: false }}>
         <Card style={styles.detailsHead}>
           <T variant="h2" style={{ flex: 1 }}>
-            Details: timeline, weekly rhythm, every step
+            {tr('Details: timeline, weekly rhythm, every step')}
           </T>
           <Icon name="chevron.down" size={14} color={colors.muted} />
         </Card>
@@ -394,7 +470,7 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
       <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityState={{ expanded: true }}>
         <Card style={styles.detailsHead}>
           <T variant="h2" style={{ flex: 1 }}>
-            Details
+            {tr('Details')}
           </T>
           <Icon name="chevron.up" size={14} color={colors.muted} />
         </Card>
@@ -402,8 +478,8 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
 
       <Card>
         <View style={styles.between}>
-          <T variant="h2">Today’s timeline</T>
-          <T variant="sub">when you did each step</T>
+          <T variant="h2">{tr('Today’s timeline')}</T>
+          <T variant="sub">{tr('when you did each step')}</T>
         </View>
         <View style={{ marginTop: 12, gap: 10 }}>
           {SLOT_ROWS.filter((r) => r !== 'activity' || tl.activity.length).map((r) => {
@@ -413,12 +489,12 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
               <View key={r} style={styles.tlRow}>
                 <View style={styles.tlName}>
                   <View style={[styles.kdot, { backgroundColor: col }]} />
-                  <T variant="label">{sl?.name ?? 'Activity'}</T>
+                  <T variant="label">{sl?.name ?? tr('Activity')}</T>
                 </View>
                 <View
                   style={styles.track}
                   accessible
-                  accessibilityLabel={`${sl?.name ?? 'Activity'}: ${tl[r].length ? tl[r].map((m) => m.label).join(', ') : 'nothing yet'}`}>
+                  accessibilityLabel={`${sl?.name ?? tr('Activity')}: ${tl[r].length ? tl[r].map((m) => m.label).join(', ') : tr('nothing yet')}`}>
                   {tl[r].map((m) => (
                     <View
                       key={`${m.label}${m.at}`}
@@ -447,10 +523,10 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
 
       <Card>
         <View style={styles.between}>
-          <T variant="h2">This week</T>
+          <T variant="h2">{tr('This week')}</T>
           <Text style={styles.mid}>
             {pct(wk.avg)}
-            <Text style={styles.unit}>% avg</Text>
+            <Text style={styles.unit}>{tr('% avg')}</Text>
           </Text>
         </View>
         <View style={styles.wk}>
@@ -463,7 +539,7 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
                 disabled={d.k > today}
                 onPress={() => openDay(s.setFocus, d.k)}
                 accessibilityRole="button"
-                accessibilityLabel={`${fmtDay(d.k, { weekday: 'long', day: 'numeric', month: 'short' })}: ${d.p == null ? 'not logged' : `${pct(d.p)}%`}. Open on Today`}
+                accessibilityLabel={tr('{fmtDay}: {v}. Open on Today', { fmtDay: fmtDay(d.k, { weekday: 'long', day: 'numeric', month: 'short' }), v: d.p == null ? 'not logged' : `${pct(d.p)}%` })}
                 style={styles.wkCol}>
                 {[4, 3, 2, 1, 0].map((j) => (
                   <View
@@ -482,8 +558,8 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
 
       <Card>
         <View style={styles.between}>
-          <T variant="h2">Weekly rhythm</T>
-          <T variant="sub">by weekday</T>
+          <T variant="h2">{tr('Weekly rhythm')}</T>
+          <T variant="sub">{tr('by weekday')}</T>
         </View>
         <View style={styles.wk}>
           {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => {
@@ -494,7 +570,7 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
                 key={d}
                 style={styles.wkCol}
                 accessible
-                accessibilityLabel={`${longDays[i]}: ${v == null ? 'no logs' : `${pct(v)}%`}`}>
+                accessibilityLabel={`${longDays[i]}: ${v == null ? tr('no logs') : `${pct(v)}%`}`}>
                 <Text style={[styles.wkV, i === rh.best && { color: colors.sage }]}>
                   {v == null ? '–' : `${pct(v)}%`}
                 </Text>
@@ -520,28 +596,28 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
               <Text style={{ color: colors.text, ...font.semibold }}>{longDays[rh.worst]}</Text>.
             </>
           ) : (
-            'Needs a week of history.'
+            tr('Needs a week of history.')
           )}
         </T>
       </Card>
 
       <Card>
-        <T variant="h2">Step by step</T>
-        <T variant="sub">Last {sr.days} days · weakest first</T>
+        <T variant="h2">{tr('Step by step')}</T>
+        <T variant="sub">{tr('Last {days} days · weakest first', { days: sr.days })}</T>
         <View style={styles.legend}>
           <View style={styles.li}>
             <View style={[styles.dot, { backgroundColor: colors.text }]} />
-            <T variant="label">done</T>
+            <T variant="label">{tr('done')}</T>
           </View>
           <View style={styles.li}>
             <View style={[styles.dot, styles.dotMiss]} />
-            <T variant="label">missed</T>
+            <T variant="label">{tr('missed')}</T>
           </View>
-          <T variant="label">gap = not scheduled or skipped</T>
+          <T variant="label">{tr('gap = not scheduled or skipped')}</T>
         </View>
         {!rows.length ? (
           <T variant="sub" style={{ paddingVertical: 14 }}>
-            No scheduled steps in this range yet.
+            {tr('No scheduled steps in this range yet.')}
           </T>
         ) : (
           rows.map((r) => {
@@ -550,14 +626,14 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
               <View key={r.step.id} style={styles.sRow}>
                 <View style={styles.between}>
                   <Text style={[styles.sName, r.p < 0.6 && r.n >= 3 && { color: colors.gold }]} numberOfLines={1}>
-                    {r.step.name}
+                    {tr(r.step.name)}
                   </Text>
                   <Text style={styles.sPct}>{pct(r.p)}%</Text>
                 </View>
                 <View style={styles.li}>
                   <View style={[styles.kdot, { backgroundColor: sl.color }]} />
                   <T variant="label" style={{ fontSize: 11.5 }}>
-                    {sl.name} · {r.missed} missed
+                    {tr('{tr} · {missed} missed', { tr: tr(sl.name), missed: r.missed })}
                   </T>
                 </View>
                 <View style={styles.strip} accessibilityElementsHidden>
@@ -575,7 +651,7 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
         {sr.rows.length > 8 ? (
           <Pressable onPress={() => setAll((v) => !v)} accessibilityRole="button" style={styles.moreBtn}>
             <T variant="label" style={{ color: colors.text }}>
-              {all ? 'Show weakest 8' : `Show all ${sr.rows.length} steps`}
+              {all ? tr('Show weakest 8') : tr('Show all {length} steps', { length: sr.rows.length })}
             </T>
           </Pressable>
         ) : null}
@@ -585,6 +661,26 @@ function Details({ keys, info, today }: { keys: string[]; info: InfoFn; today: s
 }
 
 const styles = StyleSheet.create({
+  barsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  barsTitle: { ...font.bold, fontSize: 16, color: colors.text },
+  barsSub: { ...font.semibold, fontSize: 13, color: colors.muted },
+  bars: { flexDirection: 'row', gap: 12, height: 150, alignItems: 'flex-end' },
+  barCol: { flex: 1, alignItems: 'center', gap: 6, height: '100%' },
+  barPct: { ...font.semibold, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },
+  barTrack: { flex: 1, width: '100%', justifyContent: 'flex-end', borderRadius: 12, overflow: 'hidden' },
+  barFill: { width: '100%', borderRadius: 12, overflow: 'hidden' },
+  barLabel: { ...font.semibold, fontSize: 12, color: colors.dim },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: {
+    flex: 1,
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderCurve: 'continuous',
+    backgroundColor: colors.card,
+  },
+  statNum: { ...font.semibold, fontSize: 30, letterSpacing: -1, color: colors.text, fontVariant: ['tabular-nums'] },
+  statLabel: { ...font.semibold, fontSize: 13, color: colors.muted, marginTop: 2 },
   h1: { ...font.medium, fontSize: 26, lineHeight: 32, color: colors.text, letterSpacing: -0.4 },
   q: { gap: 6 },
   qLabel: {

@@ -23,10 +23,12 @@ import {
   setConfig as saveConfig,
   type Weighin,
 } from '@/db/repo';
+import { restorePhotos } from '@/db/backup';
 import { importExport, type ExportFile } from '@/db/import';
-import type { Config, Day, Review, Step } from '@/db/types';
+import { syncHealthWater } from '@/health/water';
+import type { Config, Day, ExtraRoutine, Review, RoutineId, Step, StepSlot } from '@/db/types';
 import { parseKey, todayKey } from '@/logic/dates';
-import { dayInfo, isActive, snapshotDay } from '@/logic/scoring';
+import { dayInfo, isActive, snapshotDay, streakCalc } from '@/logic/scoring';
 import { slug, type ShelfRecord } from '@/logic/shelf';
 import { restockPlan } from '@/notifications/plan';
 import { replanReminders } from '@/notifications/schedule';
@@ -40,7 +42,7 @@ export type Toast = { id: number; text: string; undo?: () => void };
 export type DayType = 'normal' | 'shampoo' | 'exfoliate' | 'both' | 'travel';
 
 /** Set when a reminder is tapped (Today opens that routine) or a day is tapped in Progress (Today opens that day). */
-export type Focus = { slot?: SlotId; day?: string; at: number };
+export type Focus = { slot?: StepSlot; day?: string; at: number };
 
 type Store = {
   ready: boolean;
@@ -65,7 +67,12 @@ type Store = {
   updateStep: (id: string, patch: Partial<Step>) => void;
   moveStep: (id: string, dir: -1 | 1) => void;
   reorderSlot: (slot: SlotId, ids: string[]) => void;
-  addStep: (slot: SlotId) => string;
+  addStep: (slot: StepSlot) => string;
+  /** Add an extra routine (makeup, nails…) with its first steps; returns its id. */
+  addRoutine: (r: Omit<ExtraRoutine, 'id'>, steps: { name: string; note: string }[]) => RoutineId;
+  updateRoutine: (id: RoutineId, patch: Partial<Omit<ExtraRoutine, 'id'>>) => void;
+  /** Remove an extra routine and its steps (with undo). Past days keep it in their history. */
+  removeRoutine: (id: RoutineId) => void;
   duplicateStep: (id: string) => string | null;
   togglePause: (id: string) => void;
   removeStep: (id: string) => void;
@@ -123,8 +130,15 @@ type Setup = {
   needsSetup: boolean;
   finishSetup: (config: Config, steps: Step[]) => Promise<void>;
   restore: (data: ExportFile) => Promise<void>;
+  /** Re-read everything from the database (after signing in pulled an account's data). True if a routine is there now. */
+  reload: () => Promise<boolean>;
 };
-const SetupCtx = createContext<Setup>({ needsSetup: false, finishSetup: async () => {}, restore: async () => {} });
+const SetupCtx = createContext<Setup>({
+  needsSetup: false,
+  finishSetup: async () => {},
+  restore: async () => {},
+  reload: async () => false,
+});
 
 export const ACTIVITIES: [string, string][] = [
   ['run', 'Run'],
@@ -149,10 +163,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const lastCheckinRef = useRef<string | null>(null);
   useEffect(() => {
-    lastCheckinRef.current = checkins[0]?.date ?? null;
+    lastCheckinRef.current = checkins.find((c) => !c.quick)?.date ?? null;
   }, [checkins]);
   const shelfRef = useRef(shelf);
-  const stepSaver = useRef(latestOnly<Step[]>((list) => saveSteps(db, list)));
+  // Saving steps takes the database for itself; if a settings write is still running (adding a
+  // routine saves both), wait a moment and try again rather than failing.
+  const stepSaver = useRef(
+    latestOnly<Step[]>(async (list) => {
+      for (let i = 0; ; i++) {
+        try {
+          return await saveSteps(db, list);
+        } catch (e) {
+          if (i >= 4) throw e;
+          await new Promise((r) => setTimeout(r, 120 * (i + 1)));
+        }
+      }
+    }),
+  );
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Latest state for handlers (avoids stale closures between quick taps).
   const live = useRef({ config, steps, days });
@@ -169,7 +196,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (next: Config) => {
       live.current.config = next;
       setConfigState(next);
-      saveConfig(db, next);
+      // Retry briefly if a routine save holds the database right now (adding a routine saves both).
+      (async () => {
+        for (let i = 0; i < 5; i++) {
+          try {
+            return await saveConfig(db, next);
+          } catch {
+            await new Promise((r) => setTimeout(r, 120 * (i + 1)));
+          }
+        }
+      })();
     },
     [db],
   );
@@ -207,6 +243,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       getCheckins(db),
       getReviews(db),
     ]);
+    // History from an account or a backup can start before this phone's setup day: the first logged
+    // day is the real start, so the date bar, streak and Progress all include it.
+    const first = Object.keys(d).sort()[0];
+    if (c && first && first < c.startedAt) {
+      c.startedAt = first;
+      persistConfig(c);
+    }
     live.current = { config: c, steps: s, days: d };
     shelfRef.current = sh;
     setSteps(s);
@@ -218,7 +261,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setConfigState(c);
     setLoaded(true);
     followTimeZone();
-  }, [db, followTimeZone]);
+  }, [db, followTimeZone, persistConfig]);
 
   const finishSetup = useCallback(
     async (c: Config, list: Step[]) => {
@@ -232,14 +275,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const restore = useCallback(
     async (data: ExportFile) => {
       await importExport(db, data);
+      await restorePhotos(data);
       await reloadAll();
     },
     [db, reloadAll],
   );
 
+  const reload = useCallback(async () => {
+    await reloadAll();
+    return !!(await getConfig(db));
+  }, [db, reloadAll]);
+
   const setup = useMemo(
-    () => ({ needsSetup: loaded && !config, finishSetup, restore }),
-    [loaded, config, finishSetup, restore],
+    () => ({ needsSetup: loaded && !config, finishSetup, restore, reload }),
+    [loaded, config, finishSetup, restore, reload],
   );
 
   useEffect(() => {
@@ -254,19 +303,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const t = setTimeout(() => {
       const r = restockPlan(config, steps, days, shelf);
       r.marks.forEach((m) => persistShelf(m.id, m.patch));
-      replanReminders(config, steps, days, sun, r.items, checkins[0]?.date ?? null);
-    }, 600);
+      replanReminders(config, steps, days, sun, r.items, checkins.find((c) => !c.quick)?.date ?? null, streakCalc(config, steps, days).cur);
+    }, 250);
     return () => clearTimeout(t);
   }, [config, steps, days, sun, shelf, persistShelf, checkins]);
 
   // Back in the app: the date or time zone may have changed since the last plan.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st !== 'active') return;
-      if (followTimeZone()) return; // config changed, which re-plans
+    const replan = () => {
       const { config: c, steps: s, days: d } = live.current;
       if (c)
-        replanReminders(c, s, d, sunRef.current, restockPlan(c, s, d, shelfRef.current).items, lastCheckinRef.current);
+        replanReminders(
+          c,
+          s,
+          d,
+          sunRef.current,
+          restockPlan(c, s, d, shelfRef.current).items,
+          lastCheckinRef.current,
+          streakCalc(c, s, d).cur,
+        );
+    };
+    const sub = AppState.addEventListener('change', (st) => {
+      // Leaving the app: re-plan straight away with the latest ticks, so a routine finished just
+      // before closing doesn't still send its reminder.
+      if (st === 'background') return replan();
+      if (st !== 'active') return;
+      if (followTimeZone()) return; // config changed, which re-plans
+      replan();
     });
     return () => sub.remove();
   }, [followTimeZone]);
@@ -381,6 +444,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (before === v) return;
     doc.water = v;
     writeDay(doc);
+    // Apple Health keeps the same daily total, when that's turned on in Profile.
+    syncHealthWater(db, k, v);
     if (before < g && v >= g) showToast('Water goal reached.');
   };
 
@@ -454,7 +519,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     commitSteps(list);
   };
 
-  const reorderSlot = (slot: SlotId, ids: string[]) => {
+  const reorderSlot = (slot: StepSlot, ids: string[]) => {
     const list = live.current.steps;
     const by = new Map(list.map((x) => [x.id, x]));
     const ordered = ids.map((id) => by.get(id)!).filter(Boolean);
@@ -462,10 +527,36 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     commitSteps(list.map((x) => (x.slot === slot ? ordered[j++] : x)));
   };
 
-  const addStep = (slot: SlotId) => {
+  const addStep = (slot: StepSlot) => {
     const id = newId();
     commitSteps([...live.current.steps, { id, slot, name: 'New step', product: '', note: '', on: 'every' }]);
     return id;
+  };
+
+  const addRoutine = (r: Omit<ExtraRoutine, 'id'>, first: { name: string; note: string }[]) => {
+    const id = `r_${Math.random().toString(36).slice(2, 8)}` as RoutineId;
+    updateConfig({ routines: [...(live.current.config!.routines ?? []), { ...r, id }] });
+    commitSteps([
+      ...live.current.steps,
+      ...first.map((x) => ({ id: newId(), slot: id, name: x.name, product: '', note: x.note, on: 'every' as const })),
+    ]);
+    return id;
+  };
+
+  const updateRoutine = (id: RoutineId, patch: Partial<Omit<ExtraRoutine, 'id'>>) =>
+    updateConfig({ routines: (live.current.config!.routines ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+
+  const removeRoutine = (id: RoutineId) => {
+    const beforeSteps = live.current.steps;
+    const beforeRoutines = live.current.config!.routines ?? [];
+    const r = beforeRoutines.find((x) => x.id === id);
+    if (!r) return;
+    updateConfig({ routines: beforeRoutines.filter((x) => x.id !== id) });
+    commitSteps(beforeSteps.filter((x) => x.slot !== id));
+    showToast(`“${r.name}” removed`, () => {
+      updateConfig({ routines: beforeRoutines });
+      commitSteps(beforeSteps);
+    });
   };
 
   const duplicateStep = (id: string) => {
@@ -528,7 +619,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const n = name.trim();
     if (!n) return null;
     const id = slug(n);
-    saveShelf(id, { standalone: true, name: n });
+    // A bag product starts as a new bottle today; the product page lets you change it.
+    saveShelf(id, { standalone: true, name: n, ...(shelfRef.current[id]?.openedAt ? {} : { openedAt: todayKey() }) });
     return id;
   };
 
@@ -609,6 +701,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         moveStep,
         reorderSlot,
         addStep,
+        addRoutine,
+        updateRoutine,
+        removeRoutine,
         duplicateStep,
         togglePause,
         removeStep,

@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 
 import { Icon, Lune, Medal, Orb, WaterBody } from './glow';
-import { CelebrateScreen, NightScreen, Phone, RewardsScreen, TodayScreen } from './landing';
+import { Phone } from './landing';
 import { Footer } from './pages';
 import { Link } from './router';
 import { useReveal } from './scroll';
@@ -60,19 +60,15 @@ export function FeaturesPage() {
               Your day, <b>at a glance.</b>
             </>
           }
-          art={
-            <Phone>
-              <TodayScreen />
-            </Phone>
-          }>
+          art={<Phone shot="/shots/today.jpg" alt="Today: greeting, this week's rings, Up next and your rituals" />}>
           <p>
-            The aura orb fills as you go, Lune tells you what matters right now, and Up next shows the very next step.
-            Slide it done without opening anything.
+            This week's rings fill as you go, Up next shows the very next step with its photo, and Start walks you
+            through it step by step, with a timer when a step has one. More than three rituals? They slide sideways.
           </p>
           <ul>
             <li>Morning, night and health rituals, one open at a time</li>
             <li>Skip a step for today without losing your streak</li>
-            <li>Wash days, no-wash days and long travel days</li>
+            <li>Wash days, no-wash days and essentials days for travel, illness or busy days</li>
           </ul>
         </Row>
         <Row
@@ -90,7 +86,7 @@ export function FeaturesPage() {
           }>
           <p>
             Water fills a body from the feet up, with moving water. Tap it for a glass. It turns from red to amber to
-            green as you finish your whole health routine.
+            green as you get closer to your goal for the day.
           </p>
         </Row>
         <Row
@@ -112,8 +108,8 @@ export function FeaturesPage() {
             risk and goes to sleep once your night ritual is done. Tap her and she plays.
           </p>
           <p>
-            Ask Lune anything about your skin or routine. Answers come from Apple Intelligence on your iPhone, free and
-            private.
+            Ask Lune about your routine, products and log. Answers come from Apple Intelligence on your iPhone, free and
+            private. Not medical advice: for anything that worries you, see a dermatologist.
           </p>
         </Row>
         <Row
@@ -124,17 +120,14 @@ export function FeaturesPage() {
               Earn your glow, <b>like a game.</b>
             </>
           }
-          art={
-            <Phone>
-              <RewardsScreen />
-            </Phone>
-          }>
+          art={<Phone shot="/shots/badge.jpg" alt="A new badge: Early bird" />}>
           <ul>
             <li>XP for every step, bonuses for finished rituals and perfect days</li>
             <li>Three daily quests and a daily XP goal</li>
-            <li>12 named levels, from Seed to Celestial, and the road keeps going</li>
+            <li>8 ranks from Seed to Celestial, each with three divisions, and the road keeps going</li>
             <li>Each level unlocks something: outfits for Lune and new orb colours</li>
             <li>24 badges, personal records, and a league against your own past weeks</li>
+            <li>Prefer it quiet? Calm mode hides XP, ranks and quests, and keeps your streak and Lune</li>
           </ul>
         </Row>
         <Row
@@ -144,11 +137,7 @@ export function FeaturesPage() {
               Every finish <b>feels good.</b>
             </>
           }
-          art={
-            <Phone>
-              <CelebrateScreen />
-            </Phone>
-          }>
+          art={<Phone shot="/shots/celebrate.jpg" alt="Morning ritual done, celebrated" />}>
           <p>
             Finish a ritual, reach a level or earn a badge and the screen fills with aura and confetti. Streaks forgive
             the odd miss: every 7 days in a row earns a shield.
@@ -156,23 +145,36 @@ export function FeaturesPage() {
         </Row>
         <Row
           flip
-          eyebrow="Night ritual"
+          eyebrow="Skin read"
           title={
             <>
-              Tick, tick, <b>done.</b>
+              Your skin, <b>read privately.</b>
             </>
           }
-          art={
-            <Phone>
-              <NightScreen />
-            </Phone>
-          }>
+          art={<Phone shot="/shots/read.jpg" alt="Skin read: redness, even tone, marks, shine and under-eye shadow" />}>
           <p>
-            Every step shows the product and how to use it. Actives are flagged, so on an irritated night you can rest
-            them with one tap.
+            Each check-in photo is measured on your iPhone: redness, even tone, marks, shine and under-eye shadow. You
+            see what changed since last time, and Lune puts it in plain words. The photo never leaves your phone.
           </p>
+          <p className="muted">Rough measurements to follow change over time, not a diagnosis.</p>
         </Row>
         <Row
+          eyebrow="Scan"
+          title={
+            <>
+              Know what <b>you put on.</b>
+            </>
+          }
+          art={<Phone shot="/shots/scan.jpg" alt="Scan: skin check-in, skin history and add a product" />}>
+          <ul>
+            <li>Scan a product's barcode to add it, with its photo</li>
+            <li>What's in it: the actives in plain words, fragrance and drying alcohol flagged</li>
+            <li>How it fits your routine: clashes, two acids at once, no sunscreen yet</li>
+            <li>Well-known picks for the same job, cheapest first</li>
+          </ul>
+        </Row>
+        <Row
+          flip
           eyebrow="Sun, skin and shelf"
           title={
             <>
@@ -189,12 +191,30 @@ export function FeaturesPage() {
               <div className="card">
                 <Icon name="camera" size={22} />
                 <b>Skin check-ins</b>
-                <p>A camera guide, scores over time and a time-lapse. Photos never leave your phone.</p>
+                <p>A Face ID style scan with a live face mesh, scores over time and a before and after. Photos never leave your phone.</p>
               </div>
               <div className="card">
                 <Icon name="drop" size={22} />
                 <b>Shelf</b>
-                <p>Each bottle empties a little every time you use it, so you know what to restock.</p>
+                <p>
+                  Find your exact product with its photo, even with a typo. Each bottle empties a little every time you
+                  use it, so you know what to restock.
+                </p>
+              </div>
+              <div className="card">
+                <Icon name="sparkles" size={22} />
+                <b>Set up in a minute</b>
+                <p>Tick what you already do, say it out loud, or let Lune build one from your goals, budget and time.</p>
+              </div>
+              <div className="card">
+                <Icon name="sparkles" size={22} />
+                <b>Goals that move with you</b>
+                <p>Lune checks in every four weeks. Dandruff gone? It offers a gentler shampoo, only if you tap.</p>
+              </div>
+              <div className="card">
+                <Icon name="check" size={22} />
+                <b>New phone, no fuss</b>
+                <p>Sign in to bring your routine back, and one backup file brings your photos too.</p>
               </div>
               <div className="card">
                 <Orb p={0.8} size={90} label="Week" />
@@ -217,17 +237,17 @@ export function FeaturesPage() {
 const STEPS: [string, string, ReactNode][] = [
   [
     'Tell Lune about you',
-    'Five quick questions: your name, how your skin feels, your goals, how much time you have, and your wash nights.',
+    'A few quick questions: your name, your skin, your goals (pick several), and what you already do. Type it or just say it.',
     <Lune key="1" size={110} id="h1" />,
   ],
   [
     'Get your starting ritual',
-    'A morning, night and health routine tuned to your skin. Rename, reorder, pause or remove anything later.',
+    'New to this? Lune builds one from your goals, budget and time, with example products. Add an optional day-one face scan for your before.',
     <Medal key="2" badge={{ icon: 'sparkles', tone: 'aura', got: true }} size={96} />,
   ],
   [
     'Slide through your day',
-    'Up next shows the one thing to do now. Tick steps, sip water, and watch the orb glow.',
+    'Up next shows the one thing to do now. Tick steps, sip water, and watch this week’s rings fill.',
     <Orb key="3" p={0.62} size={120} />,
   ],
   [
@@ -267,14 +287,33 @@ export function HowPage() {
 }
 
 const FAQ: [string, ReactNode][] = [
-  ['Is Daily Ritual free?', 'Yes. No ads, no subscriptions, no paid tiers. The code is open source.'],
+  [
+    'Is Daily Ritual free?',
+    'Yes. The whole routine is free, with no ads and no tracking: checklists, reminders, water, sun, shelf, skin check-ins, the skin read, barcode scanning, widgets, the Apple Watch app and Siri.',
+  ],
+  [
+    'What does Plus add?',
+    'Daily Ritual Plus is optional: extra themes and app icons, a monthly Glow report and 28-day programs (SPF habit, Calm skin, Barrier reset). It is yearly or monthly with a free week, or a one-time Lifetime. No weekly plans, and you can cancel in two taps in Settings.',
+  ],
+  [
+    'What is the skin read?',
+    'When you take a front photo in a skin check-in, your iPhone measures redness, even tone, marks, shine and under-eye shadow, and shows what changed since last time. It all happens on the phone; the photo is never sent anywhere. It tracks change, it does not diagnose.',
+  ],
+  [
+    'Does it work on Apple Watch and iPad?',
+    'Yes. The Watch app shows today’s ring, the next step with Done and a timer, your checklist, water and sunscreen, plus a watch face complication. On iPad it has a sidebar and two columns.',
+  ],
+  [
+    'Which languages?',
+    'English, Spanish, French, German, Portuguese, Hindi, Japanese, Chinese, Korean, Arabic and Polish, including Siri.',
+  ],
   [
     'Do I need an account?',
     'No. Everything works on your phone without one. Sign in with Apple or Google only if you want your routine on your iPad and this website too.',
   ],
   [
     'Where is my data?',
-    'On your device. If you sign in, your routine, log, scores and weigh-ins sync. Skin and product photos never leave your phone.',
+    'On your device. If you sign in, a copy of your settings, routine, products, log, skin scores and notes, weigh-ins and weekly reviews syncs through our server. Skin and product photos never leave your phone. The full privacy policy lists everything.',
   ],
   [
     'How does Ask Lune work, and is it really free?',
@@ -286,17 +325,17 @@ const FAQ: [string, ReactNode][] = [
   ],
   [
     'What do levels unlock?',
-    'Every few levels unlock something new: a bow, a spa headband, a flower crown, sunglasses, a scarf and a golden crown for Lune, plus new colours for your orb.',
+    'Every few levels unlock something new for Lune, from a pink bow and a spa headband to a flower crown, a golden halo and the Celestial crown, plus new colours for your orb. Prefer it quiet? Calm mode hides XP and ranks.',
   ],
   [
     'I travel a lot. Will it follow me?',
-    'Yes. Your city, sun, UV and reminders follow your phone’s location and time zone. For long-haul days, set a Travel day and only your essentials count.',
+    'Yes. Your city, sun, UV and reminders follow your phone’s location and time zone. For long flights, sick or packed days, set an Essentials day and only your essentials count.',
   ],
   [
     'Is this medical advice?',
     'No. Daily Ritual helps you keep a routine. For anything that worries you about your skin or health, see a dermatologist or doctor.',
   ],
-  ['Is it on the App Store?', 'It is in testing now. Until it launches you can try the full web demo.'],
+  ['Is it on the App Store?', 'Not yet. The iPhone app is in testing. Until it launches, the web demo shows the main features with sample data.'],
 ];
 
 export function FaqPage() {

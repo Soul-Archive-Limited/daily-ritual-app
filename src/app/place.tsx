@@ -7,6 +7,8 @@ import { Button, T } from '@/components/ui';
 import { deviceTz, useStore } from '@/data/store';
 import { useSunControls } from '@/sun/SunProvider';
 import { colors, font, minTouch, radius } from '@/theme/tokens';
+import { SheetBody } from '@/components/SheetBody';
+import { tr } from '@/i18n';
 
 /** Set the city by hand. Normally location follows the phone by itself. */
 export default function PlaceSheet() {
@@ -22,36 +24,34 @@ export default function PlaceSheet() {
     setBusy(true);
     const ok = await ctl.setManual(q);
     setBusy(false);
-    if (!ok) return s.showToast('Couldn’t find that place. Check the spelling.');
+    if (!ok) return s.showToast(tr('Couldn’t find that place. Check the spelling.'));
     router.back();
-    s.showToast(`Location set to ${s.config.place?.name ?? q.trim()}`);
+    s.showToast(tr('Location set to {v}', { v: s.config.place?.name ?? q.trim() }));
   };
 
   return (
-    <View style={styles.screen}>
-      <SheetDone label="Cancel" />
+    <SheetBody short>
+      <SheetDone label={tr('Cancel')} />
       <T variant="sub">
-        Normally this follows your phone’s location by itself (time zone now {deviceTz() || 'unknown'}), so it updates
-        when you land somewhere new. Type a city only if it’s wrong. It switches back to automatic when your time zone
-        changes.
+        {tr('Normally this follows your phone’s location by itself (time zone now ')}{deviceTz() || 'unknown'}{tr('), so it updates when you land somewhere new. Type a city only if it’s wrong. It switches back to automatic when your time zone changes.')}
       </T>
       <View style={styles.row}>
         <TextInput
           value={q}
           onChangeText={setQ}
-          placeholder="e.g. Chiang Mai"
+          placeholder={tr('e.g. Chiang Mai')}
           placeholderTextColor={colors.dim}
           autoFocus
           returnKeyType="search"
           onSubmitEditing={submit}
           style={styles.input}
-          accessibilityLabel="City"
+          accessibilityLabel={tr('City')}
         />
-        <Button label={busy ? 'Finding…' : 'Set'} onPress={submit} disabled={busy} />
+        <Button label={busy ? tr('Finding…') : tr('Set')} onPress={submit} disabled={busy} />
       </View>
       {manual ? (
         <Button
-          label="Go back to automatic"
+          label={tr('Go back to automatic')}
           kind="line"
           small
           style={{ alignSelf: 'flex-start' }}
@@ -63,16 +63,14 @@ export default function PlaceSheet() {
       ) : null}
       {ctl.perm === 'denied' ? (
         <T variant="sub" style={{ color: colors.gold }}>
-          Location is off for Daily Ritual, so the city won’t follow you. Turn it on in iPhone Settings → Daily Ritual →
-          Location.
+          {tr('Location is off for Daily Ritual, so the city won’t follow you. Turn it on in iPhone Settings → Daily Ritual → Location.')}
         </T>
       ) : null}
-    </View>
+    </SheetBody>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.bg, padding: 20, paddingTop: 8, gap: 14 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   input: {
     flex: 1,

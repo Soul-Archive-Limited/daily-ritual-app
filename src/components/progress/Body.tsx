@@ -12,6 +12,7 @@ import type { Weighin } from '@/db/repo';
 import { diffDays, parseKey } from '@/logic/dates';
 import { bmiCat, bmiOf, signed } from '@/logic/progress';
 import { colors, font, minTouch, usePalette } from '@/theme/tokens';
+import { tn, tr } from '@/i18n';
 
 const enter = (i: number) => FadeInDown.duration(360).delay(40 * i);
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -37,14 +38,14 @@ export function BodyView({ today }: { today: string }) {
 
   const log = () => {
     const v = Number(kg.replace(',', '.'));
-    if (!(v >= 30 && v <= 250)) return s.showToast('Enter your weight in kg, between 30 and 250.');
+    if (!(v >= 30 && v <= 250)) return s.showToast(tr('Enter your weight in kg, between 30 and 250.'));
     s.logWeight(v);
     setKg('');
     Keyboard.dismiss();
   };
   const saveHeight = () => {
     const v = Number(ht);
-    if (!(v >= 120 && v <= 230)) return s.showToast('Height in cm, between 120 and 230.');
+    if (!(v >= 120 && v <= 230)) return s.showToast(tr('Height in cm, between 120 and 230.'));
     s.updateConfig({ heightCm: v });
     setHt('');
     Keyboard.dismiss();
@@ -56,17 +57,17 @@ export function BodyView({ today }: { today: string }) {
         <Card style={{ gap: 14 }}>
           <View style={styles.between}>
             <View style={{ flex: 1 }}>
-              <T variant="h2">Body</T>
-              <T variant="sub">Weigh in whenever you like. Weekly or monthly is plenty.</T>
+              <T variant="h2">{tr('Body')}</T>
+              <T variant="sub">{tr('Weigh in whenever you like. Weekly or monthly is plenty.')}</T>
             </View>
-            {last && ago! >= 14 ? <Pill tone="warn">{ago} days since last</Pill> : null}
+            {last && ago! >= 14 ? <Pill tone="warn">{tr('{ago} days since last', { ago })}</Pill> : null}
           </View>
 
           {!c.heightCm ? (
             <View style={styles.ask}>
               <View style={{ flex: 1 }}>
-                <T style={{ ...font.semibold }}>Add your height to see BMI</T>
-                <T variant="sub">Used only to work out BMI from your weight.</T>
+                <T style={{ ...font.semibold }}>{tr('Add your height to see BMI')}</T>
+                <T variant="sub">{tr('Used only to work out BMI from your weight.')}</T>
               </View>
               <TextInput
                 value={ht}
@@ -75,40 +76,40 @@ export function BodyView({ today }: { today: string }) {
                 placeholder="cm"
                 placeholderTextColor={colors.dim}
                 style={[styles.input, { width: 72 }]}
-                accessibilityLabel="Height in centimetres"
+                accessibilityLabel={tr('Height in centimetres')}
                 onSubmitEditing={saveHeight}
               />
-              <Button label="Save" kind="line" small onPress={saveHeight} />
+              <Button label={tr('Save')} kind="line" small onPress={saveHeight} />
             </View>
           ) : null}
 
           {last ? (
             <View>
               <T variant="label">
-                Latest · {fmtDay(last.date)} · {ago ? `${ago} ${ago === 1 ? 'day' : 'days'} ago` : 'today'}
+                {tr('Latest · {fmtDay} · {v}', { fmtDay: fmtDay(last.date), v: ago ? tn(ago, '{n} day ago', '{n} days ago') : tr('today') })}
               </T>
               <Text style={styles.big}>
                 {last.kg}
-                <Text style={styles.unit}> kg</Text>
+                <Text style={styles.unit}>{tr(' kg')}</Text>
               </Text>
               <T variant="sub">
                 {dKg == null
-                  ? 'First weigh-in. Your next one shows the change.'
-                  : `${signed(dKg)} kg since ${fmtDay(prev!.date)}`}
+                  ? tr('First weigh-in. Your next one shows the change.')
+                  : tr('{signed} kg since {fmtDay}', { signed: signed(dKg), fmtDay: fmtDay(prev!.date) })}
               </T>
               {bL != null ? (
                 <View style={styles.bmi}>
                   <Text style={styles.mid}>
                     {bL.toFixed(1)}
-                    <Text style={styles.unit}> BMI</Text>
+                    <Text style={styles.unit}>{tr(' BMI')}</Text>
                   </Text>
                   <Pill tone={bmiCat(bL)[1]}>{bmiCat(bL)[0]}</Pill>
-                  {dB != null ? <T variant="sub">{signed(dB)} vs last</T> : null}
+                  {dB != null ? <T variant="sub">{tr('{signed} vs last', { signed: signed(dB) })}</T> : null}
                 </View>
               ) : null}
             </View>
           ) : (
-            <T variant="sub">No weigh-ins yet. Log your first one below.</T>
+            <T variant="sub">{tr('No weigh-ins yet. Log your first one below.')}</T>
           )}
 
           <View style={styles.row}>
@@ -119,11 +120,11 @@ export function BodyView({ today }: { today: string }) {
               placeholder={tdy ? String(tdy.kg) : 'kg'}
               placeholderTextColor={colors.dim}
               style={[styles.input, { flex: 1 }]}
-              accessibilityLabel="Weight in kilograms"
+              accessibilityLabel={tr('Weight in kilograms')}
               onSubmitEditing={log}
             />
             <Button
-              label={tdy ? 'Update today' : 'Log weight'}
+              label={tdy ? tr('Update today') : tr('Log weight')}
               onPress={log}
               style={{ backgroundColor: colors.body }}
             />
@@ -134,13 +135,13 @@ export function BodyView({ today }: { today: string }) {
       {B.length ? (
         <Animated.View entering={enter(1)}>
           <Card>
-            <T variant="h2">Weight</T>
+            <T variant="h2">{tr('Weight')}</T>
             <WeightChart B={B} heightCm={c.heightCm} />
             <View style={[styles.tr, styles.th]}>
-              <Text style={[styles.thText, { flex: 1.3 }]}>Date</Text>
-              <Text style={[styles.thText, { flex: 1 }]}>Weight</Text>
-              {c.heightCm ? <Text style={[styles.thText, { flex: 0.7 }]}>BMI</Text> : null}
-              <Text style={[styles.thText, { flex: 1 }]}>Change</Text>
+              <Text style={[styles.thText, { flex: 1.3 }]}>{tr('Date')}</Text>
+              <Text style={[styles.thText, { flex: 1 }]}>{tr('Weight')}</Text>
+              {c.heightCm ? <Text style={[styles.thText, { flex: 0.7 }]}>{tr('BMI')}</Text> : null}
+              <Text style={[styles.thText, { flex: 1 }]}>{tr('Change')}</Text>
               <View style={{ width: minTouch }} />
             </View>
             {shown.map((b) => {
@@ -152,7 +153,7 @@ export function BodyView({ today }: { today: string }) {
                   <Text style={[styles.td, { flex: 1.3, ...font.regular }]}>
                     {fmtDay(b.date, { day: 'numeric', month: 'short', year: '2-digit' })}
                   </Text>
-                  <Text style={[styles.td, { flex: 1 }]}>{b.kg} kg</Text>
+                  <Text style={[styles.td, { flex: 1 }]}>{tr('{kg} kg', { kg: b.kg })}</Text>
                   {c.heightCm ? (
                     <Text style={[styles.td, { flex: 0.7 }]}>{bmiOf(b.kg, c.heightCm)!.toFixed(1)}</Text>
                   ) : null}
@@ -162,7 +163,7 @@ export function BodyView({ today }: { today: string }) {
                   <Pressable
                     onPress={() => s.removeWeighin(b.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove weigh-in ${fmtDay(b.date, { day: 'numeric', month: 'long' })}`}
+                    accessibilityLabel={tr('Remove weigh-in {fmtDay}', { fmtDay: fmtDay(b.date, { day: 'numeric', month: 'long' }) })}
                     style={styles.x}>
                     <View style={styles.xIn}>
                       <Icon name="xmark" size={11} color={colors.muted} />
@@ -174,7 +175,7 @@ export function BodyView({ today }: { today: string }) {
             {history.length > 6 ? (
               <Pressable onPress={() => setAll((v) => !v)} accessibilityRole="button" style={styles.more}>
                 <T variant="label" style={{ color: colors.text }}>
-                  {all ? 'Show latest 6' : `Show all ${history.length}`}
+                  {all ? tr('Show latest 6') : tr('Show all {length}', { length: history.length })}
                 </T>
               </Pressable>
             ) : null}
@@ -183,8 +184,7 @@ export function BodyView({ today }: { today: string }) {
       ) : null}
 
       <T variant="sub" style={{ marginHorizontal: 4, fontSize: 12.5 }}>
-        BMI is a rough screen from height and weight only. It doesn’t see muscle, so for an active person it can read
-        high. The trend matters more than one number.
+        {tr('BMI is a rough screen from height and weight only. It doesn’t see muscle, so for an active person it can read high. The trend matters more than one number.')}
       </T>
     </View>
   );
@@ -202,7 +202,7 @@ function WeightChart({ B, heightCm }: { B: Weighin[]; heightCm?: number }) {
   if (B.length < 2)
     return (
       <T variant="sub" style={{ paddingVertical: 26, textAlign: 'center' }}>
-        The weight line appears after your second weigh-in.
+        {tr('The weight line appears after your second weigh-in.')}
       </T>
     );
   const t0 = parseKey(B[0].date).getTime();
@@ -224,7 +224,7 @@ function WeightChart({ B, heightCm }: { B: Weighin[]; heightCm?: number }) {
       onLayout={onLayout}
       style={{ height: H, marginTop: 12 }}
       {...bind(pts.map((p) => p[0]))}
-      accessibilityLabel={`Weight over time, from ${B[0].kg} to ${B[n - 1].kg} kg`}>
+      accessibilityLabel={tr('Weight over time, from {kg} to {kg2} kg', { kg: B[0].kg, kg2: B[n - 1].kg })}>
       {w ? (
         <Svg width={w} height={H}>
           <Defs>
@@ -269,7 +269,7 @@ function WeightChart({ B, heightCm }: { B: Weighin[]; heightCm?: number }) {
         <Tip x={pts[sel!][0]} y={pts[sel!][1]} w={w}>
           <Text style={tipStyles.title}>{fmtDay(sb.date, { weekday: 'short', day: 'numeric', month: 'short' })}</Text>
           <Text style={tipStyles.text}>
-            {sb.kg} kg{bmi ? ` · BMI ${bmi.toFixed(1)}` : ''}
+            {tr('{kg} kg{v}', { kg: sb.kg, v: bmi ? tr(' · BMI {bmi}', { bmi: bmi.toFixed(1) }) : '' })}
           </Text>
         </Tip>
       ) : null}

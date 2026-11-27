@@ -2,7 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { useStore } from '@/data/store';
+import { useSetup, useStore } from '@/data/store';
 
 import { getSession, syncNow, syncUrl, type Session } from './client';
 
@@ -29,7 +29,9 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   const [lastAt, setLastAt] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const running = useRef(false);
-  const reload = s?.reloadAll;
+  const setup = useSetup();
+  // No store yet (empty phone): reload through setup, so a routine pulled from the account appears.
+  const reload = s?.reloadAll ?? setup.reload;
 
   useEffect(() => {
     getSession(db).then(setSession);

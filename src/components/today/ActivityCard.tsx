@@ -5,12 +5,13 @@ import { Icon, IconTile } from '@/components/bits';
 import { Button, Card, T } from '@/components/ui';
 import { ACTIVITIES, useStore } from '@/data/store';
 import { colors, font, radius } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 const TIP_AM =
-  'After a morning run: rinse your body with plain water, wash your shorts with a drop of soap, then do the sink routine.';
-const TIP_PM = 'Evening run? Do it before the shower so the night routine cleans everything up.';
+  tr('After a morning run: rinse your body with plain water, wash your shorts with a drop of soap, then do the sink routine.');
+const TIP_PM = tr('Evening run? Do it before the shower so the night routine cleans everything up.');
 
-const hm = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const hm = (t: number) => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
 
 /** Log Run / Workout / Walk with time. Not counted in the day's %. */
 export function ActivityCard({ k, future }: { k: string; future: boolean }) {
@@ -24,8 +25,8 @@ export function ActivityCard({ k, future }: { k: string; future: boolean }) {
       <View style={styles.head}>
         <IconTile name="figure.run" color={colors.health} />
         <View style={{ flex: 1 }}>
-          <T variant="h2">Activity</T>
-          <T variant="sub">Optional · not counted in your %</T>
+          <T variant="h2">{tr('Activity')}</T>
+          <T variant="sub">{tr('Optional · not counted in your %')}</T>
         </View>
       </View>
       <View style={styles.btns}>
@@ -54,7 +55,7 @@ export function ActivityCard({ k, future }: { k: string; future: boolean }) {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove ${name(a.type)} at ${hm(a.at)}`}
+                  accessibilityLabel={tr('Remove {name} at {hm}', { name: name(a.type), hm: hm(a.at) })}
                   hitSlop={11}
                   onPress={() => s.removeActivity(k, j)}
                   style={styles.x}>
@@ -71,7 +72,7 @@ export function ActivityCard({ k, future }: { k: string; future: boolean }) {
         </>
       ) : (
         <T variant="sub" style={styles.tip}>
-          Log a run when you finish it. The time is saved, so mornings and evenings show on your timeline.
+          {tr('Log a run when you finish it. The time is saved, so mornings and evenings show on your timeline.')}
         </T>
       )}
     </Card>

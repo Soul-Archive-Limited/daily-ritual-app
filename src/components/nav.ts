@@ -20,7 +20,7 @@ export const tabStackOptions: NativeStackNavigationOptions = {
 };
 
 /** Sheets get a small native title bar; each sheet adds its own Done button with `SheetDone`. */
-export const sheetOptions = (title: string, detent = 0.92): NativeStackNavigationOptions => ({
+export const sheetOptions = (title: string, detent = 1): NativeStackNavigationOptions => ({
   presentation: 'formSheet',
   sheetAllowedDetents: [detent],
   sheetGrabberVisible: true,

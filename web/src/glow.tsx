@@ -340,25 +340,61 @@ function smooth(pts: [number, number][]) {
   return `${d}Z`;
 }
 const HALF: [number, number][] = [
-  [65, 50],
-  [67, 58],
-  [84, 63],
-  [94, 74],
-  [98, 108],
-  [100, 140],
-  [96, 150],
-  [90, 140],
-  [87, 108],
-  [83, 86],
-  [80, 116],
-  [84, 142],
-  [81, 186],
-  [78, 222],
-  [80, 232],
-  [66, 234],
-  [65, 222],
-  [66, 186],
-  [61, 154],
+  [60, 3],
+  [66.5, 4.6],
+  [70.4, 10.5],
+  [71, 18],
+  [70, 25.5],
+  [67.6, 30.6],
+  [65.2, 34],
+  [65.4, 40.6],
+  [71, 44.4],
+  [80.5, 47.2],
+  [87.5, 50.2],
+  [91.6, 55.6],
+  [93.2, 64],
+  [94.8, 76],
+  [96.8, 90],
+  [98.8, 104],
+  [100.6, 118],
+  [101.8, 128],
+  [102.2, 136],
+  [100.8, 143.4],
+  [97.8, 146.2],
+  [95.2, 142.6],
+  [94.6, 133],
+  [92.8, 119],
+  [90.4, 104],
+  [88.2, 90],
+  [86.4, 78],
+  [84.4, 70],
+  [83, 82],
+  [80.4, 94],
+  [78.2, 104],
+  [79.2, 113],
+  [81.8, 122],
+  [83, 132],
+  [82.4, 146],
+  [80, 162],
+  [77.6, 175],
+  [77.4, 186],
+  [77.6, 198],
+  [76, 212],
+  [72.6, 224],
+  [72.4, 229],
+  [75.6, 233.4],
+  [74.4, 236],
+  [64.8, 236],
+  [63.2, 231],
+  [63.4, 224],
+  [64, 212],
+  [65, 199],
+  [64.4, 186],
+  [64.2, 176],
+  [64, 162],
+  [62.8, 146],
+  [61.4, 136],
+  [60, 132.5],
 ];
 const BODY = smooth([
   ...HALF,
@@ -367,7 +403,6 @@ const BODY = smooth([
     .slice(1, -1)
     .map(([x, y]) => [BW - x, y] as [number, number]),
 ]);
-const HEAD = 'M60 6a21 23 0 1 0 0.01 0Z';
 // A wide wave strip; it slides sideways forever and rises with the level.
 const WAVE = (() => {
   let d = 'M0 10';
@@ -381,7 +416,7 @@ export function healthTint(f: number) {
   return { a: '#FFC1B5', b: '#F07F6E', word: 'Thirsty' };
 }
 
-/** A body that fills with moving water; red → amber → green as the Health routine is done. */
+/** A body that fills with moving water; red → amber → green as the day's water reaches its goal. */
 export function WaterBody({
   p,
   health,
@@ -407,11 +442,15 @@ export function WaterBody({
       <defs>
         <clipPath id="wb-clip">
           <path d={BODY} />
-          <path d={HEAD} />
         </clipPath>
         <linearGradient id="wb-skin" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={t.a} stopOpacity={0.55} />
           <stop offset="1" stopColor={t.b} stopOpacity={0.55} />
+        </linearGradient>
+        <linearGradient id="wb-shade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0.18" stopColor="#FFFFFF" stopOpacity={0.3} />
+          <stop offset="0.5" stopColor="#FFFFFF" stopOpacity={0} />
+          <stop offset="0.85" stopColor="#000000" stopOpacity={0.08} />
         </linearGradient>
         <linearGradient id="wb-water" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8FE3F5" />
@@ -424,9 +463,9 @@ export function WaterBody({
           <path className="wave back" d={WAVE} fill="#7FD3EA" opacity={0.55} />
           <path className="wave" d={WAVE} fill="url(#wb-water)" />
         </g>
+        <rect width={BW} height={BH} fill="url(#wb-shade)" />
       </g>
-      <path d={BODY} fill="none" stroke={t.b} strokeWidth={2} />
-      <path d={HEAD} fill="none" stroke={t.b} strokeWidth={2} />
+      <path d={BODY} fill="none" stroke={t.b} strokeWidth={1.6} strokeLinejoin="round" />
     </svg>
   );
 }

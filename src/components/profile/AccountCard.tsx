@@ -1,24 +1,17 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
-import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { IconTile } from '@/components/bits';
-import { Button, Card, T } from '@/components/ui';
+import { EmailSignIn } from '@/components/EmailSignIn';
+import { Button, T } from '@/components/ui';
 import { useStore } from '@/data/store';
-import { deleteAccount, signIn, signOut, syncUrl } from '@/sync/client';
+import { RestoringOverlay, type RestoreState } from '@/components/RestoringOverlay';
+import { deleteAccount, signIn, signOut, syncNow, syncUrl, linkAccount, type Session, type SignIn } from '@/sync/client';
 import { useSync } from '@/sync/SyncProvider';
-import { colors, radius } from '@/theme/tokens';
-
-const extra = (Constants.expoConfig?.extra ?? {}) as { googleIosClientId?: string; googleWebClientId?: string };
-
-async function googleToken() {
-  const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
-  GoogleSignin.configure({ iosClientId: extra.googleIosClientId, webClientId: extra.googleWebClientId });
-  const r = await GoogleSignin.signIn();
-  return isSuccessResponse(r) ? r.data.idToken : null;
-}
+import { cancelled, EMAIL_SIGNIN, hasGoogle, providerToken } from '@/sync/token';
+import { radius } from '@/theme/tokens';
+import { locale, onDevice, tr } from '@/i18n';
 
 /** Optional account: back up and sync between devices. Hidden until the sync server is live. */
 export function AccountCard() {
@@ -26,36 +19,91 @@ export function AccountCard() {
   const s = useStore()!;
   const sync = useSync();
   const [busy, setBusy] = useState(false);
+  const [byEmail, setByEmail] = useState(false);
+  const [restoring, setRestoring] = useState<RestoreState>(null);
+  const pending = useRef<Session | null>(null);
   if (!syncUrl || !sync) return null;
   const { session } = sync;
+
+  // Link the account, then sync; reload if the account's data replaced what was here.
+  // Keep this iPhone's: upload it. Use the account's: download everything first, and only then reload,
+  // so the app never shows an empty phone (which used to drop you back on the setup screen).
+  const link = async (session: Session, keep: 'phone' | 'account') => {
+    if (keep === 'phone') {
+      await linkAccount(db, session, 'phone');
+      sync.setSession(session);
+      return s.showToast(tr('Signed in. Your data is backing up.'));
+    }
+    pending.current = session;
+    setRestoring('busy');
+    try {
+      await linkAccount(db, session, 'account');
+      await pull();
+    } catch {
+      setRestoring('failed');
+    }
+  };
+  const pull = async () => {
+    await syncNow(db);
+    await s.reloadAll();
+    if (pending.current) sync.setSession(pending.current);
+    setRestoring('done');
+  };
+  const retry = async () => {
+    setRestoring('busy');
+    try {
+      await pull();
+    } catch {
+      setRestoring('failed');
+    }
+  };
+
+  // After any sign-in: link straight away, or ask when the data on this phone and in the account differ.
+  const settle = (r: SignIn) => {
+    if (!r.conflict) {
+      sync.setSession(r.session);
+      s.showToast(tr('Signed in. Your data is backing up.'));
+    } else if (r.conflict === 'other_account') {
+      // Never mix two people's data: this phone's routine belongs to a different account.
+      Alert.alert(
+        onDevice(tr('This iPhone has another account’s routine')),
+        onDevice(tr('To sign in, it’s removed from this iPhone (it stays safe in that other account) and your account’s routine comes in.')),
+        [
+          { text: tr('Cancel'), style: 'cancel' },
+          { text: tr('Replace'), style: 'destructive', onPress: () => link(r.session, 'account') },
+        ],
+      );
+    } else {
+      Alert.alert(
+        tr('Your account already has a routine'),
+        onDevice(tr('Use the routine saved in your account (this iPhone’s is replaced), or keep this iPhone’s and replace the account’s?')),
+        [
+          { text: tr('Use my account’s'), onPress: () => link(r.session, 'account') },
+          { text: onDevice(tr('Keep this iPhone’s')), onPress: () => link(r.session, 'phone') },
+          { text: tr('Cancel'), style: 'cancel' },
+        ],
+      );
+    }
+  };
 
   const go = async (provider: 'apple' | 'google') => {
     setBusy(true);
     try {
-      let token: string | null = null;
-      if (provider === 'apple') {
-        const cred = await AppleAuthentication.signInAsync({
-          requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
-        });
-        token = cred.identityToken;
-      } else token = await googleToken();
+      const token = await providerToken(provider);
       if (!token) return;
-      sync.setSession(await signIn(db, provider, token));
-      s.showToast('Signed in. Your data is backing up.');
+      settle(await signIn(db, provider, token));
     } catch (e) {
-      const code = (e as { code?: string }).code;
-      if (code !== 'ERR_REQUEST_CANCELED' && code !== 'SIGN_IN_CANCELLED')
-        s.showToast('Couldn’t sign in. Check your connection and try again.');
+      if (!cancelled(e)) s.showToast(tr('Couldn’t sign in. Check your connection and try again.'));
     } finally {
       setBusy(false);
     }
   };
 
   const out = () =>
-    Alert.alert('Sign out?', 'Everything stays on this device. Sign in again any time to keep syncing.', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(tr('Sign out?'), tr('Everything stays on this device. Sign in again any time to keep syncing.'), [
+      { text: tr('Cancel'), style: 'cancel' },
       {
-        text: 'Sign out',
+        text: tr('Sign out'),
         onPress: async () => {
           await signOut(db);
           sync.setSession(null);
@@ -65,20 +113,20 @@ export function AccountCard() {
 
   const remove = () =>
     Alert.alert(
-      'Delete your account?',
-      'Your synced copy is deleted from the server for good. Everything on this device stays.',
+      tr('Delete your account?'),
+      tr('Your synced copy is deleted from the server for good. Everything on this device stays.'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: tr('Cancel'), style: 'cancel' },
         {
-          text: 'Delete account',
+          text: tr('Delete account'),
           style: 'destructive',
           onPress: async () => {
             try {
               await deleteAccount(db);
               sync.setSession(null);
-              s.showToast('Account deleted');
+              s.showToast(tr('Account deleted'));
             } catch {
-              s.showToast('Couldn’t delete right now. Try again.');
+              s.showToast(tr('Couldn’t delete right now. Try again.'));
             }
           },
         },
@@ -86,34 +134,29 @@ export function AccountCard() {
     );
 
   return (
-    <Card style={{ gap: 12 }}>
-      <View style={styles.head}>
-        <IconTile name="icloud" color={colors.health} />
-        <View style={{ flex: 1 }}>
-          <T variant="h2">Account and sync</T>
-          <T variant="sub">
-            {session
-              ? `Signed in with ${session.provider === 'apple' ? 'Apple' : 'Google'}${session.email ? ` · ${session.email}` : ''}`
-              : 'Optional. Back up your routine and log, and keep iPhone, iPad and the website in step.'}
-          </T>
-        </View>
-      </View>
+    <View style={{ gap: 12 }}>
+      <RestoringOverlay state={restoring} onRetry={retry} onClose={() => setRestoring(null)} />
+      <T variant="sub">
+        {session
+          ? tr('Signed in with {v}{v2}', { v: session.provider === 'apple' ? 'Apple' : 'Google', v2: session.email ? ` · ${session.email}` : '' })
+          : onDevice(tr('Optional. Back up your routine and log, and keep iPhone, iPad and the website in step.'))}
+      </T>
       {session ? (
         <>
           <T variant="label">
             {sync.busy
-              ? 'Syncing…'
+              ? tr('Syncing…')
               : sync.error
                 ? sync.error
                 : sync.lastAt
-                  ? `Up to date · ${new Date(sync.lastAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
-                  : 'Waiting to sync'}
+                  ? tr('Up to date · {toLocaleTimeString}', { toLocaleTimeString: new Date(sync.lastAt).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) })
+                  : tr('Waiting to sync')}
           </T>
           <View style={styles.row}>
-            <Button label="Sync now" kind="line" small onPress={sync.run} disabled={sync.busy} />
-            <Button label="Sign out" kind="line" small onPress={out} />
+            <Button label={tr('Sync now')} kind="line" small onPress={sync.run} disabled={sync.busy} />
+            <Button label={tr('Sign out')} kind="line" small onPress={out} />
           </View>
-          <Button label="Delete account" kind="line" small onPress={remove} style={{ alignSelf: 'flex-start' }} />
+          <Button label={tr('Delete account')} kind="line" small onPress={remove} style={{ alignSelf: 'flex-start' }} />
         </>
       ) : (
         <>
@@ -124,13 +167,18 @@ export function AccountCard() {
             style={styles.apple}
             onPress={() => !busy && go('apple')}
           />
-          {extra.googleIosClientId ? (
-            <Button label="Sign in with Google" kind="line" disabled={busy} onPress={() => go('google')} />
+          {hasGoogle ? (
+            <Button label={tr('Sign in with Google')} kind="line" disabled={busy} onPress={() => go('google')} />
           ) : null}
-          <T variant="label">Skin photos never leave this device, even when you sign in.</T>
+          {!EMAIL_SIGNIN ? null : byEmail ? (
+            <EmailSignIn onSignedIn={settle} />
+          ) : (
+            <Button label={tr('Sign in with email')} kind="line" disabled={busy} onPress={() => setByEmail(true)} />
+          )}
+          <T variant="label">{tr('Skin photos never leave this device, even when you sign in.')}</T>
         </>
       )}
-    </Card>
+    </View>
   );
 }
 

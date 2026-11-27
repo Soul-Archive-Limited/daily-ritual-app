@@ -1,9 +1,11 @@
 // The landing page: real app screens in 3D phones, a scroll-lit statement, a bento of live
-// illustrations, and Lune as a chat buddy. Everything is drawn in code; there are no photos.
+// illustrations, and Lune as a chat buddy. The phones use the app's own step photos.
 import type { CSSProperties, ReactNode } from 'react';
 
 import { Icon, Lune, Medal, Orb, QuestRing } from './glow';
+import { useData } from './data';
 import { Footer } from './pages';
+import { kindPhoto, ritualPhoto } from './photos';
 import { Link } from './router';
 import { useReveal, useScrollP, useTilt } from './scroll';
 
@@ -11,10 +13,15 @@ import { useReveal, useScrollP, useTilt } from './scroll';
 
 export function Phone({
   children,
+  shot,
+  alt = '',
   className = '',
   style,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
+  /** A real screenshot of the app (public/shots), shown edge to edge with its own status bar */
+  shot?: string;
+  alt?: string;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -22,50 +29,64 @@ export function Phone({
     <div className={`phone ${className}`} style={style}>
       <div className="screen">
         <div className="island" />
-        <div className="status">
-          <span>9:41</span>
-          <span className="sig" />
-        </div>
+        {shot ? (
+          <img className="shot" src={shot} alt={alt} loading="lazy" decoding="async" />
+        ) : (
+          <div className="status">
+            <span>9:41</span>
+            <span className="sig" />
+          </div>
+        )}
         {children}
       </div>
     </div>
   );
 }
 
+const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEK_P = [1, 0.92, 1, 0.84, 0.62, 0, 0];
+
+/** The app's Today screen as it looks now: week tiles, Up next with its photo, the three rituals. */
 export function TodayScreen() {
   return (
-    <div className="scr pearl">
+    <div className="scr pearl t2">
       <div className="s-date">Sunday 25 October</div>
-      <div className="s-thin">Good evening,</div>
-      <div className="s-bold">Alex.</div>
-      <div className="s-chips">
-        <span className="chip ink">
-          <Icon name="flame" size={11} /> 13-day glow
-        </span>
-        <span className="chip">
-          <Icon name="sparkles" size={11} /> 140 / 200 XP
-        </span>
-      </div>
-      <div className="s-orb">
-        <Orb p={0.62} size={168} />
-      </div>
-      <div className="s-says">
-        <Lune size={34} id="ph-says" />
-        <div>
-          <b>4 more steps</b> keep your 13-day glow.
-        </div>
-      </div>
-      <div className="s-card">
-        <div className="eyebrow">
-          Up next · <span style={{ color: 'var(--night)' }}>Night</span>
-        </div>
-        <div className="s-step">Face wash</div>
-        <div className="s-slide">
-          <span className="knob">
-            <Icon name="check" size={13} />
+      <div className="t2-hello">Good evening, Alex</div>
+      <div className="t2-week">
+        {WEEK.map((d, i) => (
+          <span key={i} className={i === 4 ? 'on' : ''}>
+            {d}
+            <i style={{ '--p': WEEK_P[i] } as CSSProperties} />
           </span>
-          Slide to mark done ›››
+        ))}
+      </div>
+      <div className="t2-next">
+        <div className="t2-next-text">
+          <span className="t2-eyebrow">UP NEXT</span>
+          <span className="t2-title">Night</span>
+          <span className="t2-sub">4 of 6 steps · about 3 min left</span>
+          <span className="t2-bar">
+            <i />
+          </span>
+          <span className="t2-btn">Continue</span>
         </div>
+        <img src={kindPhoto('cleanse', 0)} alt="" />
+      </div>
+      <div className="t2-h">Your rituals</div>
+      <div className="t2-tiles">
+        {(
+          [
+            ['am', 'Morning', 'Done'],
+            ['pm', 'Night', '4/6'],
+            ['health', 'Health', '1/3'],
+          ] as const
+        ).map(([id, name, sub]) => (
+          <span key={id} className={id === 'pm' ? 'on' : ''}>
+            <img src={ritualPhoto(id)} alt="" />
+            <b>{name}</b>
+            <small>{sub}</small>
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -91,6 +112,7 @@ export function NightScreen() {
       <div className="s-list">
         {NIGHT_STEPS.map((n, i) => (
           <div key={n} className="s-row" style={{ '--i': i } as CSSProperties}>
+            <img className="s-ph" src={kindPhoto((['teeth', 'shower', 'cleanse', 'toner', 'cream', 'lips'] as const)[i], i)} alt="" />
             <span className="s-ck">
               <Icon name="check" size={11} />
             </span>
@@ -113,10 +135,10 @@ export function RewardsScreen() {
         Rewards
       </div>
       <div className="s-level">
-        <span className="s-lv">5</span>
+        <span className="s-lv">7</span>
         <div>
-          <b>Level 5 · Bloom</b>
-          <small>3,120 XP · 1,380 to Glow</small>
+          <b>Level 7 · Bloom I</b>
+          <small>4,620 XP · 980 to Bloom II</small>
           <span className="goal" style={{ display: 'block', marginTop: 6 }}>
             <i style={{ width: '42%' }} />
           </span>
@@ -168,7 +190,7 @@ export function CelebrateScreen() {
             <b>2/3</b>quests
           </span>
           <span>
-            <b>5</b>Bloom
+            <b>7</b>Bloom I
           </span>
         </div>
       </div>
@@ -195,6 +217,7 @@ function Obj({ kind }: { kind: 'orb' | 'check' | 'flame' | 'drop' | 'lune' }) {
 /* ---------- Sections ---------- */
 
 function Hero() {
+  const { user } = useData();
   const stage = useScrollP<HTMLDivElement>('enter');
   return (
     <section className="lp-hero">
@@ -209,23 +232,29 @@ function Hero() {
           </b>
         </h1>
         <p className="lead">
-          The calm skin, hair and body ritual for iPhone and iPad. Slide each step done, keep your streak, and let Lune
-          cheer you on.
+          Your skin, hair and body routine in one calm checklist. Know what’s next, adjust busy days, and keep track of
+          what you use. Two steps or twenty.
         </p>
         <div className="actions">
-          <Link className="btn" to="/app">
-            Open the web app
-          </Link>
-          <a className="btn line" href="/app?demo">
+          <a className="btn" href="/app?demo">
             Try the demo
           </a>
+          <Link className="btn line" to="/app">
+            {user && user.id !== 'demo' ? 'Open your ritual' : 'Sign in'}
+          </Link>
         </div>
+        <p className="avail">
+          The iPhone app is in testing. The web demo uses sample data and shows the main features; skin check-ins,
+          reminders and Ask Lune are iPhone only.
+        </p>
       </div>
       <div className="stage" ref={stage}>
         <div className="stage-aura" />
-        <Phone className="hero-phone">
-          <TodayScreen />
-        </Phone>
+        <Phone
+          className="hero-phone"
+          shot="/shots/today.jpg"
+          alt="Daily Ritual Today screen: good morning, this week's rings, Up next and the rituals"
+        />
         <div className="hero-lune">
           <Lune size={150} id="hero-lune" />
         </div>
@@ -315,23 +344,17 @@ function Fan() {
     <section className="lp-fan" ref={ref}>
       <div className="fan-sticky">
         <div className="fan">
-          <Phone className="fp fp-l">
-            <NightScreen />
-          </Phone>
-          <Phone className="fp fp-c">
-            <CelebrateScreen />
-          </Phone>
-          <Phone className="fp fp-r">
-            <RewardsScreen />
-          </Phone>
+          <Phone className="fp fp-l" shot="/shots/read.jpg" alt="Skin read: redness, even tone and marks, with what changed" />
+          <Phone className="fp fp-c" shot="/shots/celebrate.jpg" alt="A finished morning ritual, celebrated" />
+          <Phone className="fp fp-r" shot="/shots/scan.jpg" alt="The scan sheet: skin check-in, skin history and add a product" />
         </div>
         <div className="fan-cap">
           <h2>
             Every step, <b>one tap away.</b>
           </h2>
           <p className="muted">
-            Tick your night ritual, watch the XP add up, and finish to a little celebration. It never nags; it just
-            makes the habit feel good.
+            Tick your rituals, see what changed in your skin, scan what you buy, and finish to a little celebration. It
+            never nags; it just makes the habit feel good.
           </p>
         </div>
       </div>
@@ -422,7 +445,7 @@ function Features() {
             </circle>
             <line x1="10" y1="122" x2="290" y2="122" stroke="var(--line2)" />
           </svg>
-          <div className="uv-pill">UV 7 · Very high · reapply 14:10</div>
+          <div className="uv-pill">UV 7 · High · reapply 14:10</div>
         </Bento>
         <Bento title="Know what’s running out">
           <div className="bats">
@@ -521,6 +544,35 @@ function MeetLune() {
   );
 }
 
+/** What's new: the phone reads your photos and products privately, and the ritual follows you off the phone. */
+function Everywhere() {
+  return (
+    <section className="wrap section">
+      <h2 className="center">
+        Smart, and <b>still private.</b>
+      </h2>
+      <div className="grid">
+        {[
+          ['sparkles', 'A skin read on your phone', 'Each check-in photo is measured on the iPhone: redness, even tone, marks, shine. You see what changed, and the photo never leaves.'],
+          ['check', 'Know what’s in it', 'Scan a barcode to see the actives in plain words, anything worth knowing, how it fits your routine and cheaper picks for the same job.'],
+          ['calendar', 'Every kind of routine', 'Makeup, nails, a spa night, shaving, hair, body or face massage, on the days you choose, every week or every few weeks.'],
+          ['star', 'On your wrist and Home Screen', 'An Apple Watch app with a watch face ring, widgets with a Done button, Siri in your language and water in Apple Health.'],
+          ['crown', 'Plus, if you want more', 'Themes, app icons, a monthly Glow report and 28-day programs. The routine itself stays free, with no weekly plans.'],
+          ['globe', 'In 11 languages', 'English, Spanish, French, German, Portuguese, Hindi, Japanese, Chinese, Korean, Arabic and Polish.'],
+        ].map(([ic, t, p]) => (
+          <div key={t} className="card feature">
+            <div className="ic">
+              <Icon name={ic} size={20} />
+            </div>
+            <h3>{t}</h3>
+            <p>{p}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Private() {
   return (
     <section className="wrap section">
@@ -561,12 +613,12 @@ function Cta() {
         <div className="cta-aura" />
         <Lune mood="cheer" size={140} id="cta" />
         <h2>
-          Start your ritual <b>tonight.</b>
+          Your routine, <b>a little easier.</b>
         </h2>
         <div className="actions">
-          <Link className="btn" to="/app">
-            Open the web app
-          </Link>
+          <a className="btn" href="/app?demo">
+            Try the demo
+          </a>
           <a className="btn line" href="https://github.com/Soul-Archive-Limited/daily-ritual-app">
             See the code
           </a>
@@ -584,6 +636,7 @@ export function Landing() {
       <Fan />
       <Features />
       <MeetLune />
+      <Everywhere />
       <Private />
       <Cta />
       <Footer />

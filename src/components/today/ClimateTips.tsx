@@ -7,6 +7,7 @@ import { Icon } from '@/components/bits';
 import { useStore } from '@/data/store';
 import { getKv, setKv } from '@/db/repo';
 import { colors, font, minTouch } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 /** "Climate tips" under the sun card: written once per city and month on-device, then kept. */
 export function ClimateTips() {
@@ -14,7 +15,7 @@ export function ClimateTips() {
   const db = useSQLiteContext();
   const ai = useOnDeviceAI();
   const place = s.config.place;
-  const month = new Date().toLocaleDateString('en-GB', { month: 'long' });
+  const month = new Date().toLocaleDateString(locale(), { month: 'long' });
   const key = `climate.${place?.name ?? ''}.${place?.country ?? ''}.${new Date().toISOString().slice(0, 7)}`;
   const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,12 +46,12 @@ export function ClimateTips() {
     }
   };
 
-  if (text) return <Text style={styles.text}>{text}</Text>;
+  if (text) return <Text style={styles.text}>{tr(text)}</Text>;
   return (
     <Pressable onPress={write} disabled={busy} accessibilityRole="button" style={styles.btn}>
       {busy ? <ActivityIndicator color={colors.sage} /> : <Icon name="sparkles" size={14} color={colors.sage} />}
       <View style={{ flex: 1 }}>
-        <Text style={styles.btnText}>{busy ? 'Thinking…' : `Climate tips for ${place.name} in ${month}`}</Text>
+        <Text style={styles.btnText}>{busy ? tr('Thinking…') : tr('Climate tips for {name} in {month}', { name: place.name, month })}</Text>
       </View>
     </Pressable>
   );

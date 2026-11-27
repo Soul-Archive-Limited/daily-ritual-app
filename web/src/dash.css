@@ -1,0 +1,643 @@
+/* The web app in the 2026 look (design file "Web app"): pearl page, white cards, ink pills, real photos,
+   the aura gradient only for progress. Fluid from phone to wide desktop. */
+.app2 {
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--line);
+}
+.appbar-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #ffb27a, #ec6a9c, #9b7bf2, #ffb27a);
+}
+.mark i {
+  width: 47%;
+  height: 47%;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+.pills button,
+.seg button {
+  border: 0;
+  background: transparent;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.pills button:hover,
+.seg button:hover {
+  color: var(--text);
+}
+.pills button.on,
+.seg button.on {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.appbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.appbar-right .theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 4px 14px 4px 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rose-soft);
+  color: var(--rose-ink);
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--rose);
+}
+.app2-body {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+.app2-body > .notice {
+  margin-bottom: 16px;
+}
+
+/* Today */
+.dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.dash-date {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.dash-hello {
+  margin-top: 4px;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.pager {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  padding: 4px;
+  border-radius: 999px;
+}
+.pager button {
+  border: 0;
+  background: transparent;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.pager button.on {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.pager button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dash {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+.dash-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dash-side {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.next-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 30px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.next-photo {
+  flex: 1 1 220px;
+  max-width: 100%;
+  height: 260px;
+  border-radius: 22px;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.next-body {
+  flex: 2 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.next-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--rose);
+}
+.next-title {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.next-sub {
+  font-size: 16px;
+  color: var(--dim);
+}
+.grow {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.grow i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--aura);
+  transition: width 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.checklist {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  transition: background-color 0.15s;
+}
+.checklist li:hover {
+  background: var(--fill);
+}
+.checklist .tick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 7px 8px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.checklist .circle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-ink);
+}
+.checklist li.next .circle {
+  border-color: var(--rose);
+}
+.checklist li.done .circle {
+  background: var(--ink);
+  border-color: var(--ink);
+  animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.checklist .thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.checklist .what {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.checklist .name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.checklist li.next .name {
+  font-weight: 700;
+}
+.checklist .sub {
+  font-size: 13px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.checklist li.done .name,
+.checklist li.done .sub {
+  color: var(--dim);
+  text-decoration: line-through;
+}
+.checklist .skip {
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.checklist li:hover .skip,
+.checklist .skip:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .checklist .skip {
+    opacity: 1;
+  }
+}
+.skipped {
+  font-size: 13px;
+  color: var(--dim);
+}
+.skipped button {
+  border: 0;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin: 4px 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+.tile {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 2px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+}
+.tile:hover {
+  transform: translateY(-1px);
+}
+.tile.on {
+  border-color: var(--ink);
+}
+.tile img {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+.tile-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.tile-sub {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+}
+.tile-done {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dew);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel {
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--card);
+}
+.ring-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.ring {
+  position: relative;
+  flex-shrink: 0;
+}
+.ring > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+}
+.ring-arc {
+  transition: stroke-dashoffset 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.side-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+.side-sub {
+  font-size: 14px;
+  color: var(--dim);
+}
+.side-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+}
+.pill-tag {
+  display: inline-block;
+  margin-top: 8px;
+  margin-right: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 12px;
+  font-weight: 700;
+}
+.restock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.water {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.bottle {
+  position: relative;
+  width: 54px;
+  height: 120px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--health) 12%, transparent);
+  overflow: hidden;
+  flex: none;
+}
+.bottle i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #9ccbf5, #5da8e8);
+  transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.water-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.water-big {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.water-of {
+  color: var(--dim);
+  font-weight: 600;
+}
+.water-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.water-btns button {
+  border: 0;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.water-btns button:disabled {
+  opacity: 0.4;
+}
+
+/* Other sections */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.page-title {
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.seg {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  background: var(--card);
+  padding: 4px;
+  border-radius: 999px;
+}
+.app2 .card {
+  border-radius: var(--r);
+  box-shadow: none;
+}
+
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .checklist li.done .circle {
+    animation: none;
+  }
+  .grow i,
+  .ring-arc,
+  .bottle i {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .appbar-in {
+    padding: 10px 16px;
+  }
+  .app2-body {
+    padding: 18px 16px 0;
+  }
+  .pills {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .appbar-right {
+    margin-left: auto;
+  }
+  .avatar-label {
+    display: none;
+  }
+  .avatar-btn {
+    padding: 4px;
+  }
+  .next-photo {
+    height: 180px;
+  }
+  .next-title {
+    font-size: 26px;
+  }
+}
+
+.routine-cover {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.routine-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex: none;
+}
+.app2 .card > .head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+/* 28-day program: two weeks to a row */
+.program .side-sub { margin-top: 2px; }
+.program-dots { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin-top: 12px; max-width: 280px; }
+.program-dots i { aspect-ratio: 1; border-radius: 3px; background: var(--line2, rgba(127,127,127,.18)); }
+.program-dots i.hit { background: var(--c); }
+.program-dots i.today { box-shadow: inset 0 0 0 1.5px var(--c); background: transparent; }
+.program-dots i.later { opacity: .45; }
+.program-dots i.off { opacity: .35; }
+
+/* "What's in it" under a product on the Shelf */
+.ingredients { margin-top: 8px; }
+.ingredients summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.ingredients p { margin: 6px 0 0; }

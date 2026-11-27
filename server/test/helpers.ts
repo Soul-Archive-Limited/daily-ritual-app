@@ -18,10 +18,18 @@ export const appleKey = await signer('apple-test-1');
 export const googleKey = await signer('google-test-1');
 export const strangerKey = await signer('apple-test-1');
 
-export const app = createApp({
-  apple: createLocalJWKSet({ keys: [appleKey.jwk] }),
-  google: createLocalJWKSet({ keys: [googleKey.jwk] }),
-});
+/** Email sign-in codes "sent" during tests, by address (no real email goes out). */
+export const sentCodes = new Map<string, string>();
+
+export const app = createApp(
+  {
+    apple: createLocalJWKSet({ keys: [appleKey.jwk] }),
+    google: createLocalJWKSet({ keys: [googleKey.jwk] }),
+  },
+  async (_env, to, code) => {
+    sentCodes.set(to, code);
+  },
+);
 
 export const testEnv = env as unknown as Bindings;
 

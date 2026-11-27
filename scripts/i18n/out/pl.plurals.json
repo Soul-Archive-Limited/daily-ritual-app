@@ -1,0 +1,18 @@
+{
+ "check-ins": "ocen",
+ "check-ins|few": "oceny",
+ "on {n} logged days": "w {n} zapisanych dniach",
+ "{n} check-ins|few": "{n} oceny",
+ "{n} days logged|few": "{n} dni zapisane",
+ "{n} matches|few": "{n} wyniki",
+ "{n} more steps|few": "Jeszcze {n} kroki",
+ "{n} people|few": "{n} osoby",
+ "{n} perfect days. Streak {cur} (best {best}).|few": "{n} idealne dni. Seria {cur} (rekord {best}).",
+ "{n} photos brought back|few": "Przywrócono {n} zdjęcia",
+ "{n} steps|few": "{n} kroki",
+ "{n} steps have no product.|few": "{n} kroki nie mają produktu.",
+ "{n} steps · about {minutesFor} min a day|few": "{n} kroki · ok. {minutesFor} min dziennie",
+ "Found {n} steps. Check them below and tick anything missed.|few": "Znaleziono {n} kroki. Sprawdź poniżej i zaznacz, czego brakuje.",
+ "· last {n} days": "· ostatnich {n} dni",
+ "· last {n} days|few": "· ostatnie {n} dni"
+}

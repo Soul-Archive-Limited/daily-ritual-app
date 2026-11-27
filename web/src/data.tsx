@@ -117,11 +117,18 @@ type Store = {
   error: string | null;
   data: Data;
   signIn: (provider: 'apple' | 'google', idToken: string) => Promise<void>;
+  /** Email sign-in: send a code, then sign in with it */
+  sendCode: (email: string) => Promise<void>;
+  signInWithCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
   tick: (k: string, id: string) => void;
+  /** Skip a step for this day (or bring it back). Skipped steps leave the day's total. */
+  skip: (k: string, id: string, on: boolean) => void;
   setWater: (k: string, ml: number) => void;
   logWeight: (kg: number) => void;
+  /** The weekly one-tap skin check (overall 1–5), merged into today's check-in if there is one */
+  quickSkin: (score: number) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -227,6 +234,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setData(EMPTY);
       setUser(r.user);
     },
+    sendCode: async (email) => {
+      await api('/auth/email/start', { method: 'POST', body: JSON.stringify({ email }) });
+    },
+    signInWithCode: async (email, code) => {
+      const r = await api<{ user: User }>('/auth/email/verify', { method: 'POST', body: JSON.stringify({ email, code }) });
+      cursor.current = 0;
+      setData(EMPTY);
+      setUser(r.user);
+    },
     signOut: async () => {
       if (demo.current) {
         location.href = '/';
@@ -248,6 +264,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
       else doc.done[id] = k === todayKey() ? Date.now() : parseKey(k).getTime() + 12 * 36e5;
       writeDay(doc);
     },
+    skip: (k, id, on) => {
+      if (k > todayKey()) return;
+      const doc = dayDoc(k);
+      doc.skip = { ...doc.skip };
+      if (on) {
+        doc.skip[id] = Date.now();
+        delete doc.done[id];
+      } else delete doc.skip[id];
+      writeDay(doc);
+    },
     setWater: (k, ml) => {
       if (k > todayKey()) return;
       const w = live.current.steps.find((x) => x.type === 'water');
@@ -255,6 +281,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const doc = dayDoc(k);
       doc.water = Math.max(0, Math.min(g * 2, Math.round(ml)));
       writeDay(doc);
+    },
+    quickSkin: (score) => {
+      const t = todayKey();
+      const today = live.current.checkins.find((c) => c.date === t) as (CheckinLite & Record<string, unknown>) | undefined;
+      const doc = today
+        ? { ...today, scores: { ...today.scores, overall: score } }
+        : { id: `ck-${t}`, date: t, photos: {}, scores: { overall: score }, irritation: 'none', note: '', at: Date.now(), quick: true };
+      setData((d) => ({
+        ...d,
+        checkins: [doc as CheckinLite, ...d.checkins.filter((c) => c.id !== doc.id)].sort((x, y) => (x.date < y.date ? 1 : -1)),
+      }));
+      void push([{ kind: 'checkin', id: doc.id, updated_at: Date.now(), deleted: 0, body: doc }]);
     },
     logWeight: (kg) => {
       const date = todayKey();

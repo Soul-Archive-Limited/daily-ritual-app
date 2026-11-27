@@ -2,14 +2,16 @@
 
 Your skin, hair and health routine, one calm step at a time. A free, private, open-source app for iPhone and iPad, with an optional website that shows the same data.
 
-- **Today:** morning, night and health checklists with progress, water, activity and type of day (wash, no-wash, travel).
+- **Today:** morning, night and health routines plus your own (makeup, nails, spa night, shaving, hair, body care), slide to start, water, activity and type of day.
 - **Sun:** today's UV, sunrise and sunset wherever you are, and a reminder to reapply sunscreen.
-- **Skin:** check-ins every few days with a live camera guide and scores over time. Photos never leave the device.
-- **Shelf:** every product empties a little each time you use it, so you know what to restock.
-- **Progress:** streaks with shields, trends, a month view and weigh-ins.
-- **On-device AI:** ask about your routine or get a weekly review from Apple Intelligence. Nothing is sent anywhere.
+- **Skin:** check-ins with a live camera guide, scores over time, a timelapse, and a skin read that measures redness, tone, marks and shine on the device. Photos never leave it.
+- **Shelf:** every product empties a little each time you use it, so you know what to restock. Scan a barcode to see what's in a product and cheaper picks; shop photos and buy links come from affiliate feeds through the server, never from the phone.
+- **Progress:** streaks with shields, trends, a month view, a Glow report and 28-day programs.
+- **Search:** steps, products, ingredients and settings, forgiving typos.
+- **On-device AI:** ask Lune about your routine or get a weekly review from Apple Intelligence. Nothing is sent anywhere.
+- **Apple Watch** app and watch face complications, **widgets**, **Siri** shortcuts in 11 languages and water in Apple Health.
 - **Optional sync:** Sign in with Apple or Google to keep iPhone, iPad and the website in step.
-- **Widgets** for the home screen and lock screen. Light and dark mode. Full iPad layouts.
+- **Daily Ritual Plus** (optional, in-app purchase): extra themes and app icons, the Glow report and programs. Everything else is free.
 
 Website: https://daily-ritual.fragrant-base-6293.workers.dev · [Privacy](https://daily-ritual.fragrant-base-6293.workers.dev/privacy)
 
@@ -23,7 +25,10 @@ Website: https://daily-ritual.fragrant-base-6293.workers.dev · [Privacy](https:
 | `src/sync` | Optional sync client: an outbox of changes, pushed and pulled in batches |
 | `src/ai` | On-device AI features (Apple Intelligence), limited to skincare and the user's own routine |
 | `src/widgets` | Home and lock screen widgets (`expo-widgets`) |
-| `modules/` | Small native modules in Swift: subject lifting for product photos, Apple's on-device model |
+| `modules/` | Small native modules in Swift: subject lifting for product photos, Apple's on-device model, skin read, face scan, Watch link |
+| `targets/` | Apple Watch app and watch face complications (SwiftUI, `@bacons/apple-targets`) |
+| `plugins/` | Expo config plugins (Siri phrases in every language) |
+| `scripts/` | Monthly product list build (Open Beauty Facts + shop feeds), translations, tests |
 | `server/` | Accounts and sync API on Cloudflare Workers + D1. See [server/README.md](server/README.md) |
 | `web/` | The website (Vite + React), served by the same Worker |
 

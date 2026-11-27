@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Logo options</title>
+<style>
+  body { margin: 0; background: #111114; font-family: -apple-system, system-ui, sans-serif; color: #eee; }
+  .row { display: flex; gap: 40px; padding: 30px; flex-wrap: wrap; }
+  .opt { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .big { width: 300px; height: 300px; border-radius: 68px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .small { display: flex; gap: 16px; align-items: center; }
+  .small .i60 { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; }
+  .small .i40 { width: 40px; height: 40px; border-radius: 9px; overflow: hidden; }
+  h3 { margin: 0; font-weight: 600; }
+  svg { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Lune's head, lavender like in the app, with soft 3D shading -->
+    <radialGradient id="fur" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="0.45" stop-color="#EEE9FF" />
+      <stop offset="1" stop-color="#B8AEF0" />
+    </radialGradient>
+    <radialGradient id="earIn" cx="0.5" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#FFC9B5" />
+      <stop offset="1" stop-color="#F58AB4" />
+    </radialGradient>
+    <radialGradient id="cheek" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF8FB5" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#FF8FB5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="aura" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB27A" />
+      <stop offset="0.55" stop-color="#F06FA5" />
+      <stop offset="1" stop-color="#9B7BF2" />
+    </linearGradient>
+    <linearGradient id="night" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2A1F5C" />
+      <stop offset="1" stop-color="#7A55E0" />
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.12" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="soft" cx="0.3" cy="0.25" r="0.6">
+      <stop offset="0" stop-color="#FFE3C9" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#FFE3C9" stop-opacity="0" />
+    </radialGradient>
+    <g id="head">
+      <!-- ears -->
+      <g transform="rotate(-9 420 300)">
+        <ellipse cx="420" cy="250" rx="78" ry="200" fill="url(#fur)" />
+        <ellipse cx="420" cy="268" rx="40" ry="150" fill="url(#earIn)" />
+      </g>
+      <g transform="rotate(9 604 300)">
+        <ellipse cx="604" cy="250" rx="78" ry="200" fill="url(#fur)" />
+        <ellipse cx="604" cy="268" rx="40" ry="150" fill="url(#earIn)" />
+      </g>
+      <!-- face -->
+      <ellipse cx="512" cy="600" rx="300" ry="262" fill="url(#fur)" />
+      <ellipse cx="420" cy="470" rx="110" ry="46" fill="#FFFFFF" opacity="0.75" transform="rotate(-18 420 470)" />
+      <ellipse cx="350" cy="660" rx="70" ry="44" fill="url(#cheek)" />
+      <ellipse cx="674" cy="660" rx="70" ry="44" fill="url(#cheek)" />
+      <!-- eyes -->
+      <ellipse cx="410" cy="590" rx="40" ry="50" fill="#2A1E3A" />
+      <ellipse cx="614" cy="590" rx="40" ry="50" fill="#2A1E3A" />
+      <circle cx="424" cy="570" r="16" fill="#FFFFFF" />
+      <circle cx="628" cy="570" r="16" fill="#FFFFFF" />
+      <circle cx="398" cy="612" r="7" fill="#FFFFFF" opacity="0.8" />
+      <circle cx="602" cy="612" r="7" fill="#FFFFFF" opacity="0.8" />
+      <!-- nose and smile -->
+      <path d="M492 652Q512 642 532 652Q526 670 512 674Q498 670 492 652Z" fill="#F27AA8" />
+      <path d="M512 674Q512 702 484 702M512 674Q512 702 540 702" stroke="#2A1E3A" stroke-width="11" stroke-linecap="round" fill="none" />
+    </g>
+    <path id="spark" d="M0 -40C4 -12 12 -4 40 0C12 4 4 12 0 40C-4 12 -12 4 -40 0C-12 -4 -4 -12 0 -40Z" fill="#FFFFFF" />
+  </defs>
+</svg>
+
+<div class="row">
+  <!-- A: Glow — big lavender Lune on the aura with a soft halo -->
+  <div class="opt">
+    <div class="big" id="A"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#aura)" />
+      <rect width="1024" height="1024" fill="url(#soft)" />
+      <circle cx="512" cy="560" r="430" fill="url(#halo)" />
+      <g transform="translate(512 600) scale(1.0) translate(-512 -540)"><use href="#head" /></g>
+      <use href="#spark" transform="translate(820 230) scale(0.9)" opacity="0.95" />
+      <use href="#spark" transform="translate(200 300) scale(0.45)" opacity="0.8" />
+    </svg></div>
+    <h3>A · Glow</h3>
+  </div>
+
+  <!-- B: Night — Lune by moonlight -->
+  <div class="opt">
+    <div class="big" id="B"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#night)" />
+      <circle cx="512" cy="580" r="420" fill="url(#halo)" opacity="0.6" />
+      <path d="M800 150a90 90 0 1 0 90 120a72 72 0 1 1 -90 -120Z" fill="#FFE6A3" />
+      <use href="#spark" transform="translate(200 210) scale(0.35)" opacity="0.9" />
+      <use href="#spark" transform="translate(150 520) scale(0.22)" opacity="0.7" />
+      <use href="#spark" transform="translate(900 560) scale(0.25)" opacity="0.7" />
+      <g transform="translate(512 600) scale(1.05) translate(-512 -540)"><use href="#head" /></g>
+    </svg></div>
+    <h3>B · Night</h3>
+  </div>
+
+  <!-- C: Peek — Lune peeking up from the bottom, big and playful -->
+  <div class="opt">
+    <div class="big" id="C"><svg viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="url(#aura)" />
+      <rect width="1024" height="1024" fill="url(#soft)" />
+      <g transform="translate(512 770) scale(1.5) translate(-512 -560)"><use href="#head" /></g>
+      <use href="#spark" transform="translate(830 200) scale(1.1)" />
+      <use href="#spark" transform="translate(190 250) scale(0.5)" opacity="0.85" />
+    </svg></div>
+    <h3>C · Peek</h3>
+  </div>
+</div>
+
+<div class="row" id="smalls">
+  <div class="small"><div class="i60" data-src="A"></div><div class="i40" data-src="A"></div></div>
+  <div class="small"><div class="i60" data-src="B"></div><div class="i40" data-src="B"></div></div>
+  <div class="small"><div class="i60" data-src="C"></div><div class="i40" data-src="C"></div></div>
+</div>
+<script>
+  // Same artwork at Home Screen and Settings sizes, to check it still reads small.
+  document.querySelectorAll('[data-src]').forEach((el) => {
+    el.innerHTML = document.getElementById(el.dataset.src).innerHTML;
+  });
+</script>
+</body>
+</html>

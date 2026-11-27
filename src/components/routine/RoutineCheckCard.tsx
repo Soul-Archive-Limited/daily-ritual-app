@@ -5,19 +5,20 @@ import { Button, Card, T } from '@/components/ui';
 import { useStore } from '@/data/store';
 import { routineCheck } from '@/logic/routineCheck';
 import { colors, font } from '@/theme/tokens';
+import { tr } from '@/i18n';
 
 /** Suggestions only. Nothing changes unless you tap a fix (each with Undo). */
 export function RoutineCheckCard() {
   const s = useStore()!;
-  const list = routineCheck(s.steps);
+  const list = routineCheck(s.steps, { exfoliateFollowsWash: !s.config?.exfoliateMode });
   if (!list.length) return null;
   return (
     <Card>
       <View style={styles.head}>
         <IconTile name="sparkles" color={colors.gold} />
         <View style={{ flex: 1 }}>
-          <T variant="h2">Routine check</T>
-          <T variant="sub">Suggestions only. Nothing changes unless you tap.</T>
+          <T variant="h2">{tr('Routine check')}</T>
+          <T variant="sub">{tr('Suggestions only. Nothing changes unless you tap.')}</T>
         </View>
       </View>
       {list.map((o) => (
@@ -30,8 +31,8 @@ export function RoutineCheckCard() {
             />
           </View>
           <View style={{ flex: 1, gap: 4 }}>
-            <T style={{ ...font.semibold }}>{o.title}</T>
-            <T variant="sub">{o.body}</T>
+            <T style={{ ...font.semibold }}>{tr(o.title)}</T>
+            <T variant="sub">{tr(o.body)}</T>
             {o.fix ? (
               <Button
                 label={o.fix.label}

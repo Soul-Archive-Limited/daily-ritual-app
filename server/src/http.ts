@@ -34,7 +34,7 @@ export const originGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (c.req.method === 'OPTIONS') {
     return c.body(null, 204, {
       ...cors,
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type',
       'Access-Control-Max-Age': '600',
     });
@@ -54,7 +54,7 @@ export function clientIp(c: Context): string {
   return c.req.header('CF-Connecting-IP') ?? 'unknown';
 }
 
-type LimiterName = 'AUTH_LIMIT' | 'SYNC_LIMIT' | 'GEO_LIMIT';
+type LimiterName = 'AUTH_LIMIT' | 'SYNC_LIMIT' | 'GEO_LIMIT' | 'PRODUCT_LIMIT';
 
 /** Workers Rate Limiting binding; `key` picks who is counted (IP or user). */
 export function rateLimit(name: LimiterName, key: (c: Context<AppEnv>) => string): MiddlewareHandler<AppEnv> {

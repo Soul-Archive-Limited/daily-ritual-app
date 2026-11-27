@@ -1,0 +1,10 @@
+{
+  "name": "skin-read",
+  "version": "0.1.0",
+  "description": "Measures redness, evenness, spots, shine and under-eye shadow in a face photo, on the device.",
+  "main": "index.ts",
+  "license": "MIT",
+  "author": "Soul Archive Ltd",
+  "homepage": "https://github.com/Soul-Archive-Limited/daily-ritual",
+  "private": true
+}

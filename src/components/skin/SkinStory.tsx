@@ -11,9 +11,10 @@ import { parseKey } from '@/logic/dates';
 import { WORD, type Checkin } from '@/skin/model';
 import { checkinPhotoUri } from '@/skin/photos';
 import { colors, font, onPhoto } from '@/theme/tokens';
+import { locale, tr } from '@/i18n';
 
 const fmt = (k: string, year = false) =>
-  parseKey(k).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
+  parseKey(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
 
 /** Timelapse of the lined-up front photos, with play and a scrubber. */
 export function SkinStory({ checkins }: { checkins: Checkin[] }) {
@@ -41,11 +42,11 @@ export function SkinStory({ checkins }: { checkins: Checkin[] }) {
     <View style={styles.head}>
       <IconTile name="play" color={colors.skin} />
       <View style={{ flex: 1 }}>
-        <T variant="h2">Skin story</T>
+        <T variant="h2">{tr('Skin story')}</T>
         <T variant="sub">
           {frames.length >= 2
-            ? `${frames.length} front photos, ${fmt(frames[0].date)} to ${fmt(frames[frames.length - 1].date)}`
-            : 'A timelapse of your lined-up front photos. It starts after your first two check-ins with photos.'}
+            ? tr('{length} front photos, {date} to {date2}', { length: frames.length, date: fmt(frames[0].date), date2: fmt(frames[frames.length - 1].date) })
+            : tr('A timelapse of your lined-up front photos. It starts after your first two check-ins with photos.')}
         </T>
       </View>
     </View>
@@ -64,19 +65,19 @@ export function SkinStory({ checkins }: { checkins: Checkin[] }) {
             style={[StyleSheet.absoluteFill, { opacity: j === idx ? 1 : 0 }]}
             contentFit="cover"
             transition={reduce ? 0 : 300}
-            accessibilityLabel={j === idx ? `Front photo ${fmt(f.date)}` : undefined}
+            accessibilityLabel={j === idx ? tr('Front photo {date}', { date: fmt(f.date) }) : undefined}
           />
         ))}
         <View style={styles.cap}>
           <Text style={styles.capTitle}>{fmt(c.date, true)}</Text>
           <Text style={styles.capText}>
-            Overall {c.scores.overall} · {WORD[c.scores.overall]}
+            {c.scores.overall != null ? tr('Overall {overall} · {v}', { overall: c.scores.overall, v: WORD[c.scores.overall] }) : tr('Not rated')}
           </Text>
         </View>
       </View>
       <View style={styles.controls}>
         <Button
-          label={playing ? 'Pause' : idx >= frames.length - 1 ? 'Replay' : 'Play'}
+          label={playing ? tr('Pause') : idx >= frames.length - 1 ? tr('Replay') : tr('Play')}
           icon={playing ? 'pause.fill' : 'play.fill'}
           small
           onPress={() => {

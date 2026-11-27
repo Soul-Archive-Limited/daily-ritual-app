@@ -1,46 +1,82 @@
-import { StyleSheet, Text } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GrowBar } from '@/components/glow/GrowBar';
 import { SlideToConfirm } from '@/components/glow/SlideToConfirm';
-import { Card, T } from '@/components/ui';
-import { useStore } from '@/data/store';
+import { StepPhoto } from '@/components/glow/StepPhoto';
+import { todayKey } from '@/logic/dates';
+import { tr } from '@/i18n';
 import { nextUp, type DayInfo } from '@/logic/scoring';
+import { stepSeconds } from '@/logic/timer';
 import { colors, font, SLOTS } from '@/theme/tokens';
 
-/** The next undone step for the time of day, big, with a slide to mark it done. */
-export function UpNext({ k, info, isToday }: { k: string; info: DayInfo; isToday: boolean }) {
-  const s = useStore()!;
+/** Rough minutes left in a routine: a step's own time when its note says, else a minute. */
+function minutesLeft(info: DayInfo, slot: string) {
+  const secs = info.exp
+    .filter((x) => x.slot === slot && x.type !== 'water' && !info.done[x.id])
+    .reduce((a, x) => a + (stepSeconds(x.note) ?? 60), 0);
+  return Math.max(1, Math.round(secs / 60));
+}
+
+/**
+ * The routine that's up next, as one card: how far along it is, about how long is left, and
+ * Continue, which opens the guided routine one step at a time. Steps are ticked there or in the list.
+ */
+export function UpNext({ info, isToday }: { k: string; info: DayInfo; isToday: boolean }) {
   const nu = isToday ? nextUp(info) : null;
   const slot = nu ? SLOTS.find((z) => z.id === nu.slot)! : null;
-
-  // Nothing left (or a past day): Lune's line above already says how the day went.
+  // Nothing left (or a past day): the rituals list below says how the day went.
   if (!nu || !slot) return null;
 
+  const z = info.slot[slot.id];
+  const started = z.d > 0;
+  const go = () => {
+    Haptics.selectionAsync();
+    router.push({ pathname: '/guide', params: { slot: slot.id } });
+  };
   return (
-    <Card>
-      <Text style={styles.label}>
-        Up next · <Text style={{ color: slot.color }}>{slot.name}</Text>
-      </Text>
-      <Animated.View key={nu.step.id} entering={FadeIn.duration(260)}>
-        <Text style={styles.name}>{nu.step.name}</Text>
-        {nu.step.product || nu.step.note ? (
-          <T variant="sub" numberOfLines={2}>
-            {[nu.step.product, nu.step.note].filter(Boolean).join(' · ')}
-          </T>
-        ) : null}
-      </Animated.View>
-      <SlideToConfirm label="Slide to mark done" onConfirm={() => s.tick(k, nu.step.id)} style={{ marginTop: 14 }} />
-    </Card>
+    <View style={styles.card}>
+      <Pressable
+        onPress={go}
+        accessibilityRole="button"
+        accessibilityLabel={`${tr('Up next')}: ${tr(slot.name)}. ${tr('{d} of {n} done', { d: z.d, n: z.n })}`}
+        accessibilityHint={tr('Opens the routine step by step')}
+        style={({ pressed }) => [styles.top, pressed && { opacity: 0.85 }]}>
+        <View style={styles.text}>
+          <Text style={styles.label}>{tr('Up next').toUpperCase()}</Text>
+          <Text style={styles.name} numberOfLines={2}>
+            {tr(slot.name)}
+          </Text>
+          <Text style={styles.sub} numberOfLines={2}>
+            {tr('{d} of {n} steps · about {m} min left', { d: z.d, n: z.n, m: minutesLeft(info, slot.id) })}
+          </Text>
+          <GrowBar p={z.n ? z.d / z.n : 0} style={{ marginTop: 8 }} />
+        </View>
+        <StepPhoto step={nu.step} day={todayKey()} size={104} height={124} radius={20} among={info.exp} />
+      </Pressable>
+      {/* Slide to begin: a small, satisfying start instead of a plain button. */}
+      <SlideToConfirm
+        label={started ? tr('Slide to continue') : tr('Slide to start {name}', { name: tr(slot.name) })}
+        icon="arrow.right"
+        onConfirm={go}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: {
-    ...font.semibold,
-    fontSize: 12,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: colors.muted,
+  card: {
+    gap: 14,
+    padding: 14,
+    borderRadius: 28,
+    borderCurve: 'continuous',
+    backgroundColor: colors.card,
+    boxShadow: '0 14px 32px -18px rgba(22,20,26,0.22)',
   },
-  name: { ...font.semibold, fontSize: 24, lineHeight: 29, letterSpacing: -0.5, color: colors.text, marginTop: 4 },
+  top: { flexDirection: 'row', gap: 14 },
+  text: { flex: 1, minWidth: 0, gap: 6, paddingTop: 4, paddingStart: 4 },
+  label: { ...font.bold, fontSize: 12, letterSpacing: 0.7, color: colors.rose },
+  name: { ...font.semibold, fontSize: 23, lineHeight: 26, letterSpacing: -0.5, color: colors.text },
+  sub: { ...font.medium, fontSize: 14, color: colors.muted },
 });

@@ -17,7 +17,7 @@ export function NotificationRouter() {
     if (handled.current === key) return;
     handled.current = key;
     const data = response.notification.request.content.data as { kind?: string; slot?: 'am' | 'pm'; id?: string };
-    if (data?.kind === 'routine' && data.slot) {
+    if ((data?.kind === 'routine' || data?.kind === 'missed' || data?.kind === 'streak') && data.slot) {
       router.navigate('/');
       setFocus({ slot: data.slot, at: Date.now() });
     } else if (data?.kind === 'restock' && data.id) {

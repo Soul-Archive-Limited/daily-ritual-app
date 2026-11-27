@@ -1,0 +1,13 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Daily Ritual",
+    "NSCameraUsageDescription": "Daily Ritual 使用相机拍摄皮肤打卡照片和产品照片，并读取产品条形码。照片只保存在这台手机上。",
+    "NSPhotoLibraryUsageDescription": "Daily Ritual 让你从照片图库中选择产品或皮肤照片。照片只保存在这部手机上。",
+    "NSLocationWhenInUseUsageDescription": "Daily Ritual 使用你的位置来显示所在城市、日出日落时间和今天的紫外线指数。",
+    "NSMicrophoneUsageDescription": "这样你可以直接说出你的护理流程和产品名称，而不用打字。",
+    "NSSpeechRecognitionUsageDescription": "把你说的话转成文字，让你可以用语音告诉 Daily Ritual 你的护理流程。",
+    "NSFaceIDUsageDescription": "开启锁定后，Daily Ritual 使用面容 ID 解锁应用。",
+    "NSHealthShareUsageDescription": "Daily Ritual 只会写入健康，不读取你的健康数据。",
+    "NSHealthUpdateUsageDescription": "在个人资料中开启后，Daily Ritual 会把你记录的饮水保存到健康。"
+  }
+}

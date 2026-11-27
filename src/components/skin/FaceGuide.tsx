@@ -5,7 +5,8 @@ import type { Angle } from '@/skin/model';
 
 /**
  * Face outline drawn over the camera (ported from the web guide): an oval, centre line, eye line and chin
- * line for the front; a ¾ profile for left and right (mirrored for right).
+ * line for the front; a ¾ head (face turned, nose past the edge, near ear) for left and right, mirrored for right,
+ * with an arrow showing which way to turn.
  */
 export function FaceGuide({ angle }: { angle: Angle }) {
   const eye = <Line x1="36" x2="264" y1="164" y2="164" stroke="rgba(255,255,255,.55)" strokeDasharray="4 5" />;
@@ -20,12 +21,37 @@ export function FaceGuide({ angle }: { angle: Angle }) {
           </>
         ) : (
           <G transform={angle === 'right' ? 'translate(300 0) scale(-1 1)' : undefined}>
+            {/* A ¾ head: the face oval turned away, the nose just past its edge, the near ear, and the
+                centre line curving round with the turn, so it reads as a head at an angle. */}
             <Path
-              d="M170 62 C 105 62 78 120 80 190 C 82 262 110 318 165 322 C 190 324 205 300 206 278 L 214 252 L 226 246 L 214 226 L 222 214 L 214 200 C 220 180 226 160 222 138 C 214 92 196 62 170 62 Z"
+              d="M150 60C96 60 70 112 72 182C74 252 104 314 156 322C192 326 214 300 222 266C230 232 234 198 230 160C224 98 196 60 150 60Z"
+              fill="none"
+              stroke="#fff"
+              strokeWidth={2.4}
+              opacity={0.9}
+            />
+            <Path
+              d="M226 168C238 186 246 202 240 214C236 220 228 220 224 218"
+              fill="none"
+              stroke="#fff"
+              strokeWidth={2.4}
+              opacity={0.9}
+            />
+            <Path
+              d="M78 166C64 160 56 176 60 196C64 214 74 222 84 216"
               fill="none"
               stroke="#fff"
               strokeWidth={2.2}
-              opacity={0.85}
+              opacity={0.8}
+            />
+            <Path d="M186 66C204 120 210 200 196 320" fill="none" stroke="rgba(255,255,255,.4)" strokeDasharray="4 5" />
+            <Path
+              d="M150 34L176 34M168 26L178 34L168 42"
+              stroke="rgba(255,255,255,.7)"
+              strokeWidth={2.4}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </G>
         )}

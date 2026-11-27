@@ -14,6 +14,12 @@
       ],
       "on-device-ai": [
         "./modules/on-device-ai/index.ts"
+      ],
+      "face-scan": [
+        "./modules/face-scan/index.ts"
+      ],
+      "skin-read": [
+        "./modules/skin-read/index.ts"
       ]
     }
   },

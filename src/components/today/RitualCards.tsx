@@ -1,18 +1,26 @@
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { CountUp, Icon } from '@/components/bits';
+import { GrowBar } from '@/components/glow/GrowBar';
+import { RitualCover } from '@/components/glow/RitualCover';
+import { StepPhoto } from '@/components/glow/StepPhoto';
+import { scoreOf, slotMeta } from '@/components/routineMeta';
+import { useStore } from '@/data/store';
+import { isExtra, type StepSlot } from '@/db/types';
 import type { DayInfo } from '@/logic/scoring';
-import { colors, DEW, font, NIGHT, radius, SLOTS, type SlotId } from '@/theme/tokens';
+import { colors, DEW, font, SLOTS, type SlotId } from '@/theme/tokens';
 
-import { SLOT_ICONS } from './SlotSection';
+import { locale, tr } from '@/i18n';
 
 /** Time the last step of a routine was ticked, in the zone it happened in. */
-function finishedAt(info: DayInfo, id: SlotId) {
+function finishedAt(info: DayInfo, id: StepSlot) {
   const ts = info.exp.filter((s) => s.slot === id && info.done[s.id]).map((s) => info.done[s.id]);
   if (!ts.length) return '';
-  return new Date(Math.max(...ts)).toLocaleTimeString('en-GB', {
+  return new Date(Math.max(...ts)).toLocaleTimeString(locale(), {
     hour: '2-digit',
     minute: '2-digit',
     ...(info.tz ? { timeZone: info.tz } : {}),
@@ -20,41 +28,56 @@ function finishedAt(info: DayInfo, id: SlotId) {
 }
 
 /**
- * Morning, Night and Health as big cards side by side. Tapping one opens or folds its checklist below.
- * Night is the violet card; a finished routine shows the glossy green Done pill.
+ * Morning, Night and Health side by side as three photo tiles, so the steps start right below them.
+ * With more routines that day (makeup, nails…) the tiles keep their size and slide sideways, the
+ * fourth peeking in at the edge so it's clear there's more.
+ * Tapping a tile opens its checklist underneath (tap again to fold). A finished routine shows a green
+ * tick, the one Up next points at a "Next" chip, and the open one an ink outline.
  */
 export function RitualCards({
   info,
   isOpen,
   onOpen,
+  nextSlot,
+  dayKey,
 }: {
   info: DayInfo;
-  isOpen: (id: SlotId) => boolean;
-  onOpen: (id: SlotId) => void;
+  isOpen: (id: StepSlot) => boolean;
+  onOpen: (id: StepSlot) => void;
+  /** The routine Up next points at: it gets the "Next" chip. */
+  nextSlot?: SlotId | null;
+  /** The day shown, for the photos */
+  dayKey: string;
 }) {
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-      style={styles.scroller}>
-      {SLOTS.map((sl) => {
-        const z = info.slot[sl.id];
+  const routines = useStore()?.config.routines;
+  // Morning, Night and Health, then the extra routines that happen this day (morning ones first).
+  const extras = (routines ?? [])
+    .filter((r) => info.extra[r.id]?.n)
+    .sort((a, b) => (a.time === b.time ? 0 : a.time === 'am' ? -1 : 1))
+    .map((r) => ({ id: r.id as StepSlot, name: slotMeta(r.id, routines).name }));
+  const all: { id: StepSlot; name: string }[] = [...SLOTS.map((x) => ({ id: x.id as StepSlot, name: tr(x.name) })), ...extras];
+  const [w, setW] = useState(0);
+  const slide = all.length > 3;
+  // Three and a bit fit across, so the next one shows at the edge.
+  const tileW = w ? (w - GAP * 3) / 3.3 : 0;
+  // Wider tiles (iPad) get a taller photo, so it isn't cropped to a thin strip.
+  const tileWidth = slide ? tileW : w ? (w - GAP * 2) / 3 : 0;
+  const photoH = tileWidth ? Math.round(Math.min(150, Math.max(PHOTO_H, tileWidth * 0.62))) : PHOTO_H;
+  const tiles = all.map((sl) => {
+        const z = scoreOf(info, sl.id);
         const skipped = info.skipped.filter((x) => x.slot === sl.id).length;
-        const night = sl.id === 'pm';
         const full = z.n > 0 && z.d === z.n;
         const left = z.n - z.d;
         const meta = !z.n
-          ? 'Nothing today'
+          ? tr('Nothing today')
           : full
-            ? `Finished at ${finishedAt(info, sl.id)}`
+            ? tr('Done {finishedAt}', { finishedAt: finishedAt(info, sl.id) })
             : sl.id === 'pm' && info.flags.shampoo
-              ? `Wash night · ${left} left`
-              : `${left} still to do`;
-        const metaFull = skipped ? `${meta} · ${skipped} skipped` : meta;
+              ? tr('Wash · {left} left', { left })
+              : tr('{left} to do', { left });
+        const metaFull = skipped ? tr('{meta} · {skipped} skipped', { meta, skipped }) : meta;
         const on = isOpen(sl.id);
-        const fg = night ? '#FFFFFF' : colors.text;
-        const sub = night ? 'rgba(255,255,255,0.75)' : colors.muted;
+        const isNext = !full && nextSlot === sl.id;
         return (
           <Pressable
             key={sl.id}
@@ -64,83 +87,132 @@ export function RitualCards({
             }}
             accessibilityRole="button"
             accessibilityState={{ expanded: on }}
-            accessibilityLabel={`${sl.name}, ${z.d} of ${z.n} done, ${metaFull}`}
+            accessibilityLabel={tr('{name}, {d} of {n} done, {metaFull}', { name: sl.name, d: z.d, n: z.n, metaFull })}
             style={({ pressed }) => [
-              styles.card,
-              !night && { backgroundColor: colors.card },
+              styles.tile,
+              slide && { flexBasis: 'auto', flexGrow: 0, maxWidth: undefined, width: tileW },
               on && styles.on,
               { transform: [{ scale: pressed ? 0.97 : 1 }] },
             ]}>
-            {night ? (
-              <LinearGradient colors={NIGHT} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={styles.fill} />
-            ) : null}
-            <View style={styles.head}>
-              <View style={[styles.ic, { backgroundColor: night ? 'rgba(255,255,255,0.2)' : colors.fill }]}>
-                <Icon name={SLOT_ICONS[sl.id]} size={18} color={night ? '#FFFFFF' : sl.color} />
-              </View>
-              <Text style={[styles.name, { color: fg }]}>{sl.name}</Text>
-            </View>
-            <Text style={[styles.meta, { color: sub }]} numberOfLines={1}>
-              {metaFull}
-            </Text>
-            <View style={styles.bottom}>
-              <View style={styles.numRow}>
-                <CountUp value={z.d} style={[styles.num, { color: fg }]} />
-                <Text style={[styles.of, { color: sub }]}>/{z.n}</Text>
-              </View>
+            <View style={[styles.photo, { height: photoH }]}>
+              {/* Each routine has its own picture, so it never repeats the step photo in Up next. */}
+              {isExtra(sl.id) ? (
+                <StepPhoto
+                  step={info.exp.find((x) => x.slot === sl.id) ?? { id: sl.id, name: sl.name, slot: sl.id }}
+                  day={dayKey}
+                  size={0}
+                  height={photoH}
+                  radius={16}
+                  style={styles.fullW}
+                />
+              ) : (
+                <RitualCover slot={sl.id} size={0} height={photoH} radius={16} style={styles.fullW} />
+              )}
               {full ? (
-                <View style={styles.done}>
+                // The tick pops in when the last step of a routine is done.
+                <Animated.View entering={ZoomIn.springify().damping(12)} style={styles.done}>
                   <LinearGradient colors={DEW} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.fill} />
                   <Icon name="checkmark" size={12} color="#FFFFFF" />
-                  <Text style={styles.doneText}>Done</Text>
+                </Animated.View>
+              ) : isNext ? (
+                <View style={styles.chip}>
+                  <Text style={styles.chipText}>{tr('Next')}</Text>
                 </View>
-              ) : (
-                <View style={[styles.ghost, night ? styles.ghostNight : { backgroundColor: colors.fill }]}>
-                  <Text style={[styles.ghostText, { color: fg }]}>{on ? 'Open' : 'Show'}</Text>
-                </View>
-              )}
+              ) : null}
+            </View>
+            <View style={styles.text}>
+              <View style={styles.nameRow}>
+                <Text style={styles.name} numberOfLines={1}>
+                  {sl.name}
+                </Text>
+                {z.n && !full ? (
+                  <View style={styles.numRow}>
+                    <CountUp value={z.d} style={styles.num} />
+                    <Text style={styles.of}>/{z.n}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <GrowBar p={z.n ? z.d / z.n : 0} height={4} tint={full ? DEW : undefined} />
+              <Text style={[styles.meta, full && { color: colors.sage }]} numberOfLines={1}>
+                {metaFull}
+              </Text>
             </View>
           </Pressable>
         );
-      })}
-    </ScrollView>
+      });
+  return (
+    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {slide ? (
+        tileW ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            snapToInterval={tileW + GAP}
+            decelerationRate="fast"
+            // Room for the tiles' shadow, and keeps the row left to right in Arabic like the rest.
+            style={{ direction: 'ltr', overflow: 'visible' }}
+            contentContainerStyle={{ gap: GAP, paddingBottom: 2 }}>
+            {tiles}
+          </ScrollView>
+        ) : null
+      ) : (
+        <View style={styles.row}>{tiles}</View>
+      )}
+    </View>
   );
 }
 
+const PHOTO_H = 84;
+const GAP = 8;
+
 const styles = StyleSheet.create({
-  scroller: { marginHorizontal: -16 },
-  row: { gap: 12, paddingHorizontal: 16, paddingVertical: 4 },
-  card: {
-    width: 216,
-    borderRadius: radius.card,
+  // Three to a row; extra routines wrap onto the next rows.
+  row: { flexDirection: 'row', gap: GAP },
+  tile: {
+    flexBasis: '31%',
+    flexGrow: 1,
+    maxWidth: '33%',
+    minWidth: 0,
+    padding: 6,
+    paddingBottom: 10,
+    borderRadius: 22,
     borderCurve: 'continuous',
-    padding: 18,
-    overflow: 'hidden',
-    boxShadow: '0 18px 40px -26px rgba(20,20,40,0.35)',
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    boxShadow: '0 14px 32px -26px rgba(22,20,26,0.35)',
   },
-  on: { borderWidth: 2, borderColor: colors.ink, padding: 16 },
+  on: { borderColor: colors.ink },
+  photo: { height: PHOTO_H },
+  fullW: { width: '100%' },
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  ic: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  name: { ...font.medium, fontSize: 16 },
-  meta: { ...font.light, fontSize: 13, marginTop: 24 },
-  bottom: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 2 },
+  text: { gap: 6, paddingHorizontal: 4, paddingTop: 8 },
+  nameRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 4 },
+  name: { ...font.semibold, fontSize: 15, color: colors.text, flexShrink: 1 },
+  meta: { ...font.medium, fontSize: 12, color: colors.muted },
   numRow: { flexDirection: 'row', alignItems: 'baseline' },
-  num: { ...font.thin, fontSize: 48, lineHeight: 52, letterSpacing: -2, fontVariant: ['tabular-nums'] },
-  of: { ...font.regular, fontSize: 18 },
-  done: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+  num: { ...font.semibold, fontSize: 15, color: colors.text, fontVariant: ['tabular-nums'] },
+  of: { ...font.medium, fontSize: 12, color: colors.dim },
+  chip: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 999,
-    overflow: 'hidden',
-    marginBottom: 6,
-    boxShadow: '0 8px 18px -8px rgba(70,179,122,0.7)',
+    backgroundColor: colors.roseSoft,
   },
-  doneText: { ...font.semibold, fontSize: 13, color: '#FFFFFF' },
-  ghost: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 999, marginBottom: 6 },
-  ghostNight: { backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)' },
-  ghostText: { ...font.semibold, fontSize: 13 },
+  chipText: { ...font.bold, fontSize: 11, color: colors.roseInk },
+  done: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    boxShadow: '0 6px 14px -6px rgba(70,179,122,0.7)',
+  },
 });
